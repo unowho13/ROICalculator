@@ -115,7 +115,8 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://claude.com/pricing",
-      "note": "GitHub Copilot listed Opus 5 at $5/$25 in Nov 2026; Opus 5.5 may differ there."
+      "note": "GitHub Copilot listed Opus 5 at $5/$25 in Nov 2026; Opus 5.5 may differ there.",
+      "method": "ai-extracted"
     },
     {
       "id": "sonnet55",
@@ -136,7 +137,8 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://claude.com/pricing",
-      "note": ""
+      "note": "",
+      "method": "ai-extracted"
     },
     {
       "id": "haiku55",
@@ -175,7 +177,8 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Price from GitHub's model table."
+      "note": "Price from GitHub's model table.",
+      "method": "ai-extracted"
     },
     {
       "id": "gpt-56-sol",
@@ -305,7 +308,8 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Standard tier."
+      "note": "Standard tier.",
+      "method": "ai-extracted"
     },
     {
       "id": "gpt62-sol",
@@ -323,7 +327,8 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Standard tier."
+      "note": "Standard tier.",
+      "method": "ai-extracted"
     },
     {
       "id": "gpt61-terra",
@@ -447,7 +452,7 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "note": "1024\u00d71024. 4K images $0.151."
+      "note": "1024×1024. 4K images $0.151."
     },
     {
       "id": "imagen4",
@@ -476,7 +481,7 @@
       "conf": "Low",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Billed per image token ($30 per 1M output). Per-image figure is an estimate for a medium-quality 1024\u00d71024 image."
+      "note": "Billed per image token ($30 per 1M output). Per-image figure is an estimate for a medium-quality 1024×1024 image."
     }
   ],
   "voiceModels": [
@@ -603,5 +608,6 @@
         }
       ]
     }
-  }
+  },
+  "lastRun": "2026-12-03"
 }
