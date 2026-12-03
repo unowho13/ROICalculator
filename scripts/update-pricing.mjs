@@ -40,7 +40,9 @@ function htmlToText(html) {
     .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
 }
 // Compare quotes loosely: case, spacing, commas, table bars and the $ sign may differ between the page and the quote.
-const norm = s => String(s).toLowerCase().replace(/[\s,|$]+/g, " ").replace(/ ?\/ ?/g, "/").trim();
+const norm = s => String(s).toLowerCase().replace(/≤/g, "<=").replace(/≥/g, ">=").replace(/[\s,|$]+/g, " ").replace(/ ?\/ ?/g, "/").trim();
+// A quote may skip text with "..."; every piece must still be on the page.
+const quoted = (text, ev) => { const t = norm(text); const parts = String(ev || "").split(/\s*(?:\.\.\.|…)\s*/).map(norm).filter(Boolean); return parts.length > 0 && parts.every(x => t.includes(x)); };
 
 // ---------- Azure Retail Prices API ----------
 async function azurePrices(opt) {
@@ -113,7 +115,7 @@ function apply(opt, found, pageText, method) {
     next[k] = v;
   }
   if (method === "ai-extracted") {
-    if (!found.evidence || !norm(pageText).includes(norm(found.evidence)))
+    if (!quoted(pageText, found.evidence))
       return report.review.push({ id: opt.id, name: opt.name, why: "quote not found on the page", found });
     if (found.confidence === "Low") return report.review.push({ id: opt.id, name: opt.name, why: "extractor confidence Low", found });
   }
@@ -161,6 +163,35 @@ for (const [url, opts] of byUrl) {
     else apply(o, f, text, "ai-extracted");
   }
 }
+// ---------- second source ----------
+// Prices the vendor-page check couldn't confirm are compared with LiteLLM's open-source price list.
+// A match confirms the current price; a mismatch goes to a person. The second source never changes a price by itself.
+report.confirmed = [];
+const SECOND = pricing.secondarySource && pricing.secondarySource.raw;
+if (SECOND) {
+  let alt = null;
+  try {
+    alt = FIXTURES ? JSON.parse(await fs.readFile(path.join(FIXTURES, "litellm.json"), "utf8")) : await (await fetch(SECOND)).json();
+  } catch (e) { if (!FIXTURES) report.links.push(`second source could not be read: ${e.message}`); }
+  if (alt) {
+    const drop = (list, id) => { const i = list.findIndex(x => x.id === id); if (i >= 0) list.splice(i, 1); };
+    const softReview = id => report.review.find(r => r.id === id && !/^change over|^new /.test(r.why));
+    for (const o of [...pricing.models, ...pricing.imageModels, ...pricing.voiceModels]) {
+      const open = report.failed.some(f => f.id === o.id) || softReview(o.id) || report.manual.some(m => m.id === o.id);
+      const e = o.altKey && alt[o.altKey];
+      if (!open || !e) continue;
+      const per1M = v => typeof v === "number" ? +(v * 1e6).toFixed(4) : null;
+      const s = { pin: per1M(e.input_cost_per_token), pout: per1M(e.output_cost_per_token), perImage: typeof e.output_cost_per_image === "number" ? e.output_cost_per_image : null };
+      const keys = Object.keys(o.prices).filter(k => s[k] !== null && s[k] !== undefined);
+      if (!keys.length) continue;
+      drop(report.failed, o.id); drop(report.review, o.id); drop(report.manual, o.id);
+      const same = keys.every(k => Math.abs(s[k] - o.prices[k]) <= Math.max(1e-6, o.prices[k] * 0.01));
+      if (same) { o.verifiedOn = today; o.method = "second-source"; report.confirmed.push({ id: o.id, name: o.name, key: o.altKey }); }
+      else report.review.push({ id: o.id, name: o.name, why: `LiteLLM (${o.altKey}) shows ${JSON.stringify(Object.fromEntries(keys.map(k => [k, s[k]])))} but the site uses ${JSON.stringify(Object.fromEntries(keys.map(k => [k, o.prices[k]])))}. Check the vendor page and update by hand` });
+    }
+  }
+}
+
 // link check for the "check it yourself" links shown to users
 if (!FIXTURES) for (const v of Object.values(pricing.vendors)) for (const p of v.pricingPages) {
   try { const r = await fetch(p.url, { method: "GET", redirect: "follow" }); if (!r.ok) report.links.push(`${p.url} returned HTTP ${r.status}`); }
@@ -172,12 +203,13 @@ if (!report.failed.length && !report.review.length) pricing.lastChecked = today;
 pricing.lastRun = today;
 
 const lines = [`# Price check ${today}`, "",
-  `Applied: ${report.applied.length} · Unchanged: ${report.unchanged.length} · Needs review: ${report.review.length} · Could not check: ${report.failed.length} · New models found: ${report.newModels.length}`, ""];
+  `Applied: ${report.applied.length} · Unchanged: ${report.unchanged.length} · Confirmed by second source: ${report.confirmed.length} · Needs review: ${report.review.length} · Could not check: ${report.failed.length} · New models found: ${report.newModels.length}`, ""];
 if (report.applied.length) lines.push("## Applied", ...report.applied.map(a => `- **${a.name}**: ${JSON.stringify(a.before)} → ${JSON.stringify(a.after)} (evidence: "${a.evidence}")`), "");
-if (report.review.length) lines.push("## Needs a person", ...report.review.map(r => `- **${r.name}**: ${r.why}. Extracted: ${JSON.stringify(r.found)}`), "");
+if (report.review.length) lines.push("## Needs a person", ...report.review.map(r => `- **${r.name}**: ${r.why}.${r.found ? ` Extracted: ${JSON.stringify(r.found)}` : ""}`), "");
 if (report.failed.length) lines.push("## Could not check", ...report.failed.map(f => `- ${f.id}: ${f.why}`), "");
 if (report.newModels.length) lines.push("## New models found (not added; add to site/pricing.json if wanted)", ...report.newModels.map(n => `- **${n.name}**: $${n.pin} in / $${n.pout} out per 1M (${n.url}; \"${n.evidence}\")`), "");
 if (report.links.length) lines.push("## Broken links", ...report.links.map(l => `- ${l}`), "");
+if (report.confirmed.length) lines.push("## Confirmed by second source (LiteLLM)", ...report.confirmed.map(c => `- ${c.name} (${c.key})`), "");
 if (report.manual.length) lines.push("## Checked by hand (not automated)", ...report.manual.map(m => `- ${m.name}: ${m.why}`), "");
 if (report.newModels.length) lines.push("To stop a new model being reported again, add it to the site or leave it in seenModels: merging this pull request records them.", "");
 pricing.seenModels = [...new Set([...(pricing.seenModels || []), ...report.newModels.map(n => n.name)])].sort();

@@ -1,0 +1,103 @@
+{
+ "claude-fable-5-2": {
+  "input_cost_per_token": 8e-06,
+  "output_cost_per_token": 4e-05,
+  "litellm_provider": "anthropic"
+ },
+ "claude-opus-5-5": {
+  "input_cost_per_token": 4e-06,
+  "output_cost_per_token": 2e-05,
+  "litellm_provider": "anthropic"
+ },
+ "claude-sonnet-5-5": {
+  "input_cost_per_token": 2e-06,
+  "output_cost_per_token": 1e-05,
+  "litellm_provider": "anthropic"
+ },
+ "claude-haiku-5-5": {
+  "input_cost_per_token": 1e-07,
+  "output_cost_per_token": 5e-07,
+  "litellm_provider": "anthropic"
+ },
+ "gpt-6-astra": {
+  "input_cost_per_token": 1e-05,
+  "output_cost_per_token": 5e-05,
+  "litellm_provider": "openai"
+ },
+ "github_copilot/gpt-5.6-sol": {
+  "input_cost_per_token": 4e-06,
+  "output_cost_per_token": 2e-05,
+  "litellm_provider": "github_copilot"
+ },
+ "github_copilot/gpt-5.6-terra": {
+  "input_cost_per_token": 2e-06,
+  "output_cost_per_token": 1.2e-05,
+  "litellm_provider": "github_copilot"
+ },
+ "github_copilot/gpt-5.4-mini": {
+  "input_cost_per_token": 7.5e-07,
+  "output_cost_per_token": 4.5e-06,
+  "litellm_provider": "github_copilot"
+ },
+ "gemini/gemini-3.1-pro-preview": {
+  "input_cost_per_token": 2e-06,
+  "output_cost_per_token": 1.2e-05,
+  "litellm_provider": "gemini"
+ },
+ "gemini/gemini-3.5-flash": {
+  "input_cost_per_token": 1.5e-06,
+  "output_cost_per_token": 9e-06,
+  "litellm_provider": "gemini"
+ },
+ "gemini/gemini-3.1-flash-lite": {
+  "input_cost_per_token": 2.5e-07,
+  "output_cost_per_token": 1.5e-06,
+  "litellm_provider": "gemini"
+ },
+ "gpt-6.2-astra": {
+  "input_cost_per_token": 8e-06,
+  "output_cost_per_token": 4e-05,
+  "litellm_provider": "openai"
+ },
+ "gpt-6.2-sol": {
+  "input_cost_per_token": 2e-06,
+  "output_cost_per_token": 1e-05,
+  "litellm_provider": "openai"
+ },
+ "gpt-6.1-terra": {
+  "input_cost_per_token": 1e-06,
+  "output_cost_per_token": 5e-06,
+  "litellm_provider": "openai"
+ },
+ "gpt-6-luna": {
+  "input_cost_per_token": 1e-07,
+  "output_cost_per_token": 5e-07,
+  "litellm_provider": "openai"
+ },
+ "amazon.nova-2-lite-v1:0": {
+  "input_cost_per_token": 3e-07,
+  "output_cost_per_token": 2.5e-06,
+  "litellm_provider": "bedrock_converse"
+ },
+ "amazon.nova-pro-v1:0": {
+  "input_cost_per_token": 8e-07,
+  "output_cost_per_token": 3.2e-06,
+  "litellm_provider": "bedrock_converse"
+ },
+ "amazon.nova-micro-v1:0": {
+  "input_cost_per_token": 3.5e-08,
+  "output_cost_per_token": 1.4e-07,
+  "litellm_provider": "bedrock_converse"
+ },
+ "meta.llama4-maverick-17b-instruct-v1:0": {
+  "input_cost_per_token": 2.4e-07,
+  "output_cost_per_token": 9.7e-07,
+  "litellm_provider": "bedrock_converse"
+ },
+ "gemini/gemini-3.1-flash-image": {
+  "input_cost_per_token": 5e-07,
+  "output_cost_per_token": 3e-06,
+  "output_cost_per_image": 0.045,
+  "litellm_provider": "gemini"
+ }
+}
