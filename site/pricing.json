@@ -97,6 +97,24 @@
   ],
   "models": [
     {
+      "id": "fable52",
+      "name": "Claude Fable 5.2",
+      "vendor": "Anthropic",
+      "tier": "Frontier",
+      "platforms": [
+        "anthropic"
+      ],
+      "prices": {
+        "pin": 8,
+        "pout": 40
+      },
+      "cacheFactor": 0.025,
+      "conf": "High",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://claude.com/pricing",
+      "note": "Anthropic's largest model, for long-running agents. Found by the weekly price check on claude.com/pricing; listed here for the Claude API only."
+    },
+    {
       "id": "opus55",
       "name": "Claude Opus 5.5",
       "vendor": "Anthropic",
@@ -194,7 +212,9 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Price from GitHub's model table."
+      "note": "Price from GitHub's model table.",
+      "check": "manual",
+      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable."
     },
     {
       "id": "gpt-56-terra",
@@ -213,7 +233,9 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Price from GitHub's model table."
+      "note": "Price from GitHub's model table.",
+      "check": "manual",
+      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable."
     },
     {
       "id": "gpt-54-mini",
@@ -232,7 +254,9 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Price from GitHub's model table."
+      "note": "Price from GitHub's model table.",
+      "check": "manual",
+      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable."
     },
     {
       "id": "gpro31",
@@ -377,7 +401,9 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "note": "Global price."
+      "note": "Global price.",
+      "check": "manual",
+      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it."
     },
     {
       "id": "novapro",
@@ -395,7 +421,9 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "note": "In-region price; no global price listed."
+      "note": "In-region price; no global price listed.",
+      "check": "manual",
+      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it."
     },
     {
       "id": "novamicro",
@@ -413,7 +441,9 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "note": "Text only. In-region price."
+      "note": "Text only. In-region price.",
+      "check": "manual",
+      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it."
     },
     {
       "id": "llama4mav",
@@ -431,7 +461,9 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
-      "note": "No prompt-caching discount assumed."
+      "note": "No prompt-caching discount assumed.",
+      "check": "manual",
+      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it."
     }
   ],
   "imageModels": [
@@ -447,7 +479,7 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "note": "1024\u00d71024. 4K images $0.151."
+      "note": "1024×1024. 4K images $0.151."
     },
     {
       "id": "imagen4",
@@ -476,7 +508,9 @@
       "conf": "Low",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Billed per image token ($30 per 1M output). Per-image figure is an estimate for a medium-quality 1024\u00d71024 image."
+      "note": "Billed per image token ($30 per 1M output). Per-image figure is an estimate for a medium-quality 1024×1024 image.",
+      "check": "manual",
+      "checkWhy": "Per-image figure is converted from image-token prices."
     }
   ],
   "voiceModels": [
@@ -509,7 +543,9 @@
       "conf": "Low",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Audio token rates checked Dec 3, 2026. Converted from $32/$64 per 1M audio tokens, assuming about 600 input and 1,200 output tokens per minute."
+      "note": "Audio token rates checked Dec 3, 2026. Converted from $32/$64 per 1M audio tokens, assuming about 600 input and 1,200 output tokens per minute.",
+      "check": "manual",
+      "checkWhy": "Per-minute figure is converted from audio-token prices."
     },
     {
       "id": "gptrtmini",
@@ -525,7 +561,9 @@
       "conf": "Low",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Audio token rates checked Dec 3, 2026. Converted from $10/$20 per 1M audio tokens with the same assumption."
+      "note": "Audio token rates checked Dec 3, 2026. Converted from $10/$20 per 1M audio tokens with the same assumption.",
+      "check": "manual",
+      "checkWhy": "Per-minute figure is converted from audio-token prices."
     }
   ],
   "copilotStudioCredits": {
@@ -603,5 +641,64 @@
         }
       ]
     }
-  }
+  },
+  "seenModels": [
+    "Amazon Nova Lite",
+    "Amazon Nova Premier",
+    "DeepSeek v3.2",
+    "Devstral 2 123B",
+    "Fable 5.2",
+    "GLM 4.7",
+    "GLM 4.7 Flash",
+    "GLM 5",
+    "GLM 5.3",
+    "GPT OSS Safeguard 120B",
+    "GPT OSS Safeguard 20B",
+    "Gemma 3 12B",
+    "Gemma 3 27B",
+    "Gemma 3 4B",
+    "Gemma 4 26B A4B",
+    "Gemma 4 31B",
+    "Gemma 4 E2B",
+    "Kimi 3",
+    "Kimi K2 Thinking",
+    "Kimi K2.5",
+    "Kimi K3.1 Pro - Highspeed",
+    "Llama 4 Scout 17B",
+    "Magistral Small 1.2",
+    "MiniMax M2.5",
+    "Minimax M2",
+    "Minimax M2.1",
+    "Ministral 14B 3.0",
+    "Ministral 3B 3.0",
+    "Ministral 8B 3.0",
+    "Mistral Large 3",
+    "NVIDIA Nemotron 3 Nano 30B A3B",
+    "NVIDIA Nemotron 3 Super 120B A12B",
+    "NVIDIA Nemotron Nano 2",
+    "NVIDIA Nemotron Nano 2 VL",
+    "Palmyra Vision 7B",
+    "Palmyra X4",
+    "Palmyra X5",
+    "Qwen3 Coder Next",
+    "Qwen3 Next 80B A3B",
+    "Qwen3 VL 235B A22B",
+    "Voxtral Mini 1.0",
+    "Voxtral Small 1.0",
+    "chat-latest",
+    "gpt-6-astra-healthcare",
+    "gpt-6-astra-law",
+    "gpt-6-cyber",
+    "gpt-6-rosalind",
+    "gpt-6.1-sol",
+    "gpt-6.1-sol-healthcare",
+    "gpt-6.2-astra-healthcare",
+    "gpt-6.2-astra-law",
+    "gpt-6.2-sol-healthcare",
+    "gpt-image-2.6-flare",
+    "gpt-image-2.6-sunburst",
+    "gpt-live-1.1",
+    "gpt-live-transcribe",
+    "gpt-realtime-translate"
+  ]
 }
