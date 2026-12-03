@@ -17,7 +17,8 @@ const MAX_AUTO_CHANGE = 0.4; // changes above 40% need a person to approve
 const today = new Date().toISOString().slice(0, 10);
 
 const pricing = JSON.parse(await fs.readFile(DATA, "utf8"));
-const report = { applied: [], review: [], failed: [], unchanged: [], links: [], newModels: [] };
+const report = { applied: [], review: [], failed: [], unchanged: [], links: [], newModels: [], manual: [] };
+const SAVE_PAGES = process.env.SAVE_PAGES || null; // folder to keep the page text the checker read, for diagnosing misses
 
 // ---------- fetching ----------
 async function getText(url) {
@@ -34,10 +35,12 @@ function htmlToText(html) {
     .replace(/<script[\s\S]*?<\/script>|<style[\s\S]*?<\/style>|<noscript[\s\S]*?<\/noscript>/gi, " ")
     .replace(/<(br|\/p|\/div|\/li|\/tr|\/h\d)>/gi, "\n")
     .replace(/<[^>]+>/g, " ")
-    .replace(/&nbsp;/g, " ").replace(/&amp;/g, "&").replace(/&#36;|&dollar;/g, "$")
+    .replace(/&#(\d+);/g, (_, n) => String.fromCodePoint(+n)).replace(/&#x([0-9a-f]+);/gi, (_, h) => String.fromCodePoint(parseInt(h, 16)))
+    .replace(/&(nbsp|amp|dollar|le|ge|lt|gt|quot|apos|times|ndash|mdash);/g, (_, e) => ({nbsp:" ", amp:"&", dollar:"$", le:"≤", ge:"≥", lt:"<", gt:">", quot:'"', apos:"'", times:"×", ndash:"–", mdash:"—"})[e])
     .replace(/[ \t]+/g, " ").replace(/\n\s*\n+/g, "\n").trim();
 }
-const norm = s => s.toLowerCase().replace(/[\s,]+/g, " ").trim();
+// Compare quotes loosely: case, spacing, commas, table bars and the $ sign may differ between the page and the quote.
+const norm = s => String(s).toLowerCase().replace(/[\s,|$]+/g, " ").replace(/ ?\/ ?/g, "/").trim();
 
 // ---------- Azure Retail Prices API ----------
 async function azurePrices(opt) {
@@ -134,6 +137,7 @@ function apply(opt, found, pageText, method) {
 // ---------- run ----------
 const byUrl = new Map();
 for (const o of [...pricing.models, ...pricing.imageModels, ...pricing.voiceModels]) {
+  if (o.check === "manual") { report.manual.push({ id: o.id, name: o.name, why: o.checkWhy || "checked by hand" }); continue; }
   if (o.azureMeter) {
     try { const r = pickAzure(await azurePrices(o), o.azureMeter); r ? apply(o, r, "", "api") : report.failed.push({ id: o.id, why: "no matching Azure meter" }); }
     catch (e) { report.failed.push({ id: o.id, why: e.message }); }
@@ -145,9 +149,11 @@ for (const o of [...pricing.models, ...pricing.imageModels, ...pricing.voiceMode
 for (const [url, opts] of byUrl) {
   let text;
   try { text = await getText(url); } catch (e) { opts.forEach(o => report.failed.push({ id: o.id, why: `could not read ${url}: ${e.message}` })); continue; }
+  if (SAVE_PAGES) { await fs.mkdir(SAVE_PAGES, { recursive: true }); await fs.writeFile(path.join(SAVE_PAGES, url.replace(/^https?:\/\//, "").replace(/[^a-z0-9]+/gi, "_") + ".txt"), text); }
   let found;
   try { found = await extract(text, url, opts); } catch (e) { opts.forEach(o => report.failed.push({ id: o.id, why: `extraction failed: ${e.message}` })); continue; }
-  const known = new Set([...pricing.models, ...pricing.imageModels, ...pricing.voiceModels].map(m => norm(m.name)));
+  // Models already in the calculator, or already reported once (seenModels), aren't reported again.
+  const known = new Set([...pricing.models, ...pricing.imageModels, ...pricing.voiceModels].map(m => norm(m.name)).concat((pricing.seenModels || []).map(norm)));
   for (const n of found.newModels || []) if (!known.has(norm(n.name)) && norm(text).includes(norm(n.evidence))) report.newModels.push({ ...n, url });
   for (const o of opts) {
     const f = found.prices.find(x => x.id === o.id);
@@ -172,6 +178,9 @@ if (report.review.length) lines.push("## Needs a person", ...report.review.map(r
 if (report.failed.length) lines.push("## Could not check", ...report.failed.map(f => `- ${f.id}: ${f.why}`), "");
 if (report.newModels.length) lines.push("## New models found (not added; add to site/pricing.json if wanted)", ...report.newModels.map(n => `- **${n.name}**: $${n.pin} in / $${n.pout} out per 1M (${n.url}; \"${n.evidence}\")`), "");
 if (report.links.length) lines.push("## Broken links", ...report.links.map(l => `- ${l}`), "");
+if (report.manual.length) lines.push("## Checked by hand (not automated)", ...report.manual.map(m => `- ${m.name}: ${m.why}`), "");
+if (report.newModels.length) lines.push("To stop a new model being reported again, add it to the site or leave it in seenModels: merging this pull request records them.", "");
+pricing.seenModels = [...new Set([...(pricing.seenModels || []), ...report.newModels.map(n => n.name)])].sort();
 const md = lines.join("\n");
 console.log(md);
 if (!DRY) { await fs.writeFile(DATA, JSON.stringify(pricing, null, 2) + "\n"); await fs.writeFile(REPORT, md + "\n"); }

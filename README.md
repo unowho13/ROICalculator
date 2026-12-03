@@ -53,6 +53,8 @@ Weekly job reads each source page, Claude extracts prices, and a change is accep
 4. GitHub → Actions → "Update pricing" → Run workflow once to confirm it works. After that it runs every Monday.
 5. Optional: custom domain in the Static Web App's "Custom domains" page (free certificate).
 
-Known limit: the AWS Bedrock pricing page loads its price tables with JavaScript, so the price checker can't read them and Bedrock prices stay as last checked by hand. Fix later with the AWS Price List API.
+Prices the checker can't read (marked `"check": "manual"` in `site/pricing.json`, with the reason in `checkWhy`) are skipped and listed under "Checked by hand" in each report: GitHub-only GPT models, Amazon Nova and Llama on Bedrock (AWS loads those with JavaScript), and converted image and voice figures. Check these by hand every few months.
+
+New models found on vendor pages are reported once, then remembered in `seenModels`. Each run saves the page text it read as a `pages-read` artifact (kept 14 days) to help diagnose misses.
 
 Test offline: `node scripts/update-pricing.mjs --dry-run --fixtures test/fixtures`
