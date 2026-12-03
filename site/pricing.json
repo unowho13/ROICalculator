@@ -112,7 +112,8 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://claude.com/pricing",
-      "note": "Anthropic's largest model, for long-running agents. Found by the weekly price check on claude.com/pricing; listed here for the Claude API only."
+      "note": "Anthropic's largest model, for long-running agents. Found by the weekly price check on claude.com/pricing; listed here for the Claude API only.",
+      "altKey": "claude-fable-5-2"
     },
     {
       "id": "opus55",
@@ -133,7 +134,8 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://claude.com/pricing",
-      "note": "GitHub Copilot listed Opus 5 at $5/$25 in Nov 2026; Opus 5.5 may differ there."
+      "note": "GitHub Copilot listed Opus 5 at $5/$25 in Nov 2026; Opus 5.5 may differ there.",
+      "altKey": "claude-opus-5-5"
     },
     {
       "id": "sonnet55",
@@ -154,7 +156,8 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://claude.com/pricing",
-      "note": ""
+      "note": "",
+      "altKey": "claude-sonnet-5-5"
     },
     {
       "id": "haiku55",
@@ -174,7 +177,8 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://claude.com/pricing",
-      "note": "Prompts up to 100K tokens."
+      "note": "Prompts up to 100K tokens.",
+      "altKey": "claude-haiku-5-5"
     },
     {
       "id": "gpt6-astra",
@@ -193,7 +197,8 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Price from GitHub's model table."
+      "note": "Price from GitHub's model table.",
+      "altKey": "gpt-6-astra"
     },
     {
       "id": "gpt-56-sol",
@@ -214,7 +219,8 @@
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
       "note": "Price from GitHub's model table.",
       "check": "manual",
-      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable."
+      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable.",
+      "altKey": "github_copilot/gpt-5.6-sol"
     },
     {
       "id": "gpt-56-terra",
@@ -235,7 +241,8 @@
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
       "note": "Price from GitHub's model table.",
       "check": "manual",
-      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable."
+      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable.",
+      "altKey": "github_copilot/gpt-5.6-terra"
     },
     {
       "id": "gpt-54-mini",
@@ -256,7 +263,8 @@
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
       "note": "Price from GitHub's model table.",
       "check": "manual",
-      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable."
+      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable.",
+      "altKey": "github_copilot/gpt-5.4-mini"
     },
     {
       "id": "gpro31",
@@ -274,7 +282,8 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "note": "Preview. Prompts up to 200K tokens; $4/$18 above."
+      "note": "Preview. Prompts up to 200K tokens; $4/$18 above.",
+      "altKey": "gemini/gemini-3.1-pro-preview"
     },
     {
       "id": "gflash35",
@@ -293,7 +302,8 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "note": ""
+      "note": "",
+      "altKey": "gemini/gemini-3.5-flash"
     },
     {
       "id": "gflashlite31",
@@ -311,7 +321,8 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "note": ""
+      "note": "",
+      "altKey": "gemini/gemini-3.1-flash-lite"
     },
     {
       "id": "gpt62-astra",
@@ -329,7 +340,8 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Standard tier."
+      "note": "Standard tier.",
+      "altKey": "gpt-6.2-astra"
     },
     {
       "id": "gpt62-sol",
@@ -347,7 +359,8 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Standard tier."
+      "note": "Standard tier.",
+      "altKey": "gpt-6.2-sol"
     },
     {
       "id": "gpt61-terra",
@@ -358,14 +371,15 @@
         "openai"
       ],
       "prices": {
-        "pin": 0.5,
-        "pout": 2.5
+        "pin": 1,
+        "pout": 5
       },
       "cacheFactor": 0.05,
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Standard tier."
+      "note": "Standard tier. Corrected Dec 3, 2026: the earlier figure was the batch rate. Confirmed by LiteLLM and getdeploying.com.",
+      "altKey": "gpt-6.1-terra"
     },
     {
       "id": "gpt6-luna",
@@ -376,14 +390,15 @@
         "openai"
       ],
       "prices": {
-        "pin": 0.05,
-        "pout": 0.25
+        "pin": 0.1,
+        "pout": 0.5
       },
       "cacheFactor": 0.1,
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Standard tier."
+      "note": "Standard tier. Corrected Dec 3, 2026: the earlier figure was the batch rate. Confirmed by LiteLLM, getdeploying.com and pricepertoken.com.",
+      "altKey": "gpt-6-luna"
     },
     {
       "id": "nova2lite",
@@ -403,7 +418,8 @@
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
       "note": "Global price.",
       "check": "manual",
-      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it."
+      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it.",
+      "altKey": "amazon.nova-2-lite-v1:0"
     },
     {
       "id": "novapro",
@@ -423,7 +439,8 @@
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
       "note": "In-region price; no global price listed.",
       "check": "manual",
-      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it."
+      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it.",
+      "altKey": "amazon.nova-pro-v1:0"
     },
     {
       "id": "novamicro",
@@ -443,7 +460,8 @@
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
       "note": "Text only. In-region price.",
       "check": "manual",
-      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it."
+      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it.",
+      "altKey": "amazon.nova-micro-v1:0"
     },
     {
       "id": "llama4mav",
@@ -463,7 +481,8 @@
       "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
       "note": "No prompt-caching discount assumed.",
       "check": "manual",
-      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it."
+      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it.",
+      "altKey": "meta.llama4-maverick-17b-instruct-v1:0"
     }
   ],
   "imageModels": [
@@ -479,7 +498,8 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "note": "1024×1024. 4K images $0.151."
+      "note": "1024×1024. 4K images $0.151.",
+      "altKey": "gemini/gemini-3.1-flash-image"
     },
     {
       "id": "imagen4",
@@ -700,5 +720,11 @@
     "gpt-live-1.1",
     "gpt-live-transcribe",
     "gpt-realtime-translate"
-  ]
+  ],
+  "secondarySource": {
+    "name": "LiteLLM model price list",
+    "url": "https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json",
+    "raw": "https://raw.githubusercontent.com/BerriAI/litellm/main/model_prices_and_context_window.json",
+    "note": "Open-source, community-maintained price list used by the LiteLLM AI gateway since 2023. Used only to confirm prices the vendor page check can't read; disagreements go to a person."
+  }
 }
