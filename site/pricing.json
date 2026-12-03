@@ -193,7 +193,8 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Price from GitHub's model table."
+      "note": "Price from GitHub's model table.",
+      "method": "ai-extracted"
     },
     {
       "id": "gpt-56-sol",
@@ -329,7 +330,8 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Standard tier."
+      "note": "Standard tier.",
+      "method": "ai-extracted"
     },
     {
       "id": "gpt62-sol",
@@ -347,7 +349,8 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Standard tier."
+      "note": "Standard tier.",
+      "method": "ai-extracted"
     },
     {
       "id": "gpt61-terra",
@@ -699,6 +702,9 @@
     "gpt-image-2.6-sunburst",
     "gpt-live-1.1",
     "gpt-live-transcribe",
+    "gpt-realtime-2.1",
+    "gpt-realtime-2.1-mini",
     "gpt-realtime-translate"
-  ]
+  ],
+  "lastRun": "2026-12-03"
 }
