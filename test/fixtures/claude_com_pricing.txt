@@ -1,0 +1,3 @@
+Opus 5.5 Input $4 / MTok Output $20 / MTok
+Sonnet 5.5 Input $3 / MTok Output $15 / MTok
+Haiku 5.5 Input $0.10 / MTok Output $0.50 / MTok

@@ -1,0 +1,977 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>AI Agent ROI Calculator</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<meta name="description" content="Vendor-neutral calculator for the cost and ROI of a custom AI agent: pick a platform, a model and what the agent produces.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: three numbered build steps (platform, model, actions) on the left; live cost and ROI ledger on the right */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#15202b; --ink-2:#56636f; --line:#dde3e9; --accent:#0f5f78; --accent-soft:#e1eff3;
+  --good:#0a7d22; --bad:#c0392b; --warn:#a86a00; --bar:#257de0; --bar-2:#9fb3c4;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1419; --panel:#161e25; --ink:#e8edf1; --ink-2:#97a4af; --line:#27323c; --accent:#5fb6d1; --accent-soft:#16303a;
+  --good:#3fbf5a; --bad:#ef6f62; --warn:#e0a63a; --bar:#338ced; --bar-2:#3d4c59; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1419; --panel:#161e25; --ink:#e8edf1; --ink-2:#97a4af; --line:#27323c; --accent:#5fb6d1; --accent-soft:#16303a;
+  --good:#3fbf5a; --bad:#ef6f62; --warn:#e0a63a; --bar:#338ced; --bar-2:#3d4c59; color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.02em}
+h2{font-size:17px} h3{font-size:14px}
+.lede{color:var(--ink-2);max-width:72ch;margin:6px 0 0}
+.eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+a{color:var(--accent)}
+.ext::after{content:" \2197";font-size:.85em}
+.fresh{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel);font-size:13.5px}
+.fresh b{font-family:var(--f-display)} .stale{color:var(--bad);font-weight:600}
+.grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.sticky{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
+@media (max-width:980px){.sticky{position:static}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.step-h{display:flex;align-items:baseline;gap:10px}
+.step-n{font:600 12px var(--f-mono);color:var(--accent);border:1px solid var(--accent);border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;flex:none}
+.hint{font-size:12.5px;color:var(--ink-2);margin:0}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(190px,1fr));gap:10px}
+.card{display:flex;flex-direction:column;gap:4px;text-align:left;padding:12px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);font:inherit;cursor:pointer}
+.card b{font:700 14px var(--f-display)}
+.card span{font-size:12px;color:var(--ink-2)}
+.card[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent)}
+.card:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center}
+.row label{font-size:13.5px;color:var(--ink-2)}
+.row small{display:block;font-size:11.5px;color:var(--ink-2);opacity:.85}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+input[type=number],select{width:100%;font:500 14px var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;text-align:right}
+select{text-align:left;font-family:var(--f-body)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+.note{font-size:12.5px;color:var(--ink-2);background:var(--bg);border-radius:8px;padding:10px 12px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+th:first-child,td:first-child{text-align:left}
+td input[type=number]{width:92px;padding:5px 6px;font-size:13px}
+.act-name{white-space:normal;min-width:180px}
+.act-name b{font-weight:600} .act-name small{display:block;color:var(--ink-2);font-size:12px}
+tr.off td{opacity:.45} tr.na td{opacity:.4}
+.na-tag{font:500 11px var(--f-mono);color:var(--ink-2)}
+.tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+@media (max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.tile{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:8px;background:var(--bg)}
+.tile .k{font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.tile .v{font:700 22px var(--f-display);font-variant-numeric:tabular-nums}
+.tile .sub{font-size:11.5px;color:var(--ink-2)}
+.pos{color:var(--good)} .neg{color:var(--bad)}
+.verdict{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:8px;background:var(--accent-soft);font-size:14px}
+.chip{display:inline-block;font:500 10.5px var(--f-mono);letter-spacing:.04em;padding:2px 6px;border-radius:4px;border:1px solid currentColor;white-space:nowrap;flex:none}
+.c-High{color:var(--good)} .c-Medium{color:var(--warn)} .c-Low{color:var(--bad)}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar-row{display:grid;grid-template-columns:150px minmax(0,1fr) 84px;gap:10px;align-items:center;font-size:13px;cursor:pointer;border-radius:6px;padding:3px 4px}
+.bar-row:hover{background:var(--bg)}
+.bar-row .lbl{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.bar-row .track{height:12px;background:var(--bg);border-radius:0 4px 4px 0;position:relative}
+.bar-row .fill{height:100%;background:var(--bar-2);border-radius:0 4px 4px 0}
+.bar-row.sel .fill{background:var(--bar)} .bar-row.sel .lbl{font-weight:600}
+.bar-row .val{text-align:right;font-variant-numeric:tabular-nums;font-family:var(--f-mono);font-size:12.5px}
+@media (max-width:520px){.bar-row{grid-template-columns:110px minmax(0,1fr) 70px}}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font:600 14px var(--f-display)}
+.formula{font:12.5px/1.7 var(--f-mono);background:var(--bg);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.caveats{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px;margin:0;padding:0;list-style:none}
+@media (max-width:640px){.caveats{grid-template-columns:1fr}}
+.caveats li{font-size:13.5px;color:var(--ink-2);padding-left:14px;position:relative}
+.caveats li::before{content:"";position:absolute;left:0;top:.6em;width:6px;height:6px;border-radius:1px;background:var(--warn)}
+.caveats b{color:var(--ink);font-weight:600}
+.srcs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:16px}
+@media (max-width:760px){.srcs{grid-template-columns:1fr 1fr}}
+.srcs ul{margin:6px 0 0;padding-left:18px;font-size:13px;display:flex;flex-direction:column;gap:4px}
+.help{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);font:600 11px var(--f-mono);cursor:pointer;vertical-align:1px;padding:0}
+.help[aria-expanded="true"]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.two>.row:has(> .helptip:not([hidden])){grid-column:1/-1}
+.helptip{grid-column:1/-1;font-size:12.5px;line-height:1.5;color:var(--ink);background:var(--accent-soft);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.helptip .fx{color:var(--ink-2)}
+.helptip .fx b{color:var(--ink);font-weight:600}
+.seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 13px var(--f-body);padding:9px 6px;border:0;background:transparent;color:var(--ink-2);cursor:pointer}
+.seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
+input[type=text]{width:100%;font:500 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px}
+.guide{font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}
+.guide ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
+.guide b{color:var(--ink);font-weight:600}
+table.outcome-mode .col-saved{display:none}
+#profiles input.unused{opacity:.35}
+#profiles tr.unused-row td:first-child{opacity:.45}
+.tmpl{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:10px;align-items:center}
+@media (max-width:640px){.tmpl{grid-template-columns:1fr}}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.btn{font:600 13px var(--f-body);padding:8px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+.btn.primary{background:var(--accent);color:var(--panel)}
+.toast{font-size:12.5px;color:var(--good)}
+#share-box{width:100%;font:12px var(--f-mono);padding:6px 8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+.about{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--panel);font-size:13px;color:var(--ink-2)}
+.about b{color:var(--ink);font-weight:600}
+.step-h{flex-wrap:wrap}
+.role{margin-left:auto;font:500 10.5px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:5px 9px;white-space:nowrap;align-self:center}
+.callout{display:flex;flex-direction:column;gap:8px;padding:14px 16px;border-radius:8px;background:var(--accent-soft);border:1px solid var(--accent);font-size:13.5px}
+.callout b{font-family:var(--f-display)}
+.callout ul{margin:0;padding-left:18px;color:var(--ink-2);font-size:13px;display:flex;flex-direction:column;gap:2px}
+.callout .btn{align-self:flex-start;text-decoration:none}
+.rec{display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:8px;background:var(--accent-soft);font-size:13px;margin-bottom:12px}
+.rec ul{margin:0;padding-left:18px;color:var(--ink-2);display:flex;flex-direction:column;gap:3px}
+.rec .override{color:var(--ink)}
+.rec button{font:600 12px var(--f-body);padding:4px 10px;border-radius:6px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;margin-left:6px}
+.check{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:13.5px;margin-bottom:10px}
+.check small{display:block;font-size:11.5px;color:var(--ink-2)}
+.buildset{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:10px}
+#build-cats{grid-template-columns:1fr}
+.buildset legend{font:600 13.5px var(--f-display);padding:0 6px}
+.buildset .total{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;border-top:1px solid var(--line);padding-top:8px}
+.buildset .total{flex-wrap:wrap;gap:8px} .buildset .total .helptip{flex-basis:100%}
+#report .by{font-size:9px;color:#555;margin:0 0 2px}
+#report{display:none}
+@media print{
+  @page{size:letter;margin:12mm}
+  body{background:#fff!important;color:#111!important;padding:0!important;font-size:10.5px}
+  .wrap{display:none!important}
+  #report{display:block!important;color:#111;font:10.5px/1.45 "IBM Plex Sans",Arial,sans-serif}
+  #report h1{font:800 19px "Manrope",Arial,sans-serif;margin:0 0 2px}
+  #report h2{font:700 12px "Manrope",Arial,sans-serif;margin:10px 0 4px;border-bottom:1px solid #ccc;padding-bottom:2px}
+  #report .meta{color:#555;margin:0 0 8px}
+  #report table.assume td{padding:2px 4px;font-size:9px;white-space:normal}
+  #report table.assume td:nth-child(odd){white-space:nowrap;color:#444}
+  #report .link{font-size:7.5px;word-break:break-all;color:#555}
+  #report .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
+  #report .kpi{border:1px solid #ccc;border-radius:4px;padding:5px 6px}
+  #report .kpi span{display:block;font:500 8px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#555}
+  #report .kpi b{font:700 14px "Manrope",Arial,sans-serif}
+  #report table{width:100%;border-collapse:collapse;font-size:9.5px}
+  #report th,#report td{padding:2px 4px;border-bottom:1px solid #e3e3e3;text-align:right;white-space:normal}
+  #report th:first-child,#report td:first-child{text-align:left}
+  #report th{font:500 8px "IBM Plex Mono",monospace;text-transform:uppercase;color:#555}
+  #report .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  #report .small{font-size:8.5px;color:#555}
+  #report .verdict{background:#eef4f6;border-radius:4px;padding:5px 8px;margin:4px 0}
+}
+footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">Vendor-neutral · Azure AI Foundry · Copilot Studio · GitHub Copilot · Claude · AWS Bedrock · OpenAI · Gemini</div>
+    <h1>AI Agent ROI Calculator</h1>
+    <p class="lede">Estimate what a custom AI agent will cost to run and whether it pays back before you build it. Start with what it produces, then where it runs and which model it uses. Every number updates as you go. The starting figures are an example customer-support agent, not your data.</p>
+  </header>
+
+  <div class="about" role="note"><span><b>An independent tool, built and maintained by Joel Hill</b> with AI assistance (Claude). It is not affiliated with, endorsed by or sponsored by Microsoft, GitHub, OpenAI, Anthropic, Amazon, Meta or Google, and product names belong to their owners. Results come from the calculations described in <a href="#how-calculated">How the numbers are calculated</a> at the bottom of this page, using your inputs and published list prices. The calculations, prices or defaults may be wrong or out of date, so check the results yourself before you rely on them. This tool is provided as is, for estimates only, and is not financial advice; its author accepts no responsibility for decisions made with it.</span></div>
+
+  <div class="fresh" role="status">
+    <span>Prices last updated <b id="f-updated">…</b></span>
+    <span>Last checked against vendor pages <b id="f-checked">…</b></span>
+    <span class="hint" id="f-mode"></span>
+    <a href="#sources">Check prices yourself</a>
+  </div>
+
+  <div class="grid">
+    <div class="col">
+      <!-- STEP 1 -->
+      <section class="panel" aria-labelledby="s1">
+        <div class="step-h"><span class="step-n">1</span><h2 id="s1">What will the agent produce?</h2><span class="role">Business owner</span></div>
+        <div class="callout" role="note">
+          <span><b>Business owners: start here.</b> You don't need to know platforms or models. Before this step, agree on what the agent will produce and what that work costs today. The checklist lists the questions to answer, and who on your side can answer them.</span>
+          <ul>
+            <li>What the agent produces, for whom, and what starts each request</li>
+            <li>How many per month, and how fast people will adopt it</li>
+            <li>Time and cost per item today, and what "good enough" looks like</li>
+            <li>Data, systems and risks involved, and who owns the result</li>
+          </ul>
+          <a class="btn primary" href="business-checklist.pdf" download="AI-agent-business-checklist.pdf">Download the business checklist (PDF)</a>
+        </div>
+        <div class="tmpl">
+          <label for="template" style="font-size:13.5px;color:var(--ink-2)">Start from a template<small style="display:block;font-size:11.5px" id="tmpl-hint"></small></label>
+          <select id="template"></select>
+        </div>
+        <p class="hint">Turn on each kind of output the agent handles and how often it happens each month. <span class="time-only">Minutes saved is the human time each successful result replaces.</span> The defaults are typical; open "Token profile per action" below once you know more.</p>
+        <div class="tablewrap">
+          <table>
+            <thead><tr><th>Action</th><th>Per month</th><th class="col-saved">Min saved</th><th>Cost each</th><th>Monthly cost</th></tr></thead>
+            <tbody id="actions"></tbody>
+          </table>
+        </div>
+        <details>
+          <summary id="profile-summary">Token profile per action</summary>
+          <div class="guide">
+            <p style="margin:0">The token profile is how much text the agent sends to and gets back from the model for one interaction. It drives the AI cost directly: double the tokens and the AI cost doubles.</p>
+            <p style="margin:0"><b>When to leave it alone.</b> For a first estimate or a business case, the defaults are typical of well-built agents.</p>
+            <p style="margin:0"><b>When to change it:</b></p>
+            <ul>
+              <li>Your agent reads long material each time, such as contracts, manuals or long chat histories. Raise input tokens. One page is about 500 to 700 tokens.</li>
+              <li>It writes long outputs, such as reports or code. Raise output tokens. 1,000 tokens is about 750 words.</li>
+              <li>It takes several steps, such as search, then look up, then update. Raise model calls; each call resends the context.</li>
+              <li>After a pilot, replace the defaults with the averages from your platform's usage logs. Those are the most reliable numbers you'll have.</li>
+            </ul>
+            <p style="margin:0"><b>How to read it.</b> Model calls is the number of requests to the model per interaction. Input tokens per call is everything sent: instructions, conversation, retrieved documents and tool results. Output tokens per call is what the model writes back.</p>
+            <p class="note" id="profile-platform" style="margin:4px 0 0"></p>
+          </div>
+          <div class="tablewrap"><table>
+            <thead><tr><th>Action</th><th>Model calls</th><th>Input tokens / call</th><th>Output tokens / call</th><th>Units</th></tr></thead>
+            <tbody id="profiles"></tbody>
+          </table></div>
+        </details>
+      </section>
+
+      <!-- STEP 2 -->
+      <section class="panel" aria-labelledby="s2">
+        <div class="step-h"><span class="step-n">2</span><h2 id="s2">Where will the agent run?</h2><span class="role">Analyst or technical lead</span></div>
+        <div class="cards" id="platforms" role="group" aria-label="Platform"></div>
+        <div class="note" id="platform-note"></div>
+        <div id="cs-opts" hidden>
+          <label class="row" style="grid-template-columns:auto 1fr;gap:10px" for="m365lic"><input type="checkbox" id="m365lic"><span style="font-size:13.5px">Internal agent used by people who have Microsoft 365 Copilot licenses <small style="display:block;font-size:11.5px;color:var(--ink-2)">Interactive answers and actions are then mostly free of credits. Voice and document processing are still charged.</small></span></label>
+        </div>
+        <div id="gh-opts" class="two" hidden>
+          <div class="row"><label for="ghseats">Developer seats</label><input type="number" id="ghseats" min="0" value="50"></div>
+          <div class="row"><label for="ghplan">Plan</label><select id="ghplan"><option value="Business">Business ($19)</option><option value="Enterprise">Enterprise ($39)</option></select></div>
+        </div>
+      </section>
+
+      <!-- STEP 3 -->
+      <section class="panel" aria-labelledby="s3">
+        <div class="step-h"><span class="step-n">3</span><h2 id="s3">Which model?</h2><span class="role">Analyst or technical lead</span></div>
+        <div id="model-pick">
+          <label class="check" for="complex"><input type="checkbox" id="complex"><span>The agent makes complex or high-stakes judgments<small>Such as legal, financial or medical reasoning, or long plans with many steps. Raises the minimum to a frontier model, which costs several times more per token.</small></span></label>
+          <div class="rec" id="model-rec" aria-live="polite"></div>
+          <div class="two">
+            <div class="row"><label for="model">Text and reasoning model</label><select id="model"></select></div>
+            <div class="row"><label for="imgmodel">Image model</label><select id="imgmodel"></select></div>
+            <div class="row"><label for="voicemodel">Voice model</label><select id="voicemodel"></select></div>
+            <div class="row" data-help="cache"><label for="cache">Cached input %<small>Repeated instructions and documents</small></label><input type="number" id="cache" min="0" max="95" value="30"></div>
+          </div>
+          <p class="hint" id="model-note" style="margin-top:8px"></p>
+        </div>
+        <p class="note" id="model-cs" hidden>Copilot Studio charges credits per action, so the model you choose inside it doesn't change the price, except premium reasoning prompts.</p>
+      </section>
+
+      <!-- STEP 4 -->
+      <section class="panel" aria-labelledby="s4">
+        <div class="step-h"><span class="step-n">4</span><h2 id="s4">Value and project costs</h2><span class="role">Analyst or manager</span></div>
+        <div>
+          <div class="seg" role="group" aria-label="How to measure value">
+            <button type="button" id="mode-time" aria-pressed="true">Time saved</button>
+            <button type="button" id="mode-outcome" aria-pressed="false">Cost per outcome</button>
+          </div>
+          <p class="hint" id="mode-hint" style="margin-top:8px"></p>
+        </div>
+        <div class="two outcome-only" hidden>
+          <div class="row" data-help="outLabel"><label for="outLabel">Outcome</label><input type="text" id="outLabel" value="support ticket"></div>
+          <div class="row" data-help="outCount"><label for="outCount">Outcomes per month</label><input type="number" id="outCount" min="0" step="100" value="10000"></div>
+          <div class="row" data-help="outCost"><label for="outCost">Current cost per outcome ($)</label><input type="number" id="outCost" min="0" step="0.5" value="8"></div>
+          <div class="row" data-help="outResolved"><label for="outResolved">% the agent resolves</label><input type="number" id="outResolved" min="0" max="100" value="45"></div>
+          <div class="row" data-help="outResidual"><label for="outResidual">Human cost left per resolved outcome ($)</label><input type="number" id="outResidual" min="0" step="0.25" value="1.5"></div>
+        </div>
+        <div class="two">
+          <div class="row time-only" data-help="rate"><label for="rate">Loaded labor cost ($/hr)</label><input type="number" id="rate" min="0" value="55"></div>
+          <div class="row time-only" data-help="success"><label for="success">Success rate %<small>Results good enough to use</small></label><input type="number" id="success" min="0" max="100" value="80"></div>
+          <div class="row time-only" data-help="capture"><label for="capture">Value capture %<small>Saved time turned into real output</small></label><input type="number" id="capture" min="0" max="100" value="75"></div>
+          <div class="row" data-help="ramp"><label for="ramp">Ramp-up months</label><input type="number" id="ramp" min="0" max="24" value="3"></div>
+          <div class="row" data-help="platformMonthly"><label for="platformMonthly">Hosting and platform ($/mo)<small id="hosting-sub">Search index, storage, monitoring</small></label><input type="number" id="platformMonthly" min="0" step="100" value="1000"></div>
+          <div class="row" data-help="maint"><label for="maint">Maintenance ($/mo)<small>Prompt updates, evals, support</small></label><input type="number" id="maint" min="0" step="100" value="1500"></div>
+          <div class="row" data-help="licenses"><label for="licenses">Required licenses ($/mo)<small>Base licenses the agent needs</small></label><input type="number" id="licenses" min="0" step="100" value="0"></div>
+          <div class="row" data-help="retest"><label for="retest">Model upgrade re-testing ($/yr)<small>When a model is retired</small></label><input type="number" id="retest" min="0" step="1000" value="5000"></div>
+          <div class="row" data-help="phone"><label for="phone">Phone charges ($/min)<small>Voice calls only</small></label><input type="number" id="phone" min="0" step="0.001" value="0.01"></div>
+          <div class="row" data-help="prodChance"><label for="prodChance">Chance it reaches production %<small>Risk-adjusts NPV</small></label><input type="number" id="prodChance" min="0" max="100" value="100"></div>
+          <div class="row" data-help="overhead"><label for="overhead">Retries and overhead %<small>Failed calls, evals, testing</small></label><input type="number" id="overhead" min="0" max="200" value="15"></div>
+          <div class="row" data-help="discount"><label for="discount">Your discount %<small>Enterprise, nonprofit, government</small></label><input type="number" id="discount" min="0" max="100" value="0"></div>
+          <div class="row" data-help="horizon"><label for="horizon">Horizon (months)</label><input type="number" id="horizon" min="6" max="60" value="24"></div>
+          <div class="row" data-help="disc"><label for="disc">Discount rate % / year</label><input type="number" id="disc" min="0" max="50" step="0.5" value="8"></div>
+          <fieldset class="buildset">
+            <legend>Build cost, one-time</legend>
+            <p class="hint">What it takes to get the agent live, including your people's time and any partner fees. The template splits a typical total for that kind of agent across these categories, with testing as the largest share. Replace them with your own quotes or estimates.</p>
+            <button type="button" class="btn" id="build-reset" style="align-self:flex-start">Reset to the template's typical split</button>
+            <div class="two" id="build-cats"></div>
+            <div class="row total" data-help="build"><label for="build">Total build cost ($)</label><input type="number" id="build" readonly tabindex="-1" value="40000" style="max-width:160px;border-style:dashed"></div>
+          </fieldset>
+        </div>
+      </section>
+    </div>
+
+    <!-- RESULTS -->
+    <div class="col sticky">
+      <section class="panel" aria-labelledby="r1">
+        <h2 id="r1">Result: <span id="r-title"></span></h2>
+        <div class="share">
+          <button type="button" class="btn primary" id="btn-pdf">Download PDF summary</button>
+          <button type="button" class="btn" id="btn-link">Copy share link</button>
+          <button type="button" class="btn" id="btn-text">Copy summary text</button>
+          <span class="toast" id="toast" role="status"></span>
+        </div>
+        <input type="text" id="share-box" readonly hidden aria-label="Share link">
+        <p class="hint" style="margin-top:-6px">Your numbers stay in your browser. The link carries them in the address, and the PDF opens your browser's print window: choose "Save as PDF".</p>
+        <div class="tiles">
+          <div class="tile"><span class="k">AI run cost</span><span class="v" id="t-run"></span><span class="sub">per month at full volume</span></div>
+          <div class="tile"><span class="k" id="t-unit-k">Per interaction</span><span class="v" id="t-unit"></span><span class="sub" id="t-unit-sub">blended, all actions</span></div>
+          <div class="tile"><span class="k">Value</span><span class="v" id="t-value"></span><span class="sub">per month at full volume</span></div>
+          <div class="tile"><span class="k">ROI</span><span class="v" id="t-roi"></span><span class="sub" id="t-roi-sub"></span></div>
+          <div class="tile"><span class="k" id="t-npv-k">NPV</span><span class="v" id="t-npv"></span><span class="sub" id="t-npv-sub"></span></div>
+          <div class="tile"><span class="k">Payback</span><span class="v" id="t-pay"></span><span class="sub">from start of build</span></div>
+        </div>
+        <div class="verdict" id="verdict"></div>
+        <div class="tablewrap"><table aria-label="Monthly cost at full volume"><tbody id="breakdown"></tbody></table></div>
+      </section>
+
+      <section class="panel" aria-labelledby="r2">
+        <h2 id="r2">Same agent, different model</h2>
+        <p class="hint" id="cmp-hint">Monthly AI cost at full volume for each model on this platform. Click a bar to switch.</p>
+        <div class="bars" id="model-bars"></div>
+        <h3 style="margin-top:6px">Same agent, different platform</h3>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Platform</th><th>Model used</th><th>AI cost / mo</th><th>NPV</th><th>Payback</th></tr></thead>
+          <tbody id="plat-cmp"></tbody>
+        </table></div>
+        <p class="hint">Maintenance is the same for every platform. Hosting is added only on pay-per-token platforms; Copilot Studio and GitHub Copilot include it. A platform that can't do every action you turned on is marked instead of priced.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel" aria-labelledby="cav">
+    <h2 id="cav">What this calculator can't see</h2>
+    <ul class="caveats">
+      <li><b>Negotiated and program pricing.</b> Enterprise agreements, committed spend, nonprofit, education and government deals (such as GSA OneGov) can lower prices a lot. Enter yours as a discount.</li>
+      <li><b>Real token use.</b> Token profiles are typical starting points. Measure a pilot and replace them; agent loops and long documents vary widely.</li>
+      <li><b>Real-time voice.</b> Voice models bill by audio tokens. Per-minute figures here are converted with an assumed tokens-per-minute rate, and phone or telephony charges aren't included.</li>
+      <li><b>License prerequisites.</b> Copilot Studio credit waivers depend on Microsoft 365 Copilot licenses and fair-use limits. Enter any licenses you'd buy for the agent under "Required licenses".</li>
+      <li><b>Platform differences.</b> The same model can cost more on some clouds or in regional and data-residency deployments (often about 10% more).</li>
+      <li><b>Batch and caching.</b> Batch processing (about 50% off) and heavy prompt caching can cut costs well below standard rates.</li>
+      <li><b>Promotions and changes.</b> Prices change often. Temporary promotions aren't used.</li>
+      <li><b>Taxes and currency.</b> All figures are pre-tax USD.</li>
+    </ul>
+  </section>
+
+  <section class="panel" id="sources" aria-labelledby="src">
+    <h2 id="src">Vendor pricing pages</h2>
+    <p class="hint">Check any price at the source. Each model's price, confidence and check date are listed under "All prices used".</p>
+    <div class="srcs" id="src-list"></div>
+    <details>
+      <summary>All prices used</summary>
+      <div class="tablewrap" style="margin-top:10px"><table>
+        <thead><tr><th>Item</th><th>Price</th><th>Confidence</th><th>Checked</th><th style="text-align:left">Notes</th></tr></thead>
+        <tbody id="price-list"></tbody>
+      </table></div>
+    </details>
+    <details id="how-calculated">
+      <summary>How the numbers are calculated</summary>
+      <div class="formula" style="margin-top:10px">text cost      = calls × (in × [(1−cache) × $in + cache × $in × cacheRate] + out × $out) / 1M
+image cost     = images × $ per image  (+ the text call that writes the prompt)
+voice cost     = minutes × (½ × $ audio in/min + ½ × $ audio out/min)
+Copilot Studio = credits per action × $ per credit
+action cost    = (above) × (1 + overhead) × (1 − your discount)
+GitHub Copilot = seats × seat price + max(0, usage − credits included with seats)
+value / month  = Σ volume × success × minutes saved / 60 × rate × capture          (time saved)
+               = outcomes × % resolved × (current cost − human cost left)       (cost per outcome)
+other / month  = licenses + re-testing per year ÷ 12 + voice minutes × phone $/min
+net(m)         = value(m) − AI cost(m) − hosting − maintenance − other;  build cost at month 0
+risk-adj. NPV  = chance × NPV − (1 − chance) × build cost
+volume ramps linearly to full over the ramp-up months</div>
+    </details>
+  </section>
+
+  <section class="panel" id="about" aria-labelledby="ab">
+    <h2 id="ab">About this tool</h2>
+    <div class="guide" style="margin:0">
+      <p style="margin:0"><b>Why it exists.</b> Most AI ROI tools are built by vendors and price only their own products. This one compares platforms and models side by side for custom agents, so a business owner and an analyst can build a defensible estimate before a project starts.</p>
+      <p style="margin:0"><b>How it was built.</b> Joel Hill designed the tool and built it with an AI assistant (Claude): defining what it should do, who fills in each step and how costs should be weighted, and reviewing each version. The AI researched vendor pricing, wrote the code and tests, and built the weekly price checker, which reads each vendor's pricing page and proposes updates. Large or unclear changes go to a person for review.</p>
+      <p style="margin:0"><b>Privacy.</b> No sign-in, cookies, tracking or analytics. Everything you enter stays in your browser. A share link carries your inputs after the # in the address, a part browsers never send to the website.</p>
+    </div>
+    <details>
+      <summary>Version history</summary>
+      <ul class="caveats" style="margin-top:8px">
+        <li><b>1.0 · December 2026.</b> First public release: 7 platforms, model recommendations, 8 action types, 6 templates, time-saved and cost-per-outcome value, build cost by category, risk-adjusted NPV, share links, PDF summary and a fillable business checklist.</li>
+      </ul>
+    </details>
+  </section>
+
+  <footer>AI Agent ROI Calculator 1.0 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
+</div>
+<div id="report" aria-hidden="true"></div>
+
+<script>
+let P = null;
+const FALLBACK = {"schema":3,"currency":"USD","lastUpdated":"2026-12-03","lastChecked":"2026-12-03","updateMode":"manual","updateNote":"Checked by hand with AI assistance. Automatic weekly checks are built but not switched on yet.","platforms":[{"id":"foundry","name":"Azure AI Foundry","vendor":"Microsoft","billing":"tokens","blurb":"Build your own agent on Azure. Pay per token for the model you pick, plus hosting.","sourceUrl":"https://azure.microsoft.com/en-us/pricing/details/azure-openai/","note":"OpenAI model prices use OpenAI's published API rates as a proxy; Azure Global deployments usually match. Claude in Foundry is billed at Anthropic's standard API rates.","conf":"Medium","defaultModel":"gpt-56-sol","defaultPlatformMonthly":1500},{"id":"copilotstudio","name":"Microsoft Copilot Studio","vendor":"Microsoft","billing":"credits","blurb":"Low-code agents in Microsoft 365 and Teams. Billed in Copilot Credits per action, not per token.","sourceUrl":"https://learn.microsoft.com/microsoft-copilot-studio/requirements-messages-management","note":"Billed in Copilot Credits. Prepaid packs are $200 for 25,000 credits a month ($0.008 each), with up to 20% off for pre-purchase. Microsoft doesn't publish the pay-as-you-go rate on its pricing pages; $0.01 a credit is the commonly quoted rate and is used here. Credit rates per action were checked on Microsoft Learn on Dec 3, 2026.","conf":"Medium","creditPrice":0.01,"defaultPlatformMonthly":0},{"id":"github","name":"GitHub Copilot","vendor":"Microsoft","billing":"tokens+seat","blurb":"Coding agents and chat in GitHub. Seat price includes the same amount of AI credits; usage beyond that is billed at model API rates.","sourceUrl":"https://docs.github.com/en/copilot/reference/copilot-billing/model-multipliers-for-annual-plans","note":"Usage-based billing since 1 Jun 2026. Code completions are included and don't use credits. Business $19, Enterprise $39 per user per month, each including the same value in AI credits.","conf":"High","defaultModel":"sonnet55","seatPrices":{"Business":19,"Enterprise":39},"defaultPlatformMonthly":0},{"id":"anthropic","name":"Claude API","vendor":"Anthropic","billing":"tokens","blurb":"Build directly on Anthropic's API or Claude Managed Agents. Pay per token.","sourceUrl":"https://claude.com/pricing","note":"","conf":"High","defaultModel":"sonnet55","defaultPlatformMonthly":500},{"id":"bedrock","name":"AWS Bedrock","vendor":"Amazon","billing":"tokens","blurb":"Build on AWS with Claude, Amazon Nova or Llama models. Pay per token, plus hosting.","sourceUrl":"https://aws.amazon.com/bedrock/pricing/","note":"Global cross-region prices. In-region (data residency) deployments cost about 10% more. Prices confirmed by a third-party tracker that reads the AWS Price List API.","conf":"Medium","defaultModel":"sonnet55","defaultPlatformMonthly":500},{"id":"openai","name":"OpenAI API","vendor":"OpenAI","billing":"tokens","blurb":"Build directly on OpenAI's API. Pay per token, per image and per minute of audio.","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Standard tier prices. Model names and prices are read from a summary of OpenAI's pricing page; confirm before relying on them.","conf":"Medium","defaultModel":"gpt62-sol","defaultPlatformMonthly":500},{"id":"google","name":"Gemini API / Vertex AI","vendor":"Google","billing":"tokens","blurb":"Build on Google's Gemini models. Pay per token, per image and per minute of audio.","sourceUrl":"https://ai.google.dev/gemini-api/docs/pricing","note":"Gemini API paid tier. Vertex AI prices are usually the same.","conf":"High","defaultModel":"gflash35","defaultPlatformMonthly":500}],"models":[{"id":"opus55","name":"Claude Opus 5.5","vendor":"Anthropic","tier":"Frontier","platforms":["foundry","anthropic","github","bedrock"],"prices":{"pin":4,"pout":20},"cacheFactor":0.05,"conf":"High","verifiedOn":"2026-12-03","sourceUrl":"https://claude.com/pricing","note":"GitHub Copilot listed Opus 5 at $5/$25 in Nov 2026; Opus 5.5 may differ there."},{"id":"sonnet55","name":"Claude Sonnet 5.5","vendor":"Anthropic","tier":"Balanced","platforms":["foundry","anthropic","github","bedrock"],"prices":{"pin":2,"pout":10},"cacheFactor":0.05,"conf":"High","verifiedOn":"2026-12-03","sourceUrl":"https://claude.com/pricing","note":""},{"id":"haiku55","name":"Claude Haiku 5.5","vendor":"Anthropic","tier":"Fast","platforms":["foundry","anthropic","bedrock"],"prices":{"pin":0.1,"pout":0.5},"cacheFactor":0.1,"conf":"High","verifiedOn":"2026-12-03","sourceUrl":"https://claude.com/pricing","note":"Prompts up to 100K tokens."},{"id":"gpt6-astra","name":"GPT-6 Astra","vendor":"OpenAI","tier":"Frontier","platforms":["foundry","github"],"prices":{"pin":10,"pout":50},"cacheFactor":0.1,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Price from GitHub's model table."},{"id":"gpt-56-sol","name":"GPT-5.6 Sol","vendor":"OpenAI","tier":"Balanced","platforms":["foundry","github"],"prices":{"pin":4,"pout":20},"cacheFactor":0.1,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Price from GitHub's model table."},{"id":"gpt-56-terra","name":"GPT-5.6 Terra","vendor":"OpenAI","tier":"Balanced","platforms":["foundry","github"],"prices":{"pin":2,"pout":12},"cacheFactor":0.1,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Price from GitHub's model table."},{"id":"gpt-54-mini","name":"GPT-5.4 mini","vendor":"OpenAI","tier":"Fast","platforms":["foundry","github"],"prices":{"pin":0.75,"pout":4.5},"cacheFactor":0.1,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Price from GitHub's model table."},{"id":"gpro31","name":"Gemini 3.1 Pro","vendor":"Google","tier":"Frontier","platforms":["google"],"prices":{"pin":2,"pout":12},"cacheFactor":0.1,"conf":"High","verifiedOn":"2026-12-03","sourceUrl":"https://ai.google.dev/gemini-api/docs/pricing","note":"Preview. Prompts up to 200K tokens; $4/$18 above."},{"id":"gflash35","name":"Gemini 3.5 Flash","vendor":"Google","tier":"Balanced","platforms":["google","github"],"prices":{"pin":1.5,"pout":9},"cacheFactor":0.1,"conf":"High","verifiedOn":"2026-12-03","sourceUrl":"https://ai.google.dev/gemini-api/docs/pricing","note":""},{"id":"gflashlite31","name":"Gemini 3.1 Flash-Lite","vendor":"Google","tier":"Fast","platforms":["google"],"prices":{"pin":0.25,"pout":1.5},"cacheFactor":0.1,"conf":"High","verifiedOn":"2026-12-03","sourceUrl":"https://ai.google.dev/gemini-api/docs/pricing","note":""},{"id":"gpt62-astra","name":"GPT-6.2 Astra","vendor":"OpenAI","tier":"Frontier","platforms":["openai"],"prices":{"pin":8,"pout":40},"cacheFactor":0.05,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Standard tier."},{"id":"gpt62-sol","name":"GPT-6.2 Sol","vendor":"OpenAI","tier":"Balanced","platforms":["openai"],"prices":{"pin":2,"pout":10},"cacheFactor":0.05,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Standard tier."},{"id":"gpt61-terra","name":"GPT-6.1 Terra","vendor":"OpenAI","tier":"Fast","platforms":["openai"],"prices":{"pin":0.5,"pout":2.5},"cacheFactor":0.05,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Standard tier."},{"id":"gpt6-luna","name":"GPT-6 Luna","vendor":"OpenAI","tier":"Fast","platforms":["openai"],"prices":{"pin":0.05,"pout":0.25},"cacheFactor":0.1,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Standard tier."},{"id":"nova2lite","name":"Amazon Nova 2 Lite","vendor":"Amazon","tier":"Fast","platforms":["bedrock"],"prices":{"pin":0.3,"pout":2.5},"cacheFactor":0.25,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://aws.amazon.com/bedrock/pricing/","note":"Global price."},{"id":"novapro","name":"Amazon Nova Pro","vendor":"Amazon","tier":"Balanced","platforms":["bedrock"],"prices":{"pin":0.8,"pout":3.2},"cacheFactor":0.25,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://aws.amazon.com/bedrock/pricing/","note":"In-region price; no global price listed."},{"id":"novamicro","name":"Amazon Nova Micro","vendor":"Amazon","tier":"Fast","platforms":["bedrock"],"prices":{"pin":0.035,"pout":0.14},"cacheFactor":0.25,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://aws.amazon.com/bedrock/pricing/","note":"Text only. In-region price."},{"id":"llama4mav","name":"Llama 4 Maverick","vendor":"Meta","tier":"Balanced","platforms":["bedrock"],"prices":{"pin":0.24,"pout":0.97},"cacheFactor":1,"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://aws.amazon.com/bedrock/pricing/","note":"No prompt-caching discount assumed."}],"imageModels":[{"id":"gimg31","name":"Gemini 3.1 Flash Image","platforms":["google"],"prices":{"perImage":0.067},"conf":"High","verifiedOn":"2026-12-03","sourceUrl":"https://ai.google.dev/gemini-api/docs/pricing","note":"1024\u00d71024. 4K images $0.151."},{"id":"imagen4","name":"Imagen 4 Standard","platforms":["google"],"prices":{"perImage":0.04},"conf":"Medium","verifiedOn":"2026-12-03","sourceUrl":"https://ai.google.dev/gemini-api/docs/pricing","note":"Fast $0.02, Ultra $0.06."},{"id":"gptimage","name":"GPT Image 2.6","platforms":["foundry","openai"],"prices":{"perImage":0.05},"conf":"Low","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Billed per image token ($30 per 1M output). Per-image figure is an estimate for a medium-quality 1024\u00d71024 image."}],"voiceModels":[{"id":"glive31","name":"Gemini 3.1 Flash Live","platforms":["google"],"prices":{"inPerMin":0.005,"outPerMin":0.018},"conf":"High","verifiedOn":"2026-12-03","sourceUrl":"https://ai.google.dev/gemini-api/docs/pricing","note":"Native audio, per minute of audio."},{"id":"gptrt","name":"GPT Realtime 2.1","platforms":["foundry","openai"],"prices":{"inPerMin":0.019,"outPerMin":0.077},"conf":"Low","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Audio token rates checked Dec 3, 2026. Converted from $32/$64 per 1M audio tokens, assuming about 600 input and 1,200 output tokens per minute."},{"id":"gptrtmini","name":"GPT Realtime 2.1 mini","platforms":["foundry","openai"],"prices":{"inPerMin":0.006,"outPerMin":0.024},"conf":"Low","verifiedOn":"2026-12-03","sourceUrl":"https://developers.openai.com/api/docs/pricing","note":"Audio token rates checked Dec 3, 2026. Converted from $10/$20 per 1M audio tokens with the same assumption."}],"copilotStudioCredits":{"sourceUrl":"https://learn.microsoft.com/microsoft-copilot-studio/requirements-messages-management","verifiedOn":"2026-12-03","conf":"High","classicAnswer":1,"generativeAnswer":2,"agentAction":5,"tenantGraph":10,"aiToolStandardPer1kTokens":1.5,"aiToolPremiumPer1kTokens":10,"contentProcessingPerPage":8,"voicePerMinute":35,"note":"Internal agents used by people with a Microsoft 365 Copilot license are largely free of credits (fair-use limits; autonomous flows still charged)."},"vendors":{"Microsoft":{"pricingPages":[{"label":"Azure OpenAI pricing","url":"https://azure.microsoft.com/en-us/pricing/details/azure-openai/"},{"label":"Copilot Studio credit rates","url":"https://learn.microsoft.com/microsoft-copilot-studio/requirements-messages-management"},{"label":"Copilot Studio pricing","url":"https://azure.microsoft.com/pricing/details/copilot-studio/"},{"label":"GitHub Copilot models and pricing","url":"https://docs.github.com/en/copilot/reference/copilot-billing/model-multipliers-for-annual-plans"},{"label":"GitHub usage-based billing","url":"https://github.blog/news-insights/enterprise-news/github-copilot-is-moving-to-usage-based-billing/"}]},"OpenAI":{"pricingPages":[{"label":"OpenAI API pricing","url":"https://developers.openai.com/api/docs/pricing"}]},"Anthropic":{"pricingPages":[{"label":"Claude pricing (plans and API)","url":"https://claude.com/pricing"}]},"Google":{"pricingPages":[{"label":"Gemini API pricing","url":"https://ai.google.dev/gemini-api/docs/pricing"},{"label":"Vertex AI generative AI pricing","url":"https://cloud.google.com/vertex-ai/generative-ai/pricing"}]},"Amazon":{"pricingPages":[{"label":"Amazon Bedrock pricing","url":"https://aws.amazon.com/bedrock/pricing/"}]}}};
+const $ = id => document.getElementById(id);
+const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
+const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+const fmt$ = v => { const a = Math.abs(v), s = v < 0 ? "−$" : "$"; return s + (a >= 1e6 ? (a/1e6).toFixed(2)+"M" : a >= 1e4 ? Math.round(a/1e3)+"K" : a >= 100 ? Math.round(a).toLocaleString() : a.toFixed(2)); };
+const fmtUnit = v => v >= 1 ? "$" + v.toFixed(2) : v >= 0.01 ? "$" + v.toFixed(3) : v > 0 ? "$" + v.toFixed(4) : "$0";
+const fmtPct = v => isFinite(v) ? (v < 0 ? "−" : "") + Math.abs(Math.round(v*100)).toLocaleString() + "%" : "—";
+const fmtPay = m => m === null ? "Not in horizon" : m === 0 ? "Immediate" : m + " mo";
+const fmtDate = iso => { const d = new Date(iso + "T12:00:00Z"); return isNaN(d) ? iso : d.toLocaleDateString("en-US", {day:"numeric", month:"short", year:"numeric", timeZone:"UTC"}); };
+const daysSince = iso => Math.floor((Date.now() - new Date(iso + "T00:00:00Z")) / 864e5);
+
+// What the agent produces. Token profiles are typical starting points (assumptions, not vendor data).
+const ACTIONS = [
+  {id:"qa", name:"Basic Q&A", desc:"Short answer to a question", on:true, vol:6000, saved:4, calls:1, tin:2000, tout:400,
+    cs: c => c.generativeAnswer, csWaive:true},
+  {id:"rag", name:"Answer from company documents", desc:"Searches your files, cites sources", on:true, vol:4000, saved:8, calls:1, tin:10000, tout:600,
+    cs: c => c.generativeAnswer, csWaive:true},
+  {id:"agent", name:"Multi-step task with tools", desc:"Looks up and updates other systems, e.g. a ticket or CRM", on:true, vol:1500, saved:12, calls:6, tin:8000, tout:500, toolActions:3,
+    cs: (c,a) => c.generativeAnswer + c.agentAction * a.toolActions, csWaive:true},
+  {id:"doc", name:"Generate a file", desc:"Report, proposal or slide outline", on:false, vol:300, saved:45, calls:2, tin:8000, tout:4000,
+    cs: (c,a) => c.generativeAnswer + c.aiToolStandardPer1kTokens * a.calls * (a.tin + a.tout) / 1000, csWaive:true},
+  {id:"extract", name:"Read and extract from documents", desc:"Invoices, forms, contracts, per page", on:false, vol:2000, saved:6, pages:5, tinPage:2500, toutPage:300,
+    cs: (c,a) => c.contentProcessingPerPage * a.pages},
+  {id:"image", name:"Generate an image", desc:"Marketing or product visual", on:false, vol:200, saved:20, images:1, calls:1, tin:600, tout:200, cs:null},
+  {id:"voice", name:"Real-time voice conversation", desc:"Phone or voice assistant, per call", on:false, vol:1000, saved:6, minutes:5,
+    cs: (c,a) => c.voicePerMinute * a.minutes},
+  {id:"code", name:"Coding agent task", desc:"Reviews, fixes or writes code in a repository", on:false, vol:400, saved:60, calls:25, tin:40000, tout:1500, cs:null}
+];
+const SUPPORT = {
+  foundry: ["qa","rag","agent","doc","extract","image","voice","code"],
+  copilotstudio: ["qa","rag","agent","doc","extract","voice"],
+  github: ["qa","agent","doc","code"],
+  anthropic: ["qa","rag","agent","doc","extract","code"],
+  google: ["qa","rag","agent","doc","extract","image","voice","code"],
+  bedrock: ["qa","rag","agent","doc","extract","code"],
+  openai: ["qa","rag","agent","doc","extract","image","voice","code"]
+};
+const NA_WHY = {image:"No image model", voice:"No real-time voice", code:"Not a coding tool", rag:"Not offered here", extract:"Not offered here", doc:"Not offered here", agent:"Not offered here", qa:"Not offered here"};
+const state = {platform:"foundry", model:{}, img:{}, voice:{}, mode:"time", template:"support", cacheTouched:false};
+// Model tier each action needs, and why (our judgment, not vendor guidance)
+const TIERS = ["Fast", "Balanced", "Frontier"];
+const NEED = {
+  qa: ["Fast", "Short answers to common questions: a fast, low-cost model handles these well, and paying for a bigger model adds cost without much benefit."],
+  rag: ["Fast", "Answers from documents: the retrieved text does most of the work, so a fast model is usually enough. Inputs are large, so input price matters most."],
+  extract: ["Fast", "Pulling fields from invoices or forms is pattern-matching: a fast model is accurate enough and keeps the cost per page low."],
+  agent: ["Balanced", "Multi-step tasks with tools need reliable planning and tool calls: a balanced model fails less often, and every failure costs a retry."],
+  doc: ["Balanced", "Long, structured files need stronger writing and consistency: a balanced model."],
+  code: ["Balanced", "Coding tasks need strong reasoning over large amounts of code: a balanced model at minimum, frontier for complex repositories."]
+};
+ACTIONS.forEach(a => a.base = {...a});
+
+// Starting points for common agents. Volumes, minutes and costs are illustrative assumptions.
+const TEMPLATES = {
+  support: {name:"Customer support agent", bestOn:"Copilot Studio, Azure AI Foundry, Claude API", rate:45, build:40000,
+    outcome:{label:"support ticket", count:10000, cost:8, resolved:45, residual:1.5},
+    actions:{qa:{on:true, vol:6000, saved:4}, rag:{on:true, vol:4000, saved:8}, agent:{on:true, vol:1500, saved:12}}},
+  sales: {name:"Sales email writer", bestOn:"Claude API, OpenAI API, Azure AI Foundry", rate:40, build:25000,
+    outcome:{label:"personalized email", count:3000, cost:6, resolved:85, residual:0.75},
+    actions:{rag:{on:true, vol:3000, saved:6, tin:6000, tout:400}, doc:{on:true, vol:3000, saved:9, calls:1, tin:5000, tout:700}}},
+  invoice: {name:"Invoice processor", bestOn:"Azure AI Foundry, Gemini, AWS Bedrock", rate:40, build:35000,
+    outcome:{label:"invoice", count:4000, cost:5, resolved:80, residual:0.5},
+    actions:{extract:{on:true, vol:4000, saved:6, pages:2}, agent:{on:true, vol:4000, saved:3, calls:3, tin:4000, tout:300, toolActions:2}}},
+  voice: {name:"Voice receptionist", bestOn:"Gemini, OpenAI API, Azure AI Foundry", rate:35, build:50000,
+    outcome:{label:"call handled", count:3000, cost:4.5, resolved:60, residual:1}, 
+    actions:{voice:{on:true, vol:3000, saved:5, minutes:3}, agent:{on:true, vol:1200, saved:3, calls:3, toolActions:2}}},
+  code: {name:"Code review agent", bestOn:"GitHub Copilot, Claude API, Azure AI Foundry", rate:90, build:20000,
+    outcome:{label:"pull request reviewed", count:800, cost:40, resolved:70, residual:12},
+    actions:{code:{on:true, vol:800, saved:30, calls:12, tin:30000, tout:2000}, qa:{on:true, vol:2000, saved:5}}},
+  custom: {name:"Blank (build your own)", bestOn:"", actions:{}}
+};
+function applyTemplate(id){
+  const t = TEMPLATES[id]; state.template = id;
+  ACTIONS.forEach(a => { const keep = a.base; Object.assign(a, keep, {base: keep, on:false}, t.actions[a.id] || {}); });
+  if (t.rate) $("rate").value = t.rate;
+  if (t.build) splitBuild(t.build); else if (id === "custom") splitBuild(num("build"));
+  state.model = {}; state.img = {}; state.voice = {}; state.cacheTouched = false; $("complex").checked = false;
+  if (t.outcome) { $("outLabel").value = t.outcome.label; $("outCount").value = t.outcome.count; $("outCost").value = t.outcome.cost; $("outResolved").value = t.outcome.resolved; $("outResidual").value = t.outcome.residual; }
+  $("template").value = id;
+  $("tmpl-hint").textContent = t.bestOn ? "Works well on: " + t.bestOn : "All actions off. Turn on what your agent does.";
+}
+
+// Build cost categories, with a typical share of the total for a first agent project (assumption).
+const BUILD_CATS = [
+  {id:"b_discovery", name:"Discovery and design", share:.10, help:["Workshops to agree scope, users and success measures; mapping today's process; designing the agent and choosing the platform and model.", "Small share, big effect: unclear scope causes expensive rework later. Typically 5 to 15% of the build."]},
+  {id:"b_develop", name:"Development and integration", share:.20, help:["Building the agent: instructions and prompts, connections to systems such as CRM, ticketing or ERP, sign-in and permissions, and the channel it runs in (Teams, web, phone). AI coding tools have made this part much faster than it used to be.", "Often a smaller share than people expect. Each system the agent updates, rather than only reads, still adds noticeable cost."]},
+  {id:"b_data", name:"Data and knowledge preparation", share:.15, help:["Finding, cleaning and organizing the documents and data the agent relies on, removing outdated or conflicting content, and setting up search indexes and access rules.", "Poor source content lowers the success rate, which cuts value. Budget more when knowledge is scattered or out of date."]},
+  {id:"b_security", name:"Security, privacy and compliance", share:.10, help:["Privacy and data protection review, threats such as prompt injection, access controls, legal and compliance sign-off, accessibility and responsible AI review.", "Higher for customer-facing agents, personal or regulated data, and government work. Findings late in the project cost far more."]},
+  {id:"b_testing", name:"Testing and evaluation", share:.30, help:["Proving the agent is good enough for production: a test set of real questions and documents, automated evaluations, red-teaming for wrong or unsafe answers, repeated rounds of prompt and data fixes, user acceptance testing and a pilot with real users.", "Usually the largest share for AI. AI output varies from run to run, so getting from a good demo to reliable production takes many test-and-fix cycles. Underfunding it is a common reason agents stall before launch. It also sets the success rate you can trust."]},
+  {id:"b_change", name:"Training and change management", share:.10, help:["Training users and support staff, updating processes and documents, communications, and feedback and escalation paths.", "Drives adoption. Underfunding it lengthens ramp-up and delays payback."]},
+  {id:"b_pm", name:"Project management and contingency", share:.05, help:["Project management, governance and steering meetings, and a buffer for unknowns.", "Adds directly to cost. A 10 to 20% buffer is common for a first agent project; raise this line if you have no contingency elsewhere."]}
+];
+const BUILD_IDS = BUILD_CATS.map(c => c.id);
+$("build-cats").innerHTML = BUILD_CATS.map(c => `<div class="row" data-help="${c.id}"><label for="${c.id}">${esc(c.name)} ($)<small id="${c.id}-pct"></small></label><input type="number" id="${c.id}" min="0" step="500" value="0"></div>`).join("");
+function splitBuild(total){
+  let used = 0;
+  BUILD_CATS.forEach(c => { if (c.id === "b_develop") return; const v = Math.round(total * c.share / 500) * 500; $(c.id).value = v; used += v; });
+  $("b_develop").value = Math.max(0, total - used);
+  sumBuild();
+}
+function sumBuild(){
+  const t = BUILD_IDS.reduce((s, id) => s + num(id), 0); $("build").value = t;
+  BUILD_CATS.forEach(c => $(c.id + "-pct").textContent = t ? `${Math.round(num(c.id) / t * 100)}% of total (typical ${Math.round(c.share * 100)}%)` : `typical ${Math.round(c.share * 100)}%`);
+}
+$("build-reset").onclick = () => { splitBuild(TEMPLATES[state.template].build || num("build")); renderResults(); };
+
+// Help text for each input: what it is, then how it moves the result.
+const HELP = {
+  cache: ["Share of each request's input that repeats, such as fixed instructions or the same reference documents. Providers charge much less for cached input.", "Higher caching lowers AI cost, most for document-heavy agents. 20 to 50% is common once caching is switched on."],
+  rate: ["The full hourly cost of the people whose work the agent takes on: salary plus benefits (often 25 to 40% on top) plus overhead such as office and equipment.", "Value rises in step with it. Double the rate and the monthly value doubles."],
+  success: ["Share of interactions where the agent's output is used as-is or with a quick check, without being redone by a person.", "Failed interactions still cost AI money but add no value. Measure it in a pilot; 70 to 90% is typical for a well-scoped agent."],
+  capture: ["How much of the time saved turns into useful work, rather than slack. Finance teams often use 50 to 75%.", "Value rises in step with it. Use a lower figure if saved time won't be redeployed."],
+  ramp: ["Months until the agent reaches full volume, as people adopt it and it's rolled out.", "Hosting and maintenance are paid from month 1 but value builds slowly, so a longer ramp delays payback."],
+  build: ["The sum of the build categories above. Change any category and the total updates.", "Paid up front. It's usually the biggest factor in payback for small or low-volume agents."],
+  ...Object.fromEntries(BUILD_CATS.map(c => [c.id, c.help])),
+  platformMonthly: ["Monthly infrastructure besides the model: search index, storage, logging, gateways. Applies to pay-per-token platforms; Copilot Studio and GitHub Copilot include it.", "Raises running cost every month whatever the volume, so it matters most for low-volume agents."],
+  licenses: ["Licenses the agent depends on that you'd buy because of it, such as Microsoft 365 Copilot seats for a waiver, a Copilot Studio tenant license, or a vector database plan. Leave at 0 if you already own them.", "Raises running cost every month whatever the volume."],
+  retest: ["Model providers retire models every 12 to 18 months or so. Each time, you re-run your tests, adjust prompts and re-approve the agent on the new model. Enter the yearly cost.", "Spread evenly across months. Agents with strict accuracy or compliance needs cost more to re-test. 10 to 20% of the build cost a year is a reasonable starting point."],
+  phone: ["Telephony charges for voice calls, such as phone numbers and per-minute calling through Azure Communication Services, Twilio or Amazon Connect. Charged on top of the AI voice model.", "Multiplies with voice minutes, so it only matters when the voice action is on. US calling is often around 1 to 2 cents a minute."],
+  prodChance: ["How likely this agent is to make it into production at all. Many AI pilots stall in testing, security review or adoption.", "If it doesn't launch, you lose the build cost and get no value. NPV is shown risk-adjusted when this is below 100%. 50 to 80% is realistic for a first agent; 90%+ for a proven pattern."],
+  maint: ["People time to keep the agent working: prompt and knowledge updates, quality checks, monitoring and support.", "Raises running cost every month. Budget for it; agents drift as data and policies change."],
+  overhead: ["Extra AI usage beyond the normal path: retries, safety checks, evaluation runs and test traffic.", "Multiplies AI cost. 10 to 25% is typical; more for complex multi-step agents."],
+  discount: ["Your negotiated discount off list prices from an enterprise agreement, committed spend, nonprofit, education or government program.", "Lowers AI and seat costs by that share. It doesn't change build, hosting or maintenance."],
+  horizon: ["How many months to include in ROI and NPV. Match it to the expected life of the agent before a major rebuild.", "Longer horizons favor agents with high build costs and steady monthly value."],
+  disc: ["Your organization's annual cost of capital, used to value future money in today's terms.", "Only changes NPV. ROI and payback ignore it. 8 to 12% is common."],
+  outLabel: ["The unit of work the agent completes, such as a ticket, invoice, call or email.", "Only used for labels."],
+  outCount: ["How many of these happen each month today, handled by people or the current process.", "Value rises in step with it. AI cost depends on the action volumes in step 3, so keep the two consistent."],
+  outCost: ["What one outcome costs today: people time multiplied by their loaded rate, plus any outsourcing or per-unit tool fees.", "The gap between this and the cost with the agent is the value."],
+  outResolved: ["Share of outcomes the agent completes without a person taking over.", "Value rises in step with it. Start conservative (30 to 50%) for customer-facing agents until a pilot proves more."],
+  outResidual: ["People cost still needed for each outcome the agent resolves, such as a quick review or approval.", "Lowers the value of each resolved outcome. Leave room for review in regulated work."]
+};
+function attachHelp(){
+  document.querySelectorAll("[data-help]").forEach(row => {
+    const key = row.dataset.help, h = HELP[key]; if (!h || row.querySelector(".help")) return;
+    const label = row.querySelector("label"), name = label.childNodes[0].textContent.trim();
+    const btn = document.createElement("button");
+    btn.type = "button"; btn.className = "help"; btn.textContent = "?"; btn.setAttribute("aria-expanded", "false");
+    btn.setAttribute("aria-label", "What is " + name + "?"); btn.setAttribute("aria-controls", "help-" + key);
+    const tip = document.createElement("div");
+    tip.className = "helptip"; tip.id = "help-" + key; tip.hidden = true; tip.setAttribute("role", "note");
+    tip.innerHTML = `<span>${esc(h[0])}</span><span class="fx"><b>Effect on ROI:</b> ${esc(h[1])}</span>`;
+    label.insertBefore(btn, label.childNodes[1] || null);
+    row.appendChild(tip);
+    btn.addEventListener("click", e => { e.preventDefault(); e.stopPropagation(); const open = tip.hidden; tip.hidden = !open; btn.setAttribute("aria-expanded", String(open)); });
+  });
+  document.addEventListener("keydown", e => { if (e.key === "Escape") document.querySelectorAll(".helptip").forEach(t => { t.hidden = true; t.parentElement.querySelector(".help")?.setAttribute("aria-expanded", "false"); }); });
+}
+function setMode(m){
+  state.mode = m;
+  $("mode-time").setAttribute("aria-pressed", m === "time"); $("mode-outcome").setAttribute("aria-pressed", m === "outcome");
+  document.querySelectorAll(".time-only").forEach(el => el.hidden = m !== "time");
+  document.querySelectorAll(".outcome-only").forEach(el => el.hidden = m !== "outcome");
+  $("actions").closest("table").classList.toggle("outcome-mode", m === "outcome");
+  $("mode-hint").textContent = m === "time" ? "Value is the human time the agent saves, priced at your labor cost." : "Value is what you save per outcome compared with today's cost, such as cost per ticket or per invoice.";
+  renderResults();
+}
+
+function plat(id = state.platform){ return P.platforms.find(p => p.id === id); }
+const modelsFor = (list, pid) => list.filter(m => m.platforms.includes(pid));
+
+function inputs(){
+  return {cache:num("cache")/100, rate:num("rate"), success:num("success")/100, capture:num("capture")/100, ramp:num("ramp"),
+    build:num("build"), platformMonthly:num("platformMonthly"), maint:num("maint"), licenses:num("licenses"), retest:num("retest"), phone:num("phone"), prodChance:Math.min(100, Math.max(0, num("prodChance")))/100, overhead:num("overhead")/100,
+    discount:Math.min(100, Math.max(0, num("discount")))/100, horizon:Math.max(1, Math.round(num("horizon"))), disc:num("disc")/100,
+    ghseats:num("ghseats"), ghplan:$("ghplan").value, m365:$("m365lic").checked,
+    outLabel:$("outLabel").value.trim() || "outcome", outCount:num("outCount"), outCost:num("outCost"), outResolved:Math.min(100, Math.max(0, num("outResolved")))/100, outResidual:num("outResidual")};
+}
+
+// Cost of one interaction of action a on platform pid with model m (text), im (image), vm (voice)
+function unitCost(a, pid, m, im, vm, p){
+  if (!SUPPORT[pid].includes(a.id)) return null;
+  const pl = plat(pid);
+  let c = 0;
+  if (pl.billing === "credits") {
+    const cr = P.copilotStudioCredits;
+    if (!a.cs) return null;
+    if (p.m365 && a.csWaive) return 0;
+    c = a.cs(cr, a) * pl.creditPrice;
+  } else {
+    const text = (calls, tin, tout) => {
+      const pin = m.prices.pin, cf = m.cacheFactor ?? 0.1;
+      return calls * (tin * ((1 - p.cache) * pin + p.cache * pin * cf) + tout * m.prices.pout) / 1e6;
+    };
+    if (a.id === "image") { if (!im) return null; c = a.images * im.prices.perImage + text(a.calls, a.tin, a.tout); }
+    else if (a.id === "voice") { if (!vm) return null; c = a.minutes * (0.5 * vm.prices.inPerMin + 0.5 * vm.prices.outPerMin); }
+    else if (a.id === "extract") c = text(a.pages, a.tinPage, a.toutPage);
+    else c = text(a.calls, a.tin, a.tout);
+  }
+  return c * (1 + p.overhead) * (1 - p.discount);
+}
+
+// Recommend the cheapest model, for this workload, in the lowest tier that every enabled action needs.
+function recommend(pid, p = inputs()){
+  const tm = modelsFor(P.models, pid), ims = modelsFor(P.imageModels, pid), vms = modelsFor(P.voiceModels, pid);
+  const on = ACTIONS.filter(a => a.on && SUPPORT[pid].includes(a.id));
+  let need = 0; const why = [];
+  on.forEach(a => { if (NEED[a.id]) { need = Math.max(need, TIERS.indexOf(NEED[a.id][0])); why.push([a.name, NEED[a.id][0], NEED[a.id][1]]); } });
+  if ($("complex").checked) { need = 2; why.push(["Complex or high-stakes judgments", "Frontier", "You marked the work as complex or high-stakes, so a frontier model is recommended for accuracy."]); }
+  if (!on.length) why.push(["No actions turned on", TIERS[need], "Turn on what the agent produces to get a tailored recommendation."]);
+  const im = [...ims].sort((a, b) => a.prices.perImage - b.prices.perImage)[0];
+  const vm = [...vms].sort((a, b) => (a.prices.inPerMin + a.prices.outPerMin) - (b.prices.inPerMin + b.prices.outPerMin))[0];
+  let pool = [], tier = need;
+  for (const d of [0, 1, -1, 2, -2]) { const t = need + d; if (t < 0 || t > 2) continue; pool = tm.filter(x => x.tier === TIERS[t]); if (pool.length) { tier = t; break; } }
+  const cost = x => scenario(pid, p, {m: x, im, vm}).ai;
+  const m = pool.length ? pool.map(x => ({x, c: cost(x)})).sort((a, b) => a.c - b.c)[0].x : tm[0];
+  return {m, im, vm, needTier: TIERS[need], tier: TIERS[tier], why, poolSize: pool.length};
+}
+function pickModels(pid){
+  const tm = modelsFor(P.models, pid), ims = modelsFor(P.imageModels, pid), vms = modelsFor(P.voiceModels, pid);
+  const rec = recommend(pid);
+  const m = tm.find(x => x.id === state.model[pid]) || rec.m;
+  const im = ims.find(x => x.id === state.img[pid]) || rec.im;
+  const vm = vms.find(x => x.id === state.voice[pid]) || rec.vm;
+  return {m, im, vm, tm, ims, vms, rec};
+}
+const recCache = () => ACTIONS.some(a => a.on && ["rag", "agent", "extract"].includes(a.id)) ? 40 : 20;
+function renderModels(pid, pk){
+  const r = pk.rec, tag = (x, recd) => x === recd ? " (recommended)" : "";
+  const opt = (list, sel, recd) => list.length ? list.map(x => `<option value="${x.id}" ${x===sel?"selected":""}>${esc(x.name + tag(x, recd))}</option>`).join("") : `<option value="">Not available</option>`;
+  $("model").innerHTML = opt(pk.tm, pk.m, r.m); $("imgmodel").innerHTML = opt(pk.ims, pk.im, r.im); $("voicemodel").innerHTML = opt(pk.vms, pk.vm, r.vm);
+  $("imgmodel").disabled = !pk.ims.length; $("voicemodel").disabled = !pk.vms.length;
+  if (pk.m) $("model-note").innerHTML = `${esc(pk.m.name)}: $${pk.m.prices.pin} in / $${pk.m.prices.pout} out per 1M tokens <span class="chip c-${pk.m.conf}">${pk.m.conf}</span>${pk.m.note ? " " + esc(pk.m.note) : ""}`;
+  const imgOn = ACTIONS.some(a => a.on && a.id === "image" && SUPPORT[pid].includes("image")), voiceOn = ACTIONS.some(a => a.on && a.id === "voice" && SUPPORT[pid].includes("voice"));
+  const items = r.why.map(([n, t, w]) => `<li><b>${esc(n)}</b> (needs ${t} or above): ${esc(w)}</li>`);
+  if (r.tier !== r.needTier) items.push(`<li>No ${r.needTier.toLowerCase()} model is listed on this platform, so the closest tier (${r.tier}) is used.</li>`);
+  if (r.m && r.poolSize > 1) items.push(`<li><b>Lowest cost:</b> ${esc(r.m.name)} has the lowest monthly cost of the ${r.poolSize} ${r.tier.toLowerCase()} models on this platform for this mix of actions.</li>`);
+  if (imgOn && r.im) items.push(`<li><b>Images:</b> ${esc(r.im.name)} is the lowest price per image here. Compare sample quality before you commit for brand visuals.</li>`);
+  if (voiceOn && r.vm) items.push(`<li><b>Voice:</b> ${esc(r.vm.name)} is the lowest price per minute here. Test latency and voice quality with real callers.</li>`);
+  items.push(`<li><b>Cached input ${recCache()}%:</b> ${recCache() === 40 ? "document, extraction and tool tasks resend the same instructions and reference text, so more of the input can be cached." : "short interactions repeat mainly the fixed instructions."}${state.cacheTouched ? " You've set your own value." : ""}</li>`);
+  const changed = [];
+  if (pk.m && r.m && pk.m !== r.m) changed.push(`text model ${pk.m.name}`);
+  if (imgOn && pk.im !== r.im) changed.push(`image model ${pk.im.name}`);
+  if (voiceOn && pk.vm !== r.vm) changed.push(`voice model ${pk.vm.name}`);
+  if (state.cacheTouched && num("cache") !== recCache()) changed.push(`cached input ${num("cache")}%`);
+  $("model-rec").innerHTML = `<span><b>Cost-optimized pick: ${esc(r.m ? r.m.name : "none")}</b> (${r.tier} tier). Higher tiers cost more per token, so this is the lowest-cost model that should still handle all or most of what this agent is meant to do. Move up a tier only if a pilot shows it isn't accurate enough. You can change any choice below.</span>
+    <ul>${items.join("")}</ul>
+    ${changed.length ? `<span class="override">You've chosen ${esc(changed.join(", "))} instead.<button type="button" id="use-rec">Use recommended</button></span>` : ""}`;
+  if ($("use-rec")) $("use-rec").onclick = () => { delete state.model[pid]; delete state.img[pid]; delete state.voice[pid]; state.cacheTouched = false; render(); };
+}
+
+function scenario(pid, p, override){
+  const {m, im, vm} = override || pickModels(pid);
+  const pl = plat(pid);
+  const rows = ACTIONS.map(a => { const u = unitCost(a, pid, m, im, vm, p); return {a, u, vol: a.on && u !== null ? a.vol : 0}; });
+  let ai = rows.reduce((s, r) => s + (r.u ?? 0) * r.vol, 0);
+  const resolved = p.outCount * p.outResolved;
+  const value = state.mode === "outcome" ? resolved * Math.max(0, p.outCost - p.outResidual)
+    : rows.reduce((s, r) => s + r.vol * p.success * r.a.saved / 60 * p.rate * p.capture, 0);
+  const vol = rows.reduce((s, r) => s + r.vol, 0);
+  let seats = 0;
+  const ghSeat = pl.seatPrices ? pl.seatPrices[p.ghplan] * (1 - p.discount) : 0;
+  if (pl.billing === "tokens+seat") seats = p.ghseats * ghSeat;
+  const hosting = pl.billing === "tokens" ? p.platformMonthly : 0;
+  const voiceRow = rows.find(r => r.a.id === "voice"), phoneFull = voiceRow && voiceRow.vol ? voiceRow.vol * voiceRow.a.minutes * p.phone : 0;
+  const fixedOther = p.licenses + p.retest / 12;
+  // month-by-month with ramp
+  const r = Math.pow(1 + p.disc, 1/12) - 1;
+  let cum = -p.build, npv = cum, totC = p.build, totB = 0, payback = null;
+  for (let mo = 1; mo <= p.horizon; mo++) {
+    const k = p.ramp > 0 ? Math.min(1, mo / p.ramp) : 1;
+    const use = ai * k;
+    const billed = pl.billing === "tokens+seat" ? seats + Math.max(0, use - p.ghseats * ghSeat) : use;
+    const cost = billed + hosting + p.maint + fixedOther + phoneFull * k, ben = value * k;
+    totC += cost; totB += ben; cum += ben - cost; npv += (ben - cost) / Math.pow(1 + r, mo);
+    if (payback === null && cum >= 0) payback = mo;
+  }
+  const aiBilled = pl.billing === "tokens+seat" ? seats + Math.max(0, ai - p.ghseats * ghSeat) : ai;
+  const missing = rows.filter(r => r.a.on && r.u === null).map(r => r.a.name);
+  const other = fixedOther + phoneFull;
+  const npvRisk = p.prodChance * npv + (1 - p.prodChance) * -p.build;
+  return {missing, rows, ai, aiBilled, seats, hosting, other, phoneFull, value, vol, resolved, npv, npvRisk, roi:(totB - totC)/totC, payback, totB, totC, m, im, vm};
+}
+
+function render(){
+  if (!state.cacheTouched) $("cache").value = recCache();
+  const p = inputs(), pid = state.platform, pl = plat(pid);
+  const pk = pickModels(pid);
+  // platform cards
+  $("platforms").innerHTML = P.platforms.map(x => `<button type="button" class="card" aria-pressed="${x.id===pid}" data-p="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.blurb)}</span></button>`).join("");
+  $("platforms").querySelectorAll(".card").forEach(b => b.onclick = () => { state.platform = b.dataset.p; render(); });
+  $("platform-note").innerHTML = `<span class="chip c-${pl.conf}">${pl.conf}</span> ${esc(pl.note || pl.blurb)} <a class="ext" href="${esc(pl.sourceUrl)}" target="_blank" rel="noopener">Pricing page</a>`;
+  $("cs-opts").hidden = pl.billing !== "credits";
+  $("gh-opts").hidden = pl.billing !== "tokens+seat";
+  const credits = pl.billing === "credits";
+  $("model-pick").hidden = credits; $("model-cs").hidden = !credits;
+  $("platformMonthly").closest(".row").style.opacity = pl.billing === "tokens" ? 1 : .45;
+  $("hosting-sub").textContent = pl.billing === "tokens" ? "Search index, storage, monitoring" : `Included in ${pl.name}; not added`;
+
+
+  const S = scenario(pid, p, pk);
+  // actions table
+  $("actions").innerHTML = S.rows.map(({a, u}) => {
+    const na = u === null;
+    const why = pid === "bedrock" && (a.id === "image" || a.id === "voice") ? "Price not verified yet" : !SUPPORT[pid].includes(a.id) ? (NA_WHY[a.id] || "Not available") : "Not available";
+    return `<tr class="${na ? "na" : a.on ? "" : "off"}">
+      <td class="act-name"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-a="${a.id}" data-k="on" ${a.on?"checked":""} ${na && !a.on ? "" : ""}><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span></label></td>
+      <td><input type="number" min="0" step="100" data-a="${a.id}" data-k="vol" value="${a.vol}" aria-label="${esc(a.name)} per month"></td>
+      <td class="col-saved"><input type="number" min="0" step="1" data-a="${a.id}" data-k="saved" value="${a.saved}" aria-label="${esc(a.name)} minutes saved"></td>
+      <td>${na ? `<span class="na-tag">${why}</span>` : fmtUnit(u)}</td>
+      <td>${na || !a.on ? "—" : fmt$(u * a.vol)}</td></tr>`; }).join("");
+  $("profiles").innerHTML = ACTIONS.map(a => {
+    const f = (k, step) => `<input type="number" min="0" step="${step}" data-a="${a.id}" data-k="${k}" value="${a[k]}" aria-label="${esc(a.name)} ${k}">`;
+    if (a.id === "voice") return `<tr><td>${esc(a.name)}</td><td>—</td><td>—</td><td>—</td><td>${f("minutes",1)} min / call</td></tr>`;
+    if (a.id === "extract") return `<tr><td>${esc(a.name)}</td><td>${f("pages",1)} pages</td><td>${f("tinPage",100)}</td><td>${f("toutPage",50)}</td><td>per page</td></tr>`;
+    return `<tr><td>${esc(a.name)}</td><td>${f("calls",1)}</td><td>${f("tin",500)}</td><td>${f("tout",100)}</td><td>${a.id==="image" ? f("images",1)+" images" : a.id==="agent" ? f("toolActions",1)+" tool actions" : "—"}</td></tr>`; }).join("");
+  // Which token-profile fields drive cost on this platform
+  const CS_USES = {agent:["toolActions"], doc:["calls","tin","tout"], extract:["pages"], voice:["minutes"]};
+  $("profiles").querySelectorAll("tr").forEach((tr, i) => {
+    const a = ACTIONS[i], used = credits ? (CS_USES[a.id] || []) : null;
+    tr.classList.toggle("unused-row", credits && !used.length);
+    tr.querySelectorAll("input").forEach(inp => { const on = !credits || used.includes(inp.dataset.k); inp.classList.toggle("unused", !on); inp.title = on ? "" : "Not used for pricing on Copilot Studio"; });
+  });
+  $("profile-summary").textContent = credits ? "Token profile per action (mostly not used on Copilot Studio)" : "Token profile per action";
+  $("profile-platform").innerHTML = credits
+    ? "<b>On Copilot Studio</b>, you pay Copilot Credits per action, not per token, so most of this table doesn't change the cost. Only the bright fields count: tool actions per multi-step task, model calls and tokens for file generation (billed as AI tool usage), pages per document, and minutes per voice call."
+    : pl.billing === "tokens+seat"
+      ? "<b>On GitHub Copilot</b>, usage is billed on tokens at the model's API rate, so every field here counts. Usage is first covered by the AI credits included with your seats."
+      : `<b>On ${esc(pl.name)}</b>, you pay per token, so every field here changes the cost.`;
+  document.querySelectorAll("[data-a]").forEach(el => el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
+    const a = ACTIONS.find(x => x.id === el.dataset.a);
+    a[el.dataset.k] = el.type === "checkbox" ? el.checked : (isFinite(parseFloat(el.value)) ? parseFloat(el.value) : 0);
+    renderResults();
+  }));
+  renderResults();
+}
+
+function renderResults(){
+  if (!state.cacheTouched) $("cache").value = recCache();
+  const p = inputs(), pid = state.platform, pl = plat(pid), pk = pickModels(pid);
+  const S = scenario(pid, p, pk);
+  if (pl.billing !== "credits") renderModels(pid, pk);
+  // update per-row cost cells without rebuilding inputs (keeps focus)
+  const trs = $("actions").querySelectorAll("tr");
+  S.rows.forEach(({a, u}, i) => {
+    const tds = trs[i].querySelectorAll("td"); const na = u === null;
+    trs[i].className = na ? "na" : a.on ? "" : "off";
+    if (!na) { tds[3].textContent = fmtUnit(u); tds[4].textContent = a.on ? fmt$(u * a.vol) : "—"; }
+  });
+  $("r-title").textContent = `${pl.name}${pl.billing === "credits" ? "" : " · " + (pk.m ? pk.m.name : "")}`;
+  $("t-run").textContent = fmt$(S.aiBilled);
+  const monthlyCostAll = S.aiBilled + S.hosting + p.maint + S.other;
+  if (state.mode === "outcome") {
+    $("t-unit-k").textContent = "Per " + p.outLabel;
+    $("t-unit").textContent = S.resolved ? fmtUnit(monthlyCostAll / S.resolved + p.outResidual) : "—";
+    $("t-unit-sub").textContent = `with the agent, vs ${fmtUnit(p.outCost)} today`;
+  } else {
+    $("t-unit-k").textContent = "Per interaction";
+    $("t-unit").textContent = S.vol ? fmtUnit(S.ai / S.vol) : "—";
+    $("t-unit-sub").textContent = "AI cost, blended across actions";
+  }
+  $("t-value").textContent = fmt$(S.value);
+  $("t-roi").textContent = fmtPct(S.roi); $("t-roi").className = "v " + (S.roi >= 0 ? "pos" : "neg");
+  $("t-roi-sub").textContent = `over ${p.horizon} months`;
+  const risk = p.prodChance < 1, nv = risk ? S.npvRisk : S.npv;
+  $("t-npv").textContent = fmt$(nv); $("t-npv").className = "v " + (nv >= 0 ? "pos" : "neg");
+  $("t-npv-k").textContent = risk ? "Risk-adjusted NPV" : "NPV";
+  $("t-npv-sub").textContent = risk ? `${Math.round(p.prodChance*100)}% chance; ${fmt$(S.npv)} if it launches` : `at ${(p.disc*100).toFixed(1)}% a year`;
+  $("t-pay").textContent = fmtPay(S.payback);
+  const monthlyCost = S.aiBilled + S.hosting + p.maint + S.other;
+  const aiShare = monthlyCost ? S.aiBilled / monthlyCost : 0;
+  let v;
+  if (!S.vol && !S.missing.length) v = `<span class="chip c-Medium">No actions</span><span>Turn on at least one action this platform supports.</span>`;
+  else if (S.missing.length) v = `<span class="chip c-Medium">Incomplete</span><span>${esc(pl.name)} can't do: ${esc(S.missing.join(", "))}. Those actions aren't costed${state.mode === "outcome" ? ", but the outcome value assumes the whole agent works" : " or valued"}. Pick another platform or turn them off.</span>`;
+  else if (S.npv < 0) v = `<span class="chip c-Low">Not viable</span><span>Running costs of ${fmt$(monthlyCost)} a month are more than the ${fmt$(S.value)} of value. Raise volume, cut build cost, or pick a cheaper model.</span>`;
+  else if (S.payback !== null && S.payback > p.horizon * 0.6) v = `<span class="chip c-Medium">Slow payback</span><span>Pays back in ${S.payback} months. Run a pilot to confirm minutes saved before committing.</span>`;
+  else if (state.mode === "outcome") v = `<span class="chip c-High">Strong case</span><span>Each ${esc(p.outLabel)} the agent resolves costs about ${fmtUnit(monthlyCost / Math.max(1, S.resolved) + p.outResidual)} all-in, against ${fmtUnit(p.outCost)} today. Pays back in ${fmtPay(S.payback).toLowerCase()}.</span>`;
+  else v = `<span class="chip c-High">Strong case</span><span>Pays back in ${fmtPay(S.payback).toLowerCase()}. AI usage is ${Math.round(aiShare*100)}% of running cost${aiShare < 0.3 ? ", so model choice matters less than volume and build cost" : ", so model choice has a big effect on cost"}.</span>`;
+  if (p.prodChance < 1 && S.vol && !S.missing.length) v = v.replace(/<\/span>$/, ` Allowing for a ${Math.round(p.prodChance*100)}% chance of reaching production, expected NPV is ${fmt$(S.npvRisk)}.</span>`);
+  $("verdict").innerHTML = v;
+  const br = [["AI usage", S.ai]];
+  if (pl.billing === "tokens+seat") br.push([`${p.ghseats} ${p.ghplan} seats (include ${fmt$(p.ghseats * pl.seatPrices[p.ghplan] * (1 - p.discount))} of usage)`, S.seats], ["Billed for AI (seats + usage above included)", S.aiBilled]);
+  if (pl.billing === "tokens") br.push(["Hosting and platform", S.hosting]);
+  br.push(["Maintenance", p.maint]);
+  if (p.licenses) br.push(["Required licenses", p.licenses]);
+  if (p.retest) br.push(["Model upgrade re-testing (yearly cost ÷ 12)", p.retest / 12]);
+  if (S.phoneFull) br.push(["Phone charges", S.phoneFull]);
+  br.push(["Total running cost / month", monthlyCost], ["Value / month", S.value], ["Net / month", S.value - monthlyCost]);
+  $("breakdown").innerHTML = br.map(([k, val], i) => `<tr${i >= br.length - 3 ? ' style="font-weight:600"' : ""}><td>${esc(k)}</td><td class="${i === br.length - 1 ? (val >= 0 ? "pos" : "neg") : ""}">${fmt$(val)}</td></tr>`).join("");
+
+  // model comparison
+  if (pl.billing === "credits") {
+    $("cmp-hint").textContent = "Copilot Studio bills by credits, so every model costs the same here. Compare platforms below.";
+    $("model-bars").innerHTML = "";
+  } else {
+    $("cmp-hint").textContent = pl.billing === "tokens+seat"
+      ? "Monthly AI usage at full volume for each model, before the credits included with your seats. Click a bar to switch."
+      : "Monthly AI usage at full volume for each model on this platform. Click a bar to switch.";
+    const list = pk.tm.map(m => ({m, c: scenario(pid, p, {...pk, m}).ai})).sort((a, b) => a.c - b.c);
+    const max = Math.max(...list.map(x => x.c), 1e-9);
+    $("model-bars").innerHTML = list.map(({m, c}) => `<div class="bar-row ${m === pk.m ? "sel" : ""}" data-m="${m.id}" role="button" tabindex="0" aria-label="${esc(m.name)} ${fmt$(c)} per month">
+      <span class="lbl">${esc(m.name)}</span><span class="track"><span class="fill" style="display:block;width:${Math.max(1, c / max * 100).toFixed(1)}%"></span></span><span class="val">${fmt$(c)}</span></div>`).join("");
+    $("model-bars").querySelectorAll(".bar-row").forEach(b => { const go = () => choose("model", "m", b.dataset.m); b.onclick = go; b.onkeydown = e => { if (e.key === "Enter" || e.key === " ") { e.preventDefault(); go(); } }; });
+  }
+  // platform comparison: keep the same model where the platform offers it
+  $("plat-cmp").innerHTML = P.platforms.map(x => {
+    const k = pickModels(x.id);
+    const same = pk.m && k.tm.find(t => t.id === pk.m.id);
+    const s = scenario(x.id, p, {...k, m: same || k.m});
+    const used = x.billing === "credits" ? "Credits" : (same || k.m)?.name || "—";
+    if (s.missing.length) return `<tr${x.id === pid ? ' style="font-weight:600"' : ""}><td>${esc(x.name)}</td><td>${esc(used)}</td><td colspan="3" style="text-align:left;white-space:normal;color:var(--ink-2)">Can't do: ${esc(s.missing.join(", "))}</td></tr>`;
+    return `<tr${x.id === pid ? ' style="font-weight:600"' : ""}><td>${esc(x.name)}</td><td>${esc(used)}</td><td>${fmt$(s.aiBilled)}</td><td class="${s.npv >= 0 ? "pos" : "neg"}">${fmt$(s.npv)}</td><td>${fmtPay(s.payback)}</td></tr>`; }).join("");
+}
+
+function renderMeta(){
+  $("f-updated").textContent = fmtDate(P.lastUpdated);
+  const age = daysSince(P.lastChecked);
+  $("f-checked").innerHTML = fmtDate(P.lastChecked) + (age > 30 ? ` <span class="stale">(${age} days ago, may be out of date)</span>` : "");
+  $("f-mode").textContent = P.updateMode === "auto" ? "Checked weekly with AI; a person reviews big changes." : (P.updateNote || "");
+  $("src-list").innerHTML = Object.entries(P.vendors).map(([v, d]) => `<div><h3>${esc(v)}</h3><ul>${d.pricingPages.map(x => `<li><a class="ext" href="${esc(x.url)}" target="_blank" rel="noopener">${esc(x.label)}</a></li>`).join("")}</ul></div>`).join("");
+  const row = (name, price, x) => `<tr><td>${esc(name)}</td><td>${price}</td><td><span class="chip c-${x.conf}">${x.conf}</span></td><td>${fmtDate(x.verifiedOn)}</td><td style="text-align:left;white-space:normal;min-width:240px;color:var(--ink-2)">${esc(x.note || "")} <a class="ext" href="${esc(x.sourceUrl)}" target="_blank" rel="noopener">Source</a></td></tr>`;
+  const cs = P.copilotStudioCredits, csp = plat("copilotstudio");
+  $("price-list").innerHTML =
+    P.models.map(m => row(m.name, `$${m.prices.pin} / $${m.prices.pout} per 1M`, m)).join("") +
+    P.imageModels.map(m => row(m.name, `$${m.prices.perImage} / image`, m)).join("") +
+    P.voiceModels.map(m => row(m.name, `$${m.prices.inPerMin} in / $${m.prices.outPerMin} out per min`, m)).join("") +
+    row("Copilot Studio credit", `$${csp.creditPrice} / credit`, {...csp, verifiedOn: cs.verifiedOn}) +
+    row("Copilot Studio credit rates", `answer ${cs.generativeAnswer}, action ${cs.agentAction}, voice ${cs.voicePerMinute}/min, page ${cs.contentProcessingPerPage}`, cs) +
+    row("GitHub Copilot seats", `Business $${plat("github").seatPrices.Business}, Enterprise $${plat("github").seatPrices.Enterprise}`, {...plat("github"), verifiedOn: P.lastChecked});
+}
+
+function choose(kind, recKey, id){ const pid = state.platform, r = recommend(pid); if (r[recKey] && r[recKey].id === id) delete state[kind][pid]; else state[kind][pid] = id; render(); }
+$("model").onchange = e => choose("model", "m", e.target.value);
+$("imgmodel").onchange = e => choose("img", "im", e.target.value);
+$("voicemodel").onchange = e => choose("voice", "vm", e.target.value);
+$("cache").addEventListener("input", () => { state.cacheTouched = true; });
+$("complex").addEventListener("change", render);
+BUILD_IDS.forEach(id => $(id).addEventListener("input", () => { sumBuild(); renderResults(); }));
+["cache","rate","success","capture","ramp","platformMonthly","maint","licenses","retest","phone","prodChance","overhead","discount","horizon","disc","ghseats","outLabel","outCount","outCost","outResolved","outResidual"].forEach(id => $(id).addEventListener("input", renderResults));
+// ---- Share link: every input packed into the URL hash (never sent to a server) ----
+const INPUT_IDS = ["cache","rate","success","capture","ramp","build",...BUILD_IDS,"platformMonthly","maint","licenses","retest","phone","prodChance","overhead","discount","horizon","disc","ghseats","ghplan","outLabel","outCount","outCost","outResolved","outResidual"];
+const ACT_KEYS = ["on","vol","saved","calls","tin","tout","pages","tinPage","toutPage","images","minutes","toolActions"];
+function snapshot(){
+  const acts = {};
+  ACTIONS.forEach(a => { const d = {}; ACT_KEYS.forEach(k => { if (a[k] !== undefined && a[k] !== a.base[k]) d[k] = a[k]; }); if (Object.keys(d).length) acts[a.id] = d; });
+  return {v:1, t:state.template, p:state.platform, m:state.model, i:state.img, vo:state.voice, mo:state.mode, l:$("m365lic").checked ? 1 : 0, x:$("complex").checked ? 1 : 0, ct:state.cacheTouched ? 1 : 0,
+    f:Object.fromEntries(INPUT_IDS.map(id => [id, $(id).value])), a:acts};
+}
+const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = str => Uint8Array.from(atob(str.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function encodeState(){
+  const raw = new TextEncoder().encode(JSON.stringify(snapshot()));
+  if (window.CompressionStream) {
+    try { const buf = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer(); return "z" + b64u(new Uint8Array(buf)); } catch {}
+  }
+  return "j" + b64u(raw);
+}
+async function decodeState(code){
+  const kind = code[0], bytes = unb64u(code.slice(1));
+  if (kind === "z") { const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(); return JSON.parse(new TextDecoder().decode(buf)); }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function restore(snap){
+  if (!snap || snap.v !== 1) return false;
+  if (TEMPLATES[snap.t]) { $("template").value = snap.t; applyTemplate(snap.t); }
+  if (P.platforms.some(x => x.id === snap.p)) state.platform = snap.p;
+  Object.assign(state.model, snap.m || {}); Object.assign(state.img, snap.i || {}); Object.assign(state.voice, snap.vo || {});
+  Object.entries(snap.f || {}).forEach(([id, v]) => { if ($(id) && INPUT_IDS.includes(id)) $(id).value = String(v).slice(0, 80); });
+  $("m365lic").checked = !!snap.l; $("complex").checked = !!snap.x;
+  state.cacheTouched = snap.ct === undefined ? true : !!snap.ct;
+  if (BUILD_IDS.some(id => snap.f && id in snap.f)) sumBuild(); else splitBuild(num("build"));
+  Object.entries(snap.a || {}).forEach(([id, d]) => { const a = ACTIONS.find(x => x.id === id); if (!a) return;
+    ACT_KEYS.forEach(k => { if (k in d) a[k] = k === "on" ? !!d[k] : (isFinite(+d[k]) ? +d[k] : a[k]); }); });
+  state.mode = snap.mo === "outcome" ? "outcome" : "time";
+  return true;
+}
+function toast(msg){ $("toast").textContent = msg; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").textContent = "", 4000); }
+async function copyText(text, okMsg, showBox){
+  try { await navigator.clipboard.writeText(text); toast(okMsg); $("share-box").hidden = true; }
+  catch { if (showBox) { $("share-box").value = text; $("share-box").hidden = false; $("share-box").select(); toast("Select and copy the link below."); } else toast("Copy isn't allowed here."); }
+}
+$("btn-link").onclick = async () => {
+  const code = await encodeState();
+  const url = location.origin + location.pathname + "#s=" + code;
+  try { history.replaceState(null, "", "#s=" + code); } catch {}
+  copyText(url, "Share link copied. Anyone who opens it sees this scenario.", true);
+};
+
+// ---- Plain-text and PDF summaries ----
+function summaryData(){
+  const p = inputs(), pid = state.platform, pl = plat(pid), pk = pickModels(pid), S = scenario(pid, p, pk);
+  const monthly = S.aiBilled + S.hosting + p.maint + S.other;
+  const acts = S.rows.filter(r => r.a.on && r.u !== null);
+  const models = pl.billing === "credits" ? [] : pk.tm.map(m => ({m, c: scenario(pid, p, {...pk, m}).ai})).sort((a, b) => a.c - b.c);
+  const plats = P.platforms.map(x => { const k = pickModels(x.id); const same = pk.m && k.tm.find(t => t.id === pk.m.id); const sc = scenario(x.id, p, {...k, m: same || k.m}); return {x, used: x.billing === "credits" ? "Credits" : (same || k.m)?.name || "—", sc}; });
+  return {p, pl, pk, S, monthly, acts, models, plats, tmpl: TEMPLATES[state.template].name};
+}
+$("btn-text").onclick = () => {
+  const d = summaryData(), {p, pl, pk, S} = d;
+  const lines = [
+    `AI Agent ROI estimate: ${d.tmpl}`,
+    `Platform: ${pl.name}${pl.billing === "credits" ? " (Copilot Credits)" : " · Model: " + (pk.m?.name || "—")}`,
+    `AI run cost: ${fmt$(S.aiBilled)}/month · Total running cost: ${fmt$(d.monthly)}/month`,
+    `Value: ${fmt$(S.value)}/month (${state.mode === "outcome" ? "cost per outcome" : "time saved"})`,
+    `ROI over ${p.horizon} months: ${fmtPct(S.roi)} · NPV: ${fmt$(S.npv)}${p.prodChance < 1 ? ` (risk-adjusted ${fmt$(S.npvRisk)} at ${Math.round(p.prodChance*100)}% chance of launch)` : ""} · Payback: ${fmtPay(S.payback)}`,
+    `Actions: ${d.acts.map(r => `${r.a.name} ${r.a.vol.toLocaleString()}/mo at ${fmtUnit(r.u)}`).join("; ")}`,
+    `Build cost: ${fmt$(d.p.build)} (${BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name + " " + fmt$(num(c.id))).join(", ")})`,
+    `Prices as of ${fmtDate(P.lastUpdated)}. Estimate only and may be inaccurate; check the results yourself and confirm prices with vendors. AI Agent ROI Calculator by Joel Hill.`
+  ];
+  copyText(lines.join("\n"), "Summary copied.", false);
+};
+function buildReport(){
+  const d = summaryData(), {p, pl, pk, S} = d;
+  const kp = (k, v) => `<div class="kpi"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  const perK = state.mode === "outcome" ? "Per " + p.outLabel : "Per interaction";
+  const perV = state.mode === "outcome" ? (S.resolved ? fmtUnit(d.monthly / S.resolved + p.outResidual) : "—") : (S.vol ? fmtUnit(S.ai / S.vol) : "—");
+  const assumptions = state.mode === "outcome"
+    ? [["Outcome", p.outLabel], ["Outcomes per month", p.outCount.toLocaleString()], ["Current cost per outcome", fmtUnit(p.outCost)], ["% resolved by agent", Math.round(p.outResolved * 100) + "%"], ["Human cost left per outcome", fmtUnit(p.outResidual)]]
+    : [["Loaded labor cost", "$" + p.rate + "/hr"], ["Success rate", Math.round(p.success * 100) + "%"], ["Value capture", Math.round(p.capture * 100) + "%"]];
+  assumptions.push(["Build cost", fmt$(p.build)], ["Build split", BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name.split(/[ ,]/)[0] + " " + fmt$(num(c.id))).join(" · ")], ["Hosting and platform", pl.billing === "tokens" ? fmt$(p.platformMonthly) + "/mo" : "Included"], ["Maintenance", fmt$(p.maint) + "/mo"], ...(p.licenses ? [["Required licenses", fmt$(p.licenses) + "/mo"]] : []), ["Model upgrade re-testing", fmt$(p.retest) + "/yr"], ...(S.phoneFull ? [["Phone charges", "$" + p.phone + "/min"]] : []), ["Chance it reaches production", Math.round(p.prodChance * 100) + "%"],
+    ["Ramp-up", p.ramp + " months"], ["Model", pk.m && pk.rec.m && pk.m !== pk.rec.m ? "Changed from recommended " + pk.rec.m.name : "Recommended"], ["Retries and overhead", Math.round(p.overhead * 100) + "%"], ["Cached input", Math.round(p.cache * 100) + "%"], ["Your discount", Math.round(p.discount * 100) + "%"], ["Horizon / discount rate", p.horizon + " months / " + (p.disc * 100).toFixed(1) + "%"]);
+  if (pl.billing === "tokens+seat") assumptions.push(["GitHub seats", p.ghseats + " × " + p.ghplan]);
+  $("report").innerHTML = `
+    <p class="by">AI Agent ROI Calculator · built and maintained by Joel Hill · independent, not affiliated with any vendor</p>
+    <h1>AI Agent ROI Estimate: ${esc(d.tmpl)}</h1>
+    <p class="meta">${esc(pl.name)}${pl.billing === "credits" ? " · billed in Copilot Credits" : " · " + esc(pk.m?.name || "")}${pk.im && S.rows.some(r => r.a.id === "image" && r.a.on) ? " · images: " + esc(pk.im.name) : ""}${pk.vm && S.rows.some(r => r.a.id === "voice" && r.a.on) ? " · voice: " + esc(pk.vm.name) : ""} · Value measured as ${state.mode === "outcome" ? "cost per outcome" : "time saved"} · Created ${fmtDate(new Date().toISOString().slice(0, 10))} · Prices as of ${fmtDate(P.lastUpdated)}</p>
+    <div class="kpis">${kp("AI run cost / mo", fmt$(S.aiBilled))}${kp(perK, perV)}${kp("Value / mo", fmt$(S.value))}${kp("ROI", fmtPct(S.roi))}${kp(p.prodChance < 1 ? "Risk-adj. NPV" : "NPV", fmt$(p.prodChance < 1 ? S.npvRisk : S.npv))}${kp("Payback", fmtPay(S.payback))}</div>
+    <div class="verdict">${$("verdict").innerText.replace(/\n/g, ": ")}</div>
+    <div class="cols">
+      <div>
+        <h2>What the agent does (per month at full volume)</h2>
+        <table><thead><tr><th>Action</th><th>Volume</th><th>Cost each</th><th>Monthly</th></tr></thead><tbody>
+        ${d.acts.map(r => `<tr><td>${esc(r.a.name)}</td><td>${r.a.vol.toLocaleString()}</td><td>${fmtUnit(r.u)}</td><td>${fmt$(r.u * r.a.vol)}</td></tr>`).join("") || `<tr><td colspan="4">No actions selected</td></tr>`}
+        </tbody></table>
+        <h2>Monthly running cost</h2>
+        <table><tbody>${$("breakdown").innerHTML}</tbody></table>
+      </div>
+      <div>
+        <h2>Same agent, different model</h2>
+        <table><thead><tr><th>Model</th><th>AI cost / mo</th></tr></thead><tbody>
+        ${d.models.length ? d.models.map(x => `<tr><td>${x.m === pk.m ? "<b>" + esc(x.m.name) + "</b>" : esc(x.m.name)}</td><td>${fmt$(x.c)}</td></tr>`).join("") : `<tr><td colspan="2">Copilot Studio bills per credit; model choice doesn't change cost.</td></tr>`}
+        </tbody></table>
+        <h2>Same agent, different platform</h2>
+        <table><thead><tr><th>Platform</th><th>Model</th><th>AI / mo</th><th>NPV</th><th>Payback</th></tr></thead><tbody>
+        ${d.plats.map(({x, used, sc}) => sc.missing.length ? `<tr><td>${esc(x.name)}</td><td>${esc(used)}</td><td colspan="3" style="text-align:left">Can't do: ${esc(sc.missing.join(", "))}</td></tr>` : `<tr><td>${x.id === state.platform ? "<b>" + esc(x.name) + "</b>" : esc(x.name)}</td><td>${esc(used)}</td><td>${fmt$(sc.aiBilled)}</td><td>${fmt$(sc.npv)}</td><td>${fmtPay(sc.payback)}</td></tr>`).join("")}
+        </tbody></table>
+      </div>
+    </div>
+    <h2>Key assumptions</h2>
+    <table class="assume"><tbody>${assumptions.reduce((acc, a, i) => acc + (i % 2 === 0 ? "<tr>" : "") + `<td>${esc(a[0])}</td><td>${esc(a[1])}</td>` + (i % 2 === 1 ? "</tr>" : ""), "")}</tbody></table>
+    <p class="small" style="margin-top:8px">Prices are public list prices last updated ${fmtDate(P.lastUpdated)} and checked ${fmtDate(P.lastChecked)}. Negotiated, nonprofit, education and government pricing, required base licenses, promotions, batch and caching discounts, telephony, taxes and currency are not included unless entered as a discount. Token profiles are typical starting points; replace them with pilot data. This is an estimate, not financial advice. Check the results yourself before relying on them.
+    <p class="small link">Recreate or adjust this scenario: ${esc(location.origin + location.pathname)}${shareCode ? "#s=" + shareCode : ""}</p>`;
+}
+let shareCode = "";
+$("btn-pdf").onclick = async () => {
+  try { shareCode = await encodeState(); } catch { shareCode = ""; }
+  buildReport();
+  window.print();
+  setTimeout(() => toast("If no print window opened, your browser or this preview blocked it. Try the published site."), 800);
+};
+
+$("mode-time").onclick = () => setMode("time"); $("mode-outcome").onclick = () => setMode("outcome");
+$("template").innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join("");
+$("template").onchange = e => { applyTemplate(e.target.value); render(); };
+["ghplan","m365lic"].forEach(id => $(id).addEventListener("change", render));
+
+document.querySelector('a[href="#how-calculated"]').addEventListener("click", () => { $("how-calculated").open = true; });
+(async function boot(){
+  try { const r = await fetch("pricing.json", {cache:"no-cache"}); if (!r.ok) throw 0; P = await r.json(); if (P.schema !== 3) throw 0; }
+  catch { P = FALLBACK; }
+  renderMeta(); applyTemplate("support"); attachHelp();
+  let restored = false;
+  if (location.hash.startsWith("#s=")) { try { restored = restore(await decodeState(location.hash.slice(3))); } catch {} }
+  render(); setMode(state.mode);
+  if (restored) toast("Loaded a shared scenario.");
+})();
+</script>
+</body>
+</html>

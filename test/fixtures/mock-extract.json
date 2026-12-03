@@ -1,0 +1,82 @@
+{
+ "https://claude.com/pricing": [
+  {
+   "id": "opus55",
+   "found": true,
+   "pin": 4,
+   "pout": 20,
+   "perImage": null,
+   "inPerMin": null,
+   "outPerMin": null,
+   "evidence": "Opus 5.5 Input $4 / MTok Output $20 / MTok",
+   "confidence": "High"
+  },
+  {
+   "id": "sonnet55",
+   "found": true,
+   "pin": 3,
+   "pout": 15,
+   "perImage": null,
+   "inPerMin": null,
+   "outPerMin": null,
+   "evidence": "Sonnet 5.5 Input $3 / MTok Output $15 / MTok",
+   "confidence": "High"
+  },
+  {
+   "id": "haiku55",
+   "found": true,
+   "pin": 0.1,
+   "pout": 0.5,
+   "perImage": null,
+   "inPerMin": null,
+   "outPerMin": null,
+   "evidence": "Haiku 5.5 Input $0.10 / MTok Output $0.50",
+   "confidence": "High"
+  }
+ ],
+ "https://ai.google.dev/gemini-api/docs/pricing": [
+  {
+   "id": "gimg31",
+   "found": true,
+   "pin": null,
+   "pout": null,
+   "perImage": 0.06,
+   "inPerMin": null,
+   "outPerMin": null,
+   "evidence": "Gemini 3.1 Flash Image 1024x1024 $0.067 per image",
+   "confidence": "High"
+  },
+  {
+   "id": "glive31",
+   "found": true,
+   "pin": null,
+   "pout": null,
+   "perImage": null,
+   "inPerMin": 0.005,
+   "outPerMin": 0.018,
+   "evidence": "audio input $0.005/min output $0.018/min",
+   "confidence": "High"
+  },
+  {
+   "id": "gpro31",
+   "found": false,
+   "pin": null,
+   "pout": null,
+   "perImage": null,
+   "inPerMin": null,
+   "outPerMin": null,
+   "evidence": "",
+   "confidence": "Low"
+  }
+ ],
+ "newModels": {
+  "https://claude.com/pricing": [
+   {
+    "name": "Claude Haiku 6",
+    "pin": 0.2,
+    "pout": 1,
+    "evidence": "Haiku 5.5 Input $0.10 / MTok"
+   }
+  ]
+ }
+}

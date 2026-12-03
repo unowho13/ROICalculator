@@ -1,0 +1,607 @@
+{
+  "schema": 3,
+  "currency": "USD",
+  "lastUpdated": "2026-12-03",
+  "lastChecked": "2026-12-03",
+  "updateMode": "manual",
+  "updateNote": "Checked by hand with AI assistance. Automatic weekly checks are built but not switched on yet.",
+  "platforms": [
+    {
+      "id": "foundry",
+      "name": "Azure AI Foundry",
+      "vendor": "Microsoft",
+      "billing": "tokens",
+      "blurb": "Build your own agent on Azure. Pay per token for the model you pick, plus hosting.",
+      "sourceUrl": "https://azure.microsoft.com/en-us/pricing/details/azure-openai/",
+      "note": "OpenAI model prices use OpenAI's published API rates as a proxy; Azure Global deployments usually match. Claude in Foundry is billed at Anthropic's standard API rates.",
+      "conf": "Medium",
+      "defaultModel": "gpt-56-sol",
+      "defaultPlatformMonthly": 1500
+    },
+    {
+      "id": "copilotstudio",
+      "name": "Microsoft Copilot Studio",
+      "vendor": "Microsoft",
+      "billing": "credits",
+      "blurb": "Low-code agents in Microsoft 365 and Teams. Billed in Copilot Credits per action, not per token.",
+      "sourceUrl": "https://learn.microsoft.com/microsoft-copilot-studio/requirements-messages-management",
+      "note": "Billed in Copilot Credits. Prepaid packs are $200 for 25,000 credits a month ($0.008 each), with up to 20% off for pre-purchase. Microsoft doesn't publish the pay-as-you-go rate on its pricing pages; $0.01 a credit is the commonly quoted rate and is used here. Credit rates per action were checked on Microsoft Learn on Dec 3, 2026.",
+      "conf": "Medium",
+      "creditPrice": 0.01,
+      "defaultPlatformMonthly": 0
+    },
+    {
+      "id": "github",
+      "name": "GitHub Copilot",
+      "vendor": "Microsoft",
+      "billing": "tokens+seat",
+      "blurb": "Coding agents and chat in GitHub. Seat price includes the same amount of AI credits; usage beyond that is billed at model API rates.",
+      "sourceUrl": "https://docs.github.com/en/copilot/reference/copilot-billing/model-multipliers-for-annual-plans",
+      "note": "Usage-based billing since 1 Jun 2026. Code completions are included and don't use credits. Business $19, Enterprise $39 per user per month, each including the same value in AI credits.",
+      "conf": "High",
+      "defaultModel": "sonnet55",
+      "seatPrices": {
+        "Business": 19,
+        "Enterprise": 39
+      },
+      "defaultPlatformMonthly": 0
+    },
+    {
+      "id": "anthropic",
+      "name": "Claude API",
+      "vendor": "Anthropic",
+      "billing": "tokens",
+      "blurb": "Build directly on Anthropic's API or Claude Managed Agents. Pay per token.",
+      "sourceUrl": "https://claude.com/pricing",
+      "note": "",
+      "conf": "High",
+      "defaultModel": "sonnet55",
+      "defaultPlatformMonthly": 500
+    },
+    {
+      "id": "bedrock",
+      "name": "AWS Bedrock",
+      "vendor": "Amazon",
+      "billing": "tokens",
+      "blurb": "Build on AWS with Claude, Amazon Nova or Llama models. Pay per token, plus hosting.",
+      "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
+      "note": "Global cross-region prices. In-region (data residency) deployments cost about 10% more. Prices confirmed by a third-party tracker that reads the AWS Price List API.",
+      "conf": "Medium",
+      "defaultModel": "sonnet55",
+      "defaultPlatformMonthly": 500
+    },
+    {
+      "id": "openai",
+      "name": "OpenAI API",
+      "vendor": "OpenAI",
+      "billing": "tokens",
+      "blurb": "Build directly on OpenAI's API. Pay per token, per image and per minute of audio.",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Standard tier prices. Model names and prices are read from a summary of OpenAI's pricing page; confirm before relying on them.",
+      "conf": "Medium",
+      "defaultModel": "gpt62-sol",
+      "defaultPlatformMonthly": 500
+    },
+    {
+      "id": "google",
+      "name": "Gemini API / Vertex AI",
+      "vendor": "Google",
+      "billing": "tokens",
+      "blurb": "Build on Google's Gemini models. Pay per token, per image and per minute of audio.",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "Gemini API paid tier. Vertex AI prices are usually the same.",
+      "conf": "High",
+      "defaultModel": "gflash35",
+      "defaultPlatformMonthly": 500
+    }
+  ],
+  "models": [
+    {
+      "id": "opus55",
+      "name": "Claude Opus 5.5",
+      "vendor": "Anthropic",
+      "tier": "Frontier",
+      "platforms": [
+        "foundry",
+        "anthropic",
+        "github",
+        "bedrock"
+      ],
+      "prices": {
+        "pin": 4,
+        "pout": 20
+      },
+      "cacheFactor": 0.05,
+      "conf": "High",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://claude.com/pricing",
+      "note": "GitHub Copilot listed Opus 5 at $5/$25 in Nov 2026; Opus 5.5 may differ there."
+    },
+    {
+      "id": "sonnet55",
+      "name": "Claude Sonnet 5.5",
+      "vendor": "Anthropic",
+      "tier": "Balanced",
+      "platforms": [
+        "foundry",
+        "anthropic",
+        "github",
+        "bedrock"
+      ],
+      "prices": {
+        "pin": 2,
+        "pout": 10
+      },
+      "cacheFactor": 0.05,
+      "conf": "High",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://claude.com/pricing",
+      "note": ""
+    },
+    {
+      "id": "haiku55",
+      "name": "Claude Haiku 5.5",
+      "vendor": "Anthropic",
+      "tier": "Fast",
+      "platforms": [
+        "foundry",
+        "anthropic",
+        "bedrock"
+      ],
+      "prices": {
+        "pin": 0.1,
+        "pout": 0.5
+      },
+      "cacheFactor": 0.1,
+      "conf": "High",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://claude.com/pricing",
+      "note": "Prompts up to 100K tokens."
+    },
+    {
+      "id": "gpt6-astra",
+      "name": "GPT-6 Astra",
+      "vendor": "OpenAI",
+      "tier": "Frontier",
+      "platforms": [
+        "foundry",
+        "github"
+      ],
+      "prices": {
+        "pin": 10,
+        "pout": 50
+      },
+      "cacheFactor": 0.1,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Price from GitHub's model table."
+    },
+    {
+      "id": "gpt-56-sol",
+      "name": "GPT-5.6 Sol",
+      "vendor": "OpenAI",
+      "tier": "Balanced",
+      "platforms": [
+        "foundry",
+        "github"
+      ],
+      "prices": {
+        "pin": 4,
+        "pout": 20
+      },
+      "cacheFactor": 0.1,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Price from GitHub's model table."
+    },
+    {
+      "id": "gpt-56-terra",
+      "name": "GPT-5.6 Terra",
+      "vendor": "OpenAI",
+      "tier": "Balanced",
+      "platforms": [
+        "foundry",
+        "github"
+      ],
+      "prices": {
+        "pin": 2,
+        "pout": 12
+      },
+      "cacheFactor": 0.1,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Price from GitHub's model table."
+    },
+    {
+      "id": "gpt-54-mini",
+      "name": "GPT-5.4 mini",
+      "vendor": "OpenAI",
+      "tier": "Fast",
+      "platforms": [
+        "foundry",
+        "github"
+      ],
+      "prices": {
+        "pin": 0.75,
+        "pout": 4.5
+      },
+      "cacheFactor": 0.1,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Price from GitHub's model table."
+    },
+    {
+      "id": "gpro31",
+      "name": "Gemini 3.1 Pro",
+      "vendor": "Google",
+      "tier": "Frontier",
+      "platforms": [
+        "google"
+      ],
+      "prices": {
+        "pin": 2,
+        "pout": 12
+      },
+      "cacheFactor": 0.1,
+      "conf": "High",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "Preview. Prompts up to 200K tokens; $4/$18 above."
+    },
+    {
+      "id": "gflash35",
+      "name": "Gemini 3.5 Flash",
+      "vendor": "Google",
+      "tier": "Balanced",
+      "platforms": [
+        "google",
+        "github"
+      ],
+      "prices": {
+        "pin": 1.5,
+        "pout": 9
+      },
+      "cacheFactor": 0.1,
+      "conf": "High",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": ""
+    },
+    {
+      "id": "gflashlite31",
+      "name": "Gemini 3.1 Flash-Lite",
+      "vendor": "Google",
+      "tier": "Fast",
+      "platforms": [
+        "google"
+      ],
+      "prices": {
+        "pin": 0.25,
+        "pout": 1.5
+      },
+      "cacheFactor": 0.1,
+      "conf": "High",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": ""
+    },
+    {
+      "id": "gpt62-astra",
+      "name": "GPT-6.2 Astra",
+      "vendor": "OpenAI",
+      "tier": "Frontier",
+      "platforms": [
+        "openai"
+      ],
+      "prices": {
+        "pin": 8,
+        "pout": 40
+      },
+      "cacheFactor": 0.05,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Standard tier."
+    },
+    {
+      "id": "gpt62-sol",
+      "name": "GPT-6.2 Sol",
+      "vendor": "OpenAI",
+      "tier": "Balanced",
+      "platforms": [
+        "openai"
+      ],
+      "prices": {
+        "pin": 2,
+        "pout": 10
+      },
+      "cacheFactor": 0.05,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Standard tier."
+    },
+    {
+      "id": "gpt61-terra",
+      "name": "GPT-6.1 Terra",
+      "vendor": "OpenAI",
+      "tier": "Fast",
+      "platforms": [
+        "openai"
+      ],
+      "prices": {
+        "pin": 0.5,
+        "pout": 2.5
+      },
+      "cacheFactor": 0.05,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Standard tier."
+    },
+    {
+      "id": "gpt6-luna",
+      "name": "GPT-6 Luna",
+      "vendor": "OpenAI",
+      "tier": "Fast",
+      "platforms": [
+        "openai"
+      ],
+      "prices": {
+        "pin": 0.05,
+        "pout": 0.25
+      },
+      "cacheFactor": 0.1,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Standard tier."
+    },
+    {
+      "id": "nova2lite",
+      "name": "Amazon Nova 2 Lite",
+      "vendor": "Amazon",
+      "tier": "Fast",
+      "platforms": [
+        "bedrock"
+      ],
+      "prices": {
+        "pin": 0.3,
+        "pout": 2.5
+      },
+      "cacheFactor": 0.25,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
+      "note": "Global price."
+    },
+    {
+      "id": "novapro",
+      "name": "Amazon Nova Pro",
+      "vendor": "Amazon",
+      "tier": "Balanced",
+      "platforms": [
+        "bedrock"
+      ],
+      "prices": {
+        "pin": 0.8,
+        "pout": 3.2
+      },
+      "cacheFactor": 0.25,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
+      "note": "In-region price; no global price listed."
+    },
+    {
+      "id": "novamicro",
+      "name": "Amazon Nova Micro",
+      "vendor": "Amazon",
+      "tier": "Fast",
+      "platforms": [
+        "bedrock"
+      ],
+      "prices": {
+        "pin": 0.035,
+        "pout": 0.14
+      },
+      "cacheFactor": 0.25,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
+      "note": "Text only. In-region price."
+    },
+    {
+      "id": "llama4mav",
+      "name": "Llama 4 Maverick",
+      "vendor": "Meta",
+      "tier": "Balanced",
+      "platforms": [
+        "bedrock"
+      ],
+      "prices": {
+        "pin": 0.24,
+        "pout": 0.97
+      },
+      "cacheFactor": 1,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
+      "note": "No prompt-caching discount assumed."
+    }
+  ],
+  "imageModels": [
+    {
+      "id": "gimg31",
+      "name": "Gemini 3.1 Flash Image",
+      "platforms": [
+        "google"
+      ],
+      "prices": {
+        "perImage": 0.067
+      },
+      "conf": "High",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "1024\u00d71024. 4K images $0.151."
+    },
+    {
+      "id": "imagen4",
+      "name": "Imagen 4 Standard",
+      "platforms": [
+        "google"
+      ],
+      "prices": {
+        "perImage": 0.04
+      },
+      "conf": "Medium",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "Fast $0.02, Ultra $0.06."
+    },
+    {
+      "id": "gptimage",
+      "name": "GPT Image 2.6",
+      "platforms": [
+        "foundry",
+        "openai"
+      ],
+      "prices": {
+        "perImage": 0.05
+      },
+      "conf": "Low",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Billed per image token ($30 per 1M output). Per-image figure is an estimate for a medium-quality 1024\u00d71024 image."
+    }
+  ],
+  "voiceModels": [
+    {
+      "id": "glive31",
+      "name": "Gemini 3.1 Flash Live",
+      "platforms": [
+        "google"
+      ],
+      "prices": {
+        "inPerMin": 0.005,
+        "outPerMin": 0.018
+      },
+      "conf": "High",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "Native audio, per minute of audio."
+    },
+    {
+      "id": "gptrt",
+      "name": "GPT Realtime 2.1",
+      "platforms": [
+        "foundry",
+        "openai"
+      ],
+      "prices": {
+        "inPerMin": 0.019,
+        "outPerMin": 0.077
+      },
+      "conf": "Low",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Audio token rates checked Dec 3, 2026. Converted from $32/$64 per 1M audio tokens, assuming about 600 input and 1,200 output tokens per minute."
+    },
+    {
+      "id": "gptrtmini",
+      "name": "GPT Realtime 2.1 mini",
+      "platforms": [
+        "foundry",
+        "openai"
+      ],
+      "prices": {
+        "inPerMin": 0.006,
+        "outPerMin": 0.024
+      },
+      "conf": "Low",
+      "verifiedOn": "2026-12-03",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Audio token rates checked Dec 3, 2026. Converted from $10/$20 per 1M audio tokens with the same assumption."
+    }
+  ],
+  "copilotStudioCredits": {
+    "sourceUrl": "https://learn.microsoft.com/microsoft-copilot-studio/requirements-messages-management",
+    "verifiedOn": "2026-12-03",
+    "conf": "High",
+    "classicAnswer": 1,
+    "generativeAnswer": 2,
+    "agentAction": 5,
+    "tenantGraph": 10,
+    "aiToolStandardPer1kTokens": 1.5,
+    "aiToolPremiumPer1kTokens": 10,
+    "contentProcessingPerPage": 8,
+    "voicePerMinute": 35,
+    "note": "Internal agents used by people with a Microsoft 365 Copilot license are largely free of credits (fair-use limits; autonomous flows still charged)."
+  },
+  "vendors": {
+    "Microsoft": {
+      "pricingPages": [
+        {
+          "label": "Azure OpenAI pricing",
+          "url": "https://azure.microsoft.com/en-us/pricing/details/azure-openai/"
+        },
+        {
+          "label": "Copilot Studio credit rates",
+          "url": "https://learn.microsoft.com/microsoft-copilot-studio/requirements-messages-management"
+        },
+        {
+          "label": "Copilot Studio pricing",
+          "url": "https://azure.microsoft.com/pricing/details/copilot-studio/"
+        },
+        {
+          "label": "GitHub Copilot models and pricing",
+          "url": "https://docs.github.com/en/copilot/reference/copilot-billing/model-multipliers-for-annual-plans"
+        },
+        {
+          "label": "GitHub usage-based billing",
+          "url": "https://github.blog/news-insights/enterprise-news/github-copilot-is-moving-to-usage-based-billing/"
+        }
+      ]
+    },
+    "OpenAI": {
+      "pricingPages": [
+        {
+          "label": "OpenAI API pricing",
+          "url": "https://developers.openai.com/api/docs/pricing"
+        }
+      ]
+    },
+    "Anthropic": {
+      "pricingPages": [
+        {
+          "label": "Claude pricing (plans and API)",
+          "url": "https://claude.com/pricing"
+        }
+      ]
+    },
+    "Google": {
+      "pricingPages": [
+        {
+          "label": "Gemini API pricing",
+          "url": "https://ai.google.dev/gemini-api/docs/pricing"
+        },
+        {
+          "label": "Vertex AI generative AI pricing",
+          "url": "https://cloud.google.com/vertex-ai/generative-ai/pricing"
+        }
+      ]
+    },
+    "Amazon": {
+      "pricingPages": [
+        {
+          "label": "Amazon Bedrock pricing",
+          "url": "https://aws.amazon.com/bedrock/pricing/"
+        }
+      ]
+    }
+  }
+}

@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><title>AI Agent Business Checklist</title>
+<style>
+@page{size:letter;margin:14mm 14mm 16mm}
+body{font:10.5px/1.45 Arial,Helvetica,sans-serif;color:#15202b;margin:0}
+.by{font-size:9px;color:#56636f;margin:0 0 4px}
+h1{font-size:20px;margin:0 0 4px;color:#0f5f78}
+.lede{margin:0 0 10px;color:#333;max-width:95%}
+.how{border:1px solid #0f5f78;background:#e1eff3;border-radius:6px;padding:8px 10px;margin:0 0 10px}
+.how b{color:#0f5f78}
+h2{font-size:12.5px;margin:12px 0 4px;padding-bottom:3px;border-bottom:1.5px solid #0f5f78;color:#0f5f78;break-after:avoid}
+table{width:100%;border-collapse:collapse;break-inside:auto}
+tr{break-inside:avoid}
+th{font-size:8.5px;text-transform:uppercase;letter-spacing:.05em;color:#56636f;text-align:left;padding:3px 5px;border-bottom:1px solid #bbb}
+td{padding:5px;border-bottom:1px solid #dde3e9;vertical-align:top}
+td.box{width:12px;padding-right:0}
+td.box span{display:inline-block;width:10px;height:10px;border:1px solid #56636f;border-radius:2px;margin-top:1px}
+td.q{width:38%}
+td.q small{display:block;color:#56636f;font-size:9px;margin-top:1px}
+td.who{width:16%;color:#56636f;font-size:9.5px}
+td.field{width:17%;color:#0f5f78;font-size:9.5px}
+td.ans{border-bottom:1px solid #9aa6b0}
+.mk{color:#fff;font-size:4px;line-height:1}
+.foot{margin-top:12px;font-size:8.5px;color:#56636f}
+.next{margin-top:10px;border-top:1px solid #ccc;padding-top:6px}
+.next ol{margin:4px 0 0;padding-left:16px}
+</style></head><body>
+<p class="by">AI Agent ROI Calculator · built and maintained by Joel Hill · independent, not affiliated with any vendor</p>
+<h1>Before you estimate: business checklist</h1>
+<p class="lede">For the business owner of a proposed AI agent. You don't need to know platforms, models or tokens. Answer these questions with your team, then hand this sheet to the analyst who completes the calculator. Rough answers are fine; ranges are better than blanks. You can type into the answer boxes in most PDF readers, or print it and write by hand.</p>
+<div class="how"><b>How it maps to the calculator.</b> Sections A and B fill step 1, "What will the agent produce?". Sections C, D and F feed step 4, "Value and project costs". Section E helps the analyst choose the platform and model in steps 2 and 3.</div>
+
+<h2>A. The job to be done</h2>
+<table><thead><tr><th></th><th>Question</th><th>Who usually knows</th><th>Calculator field</th><th>Your answer</th></tr></thead><tbody>
+<tr><td class="box"><span></span></td><td class="q">What will the agent produce?<small>Answers, document summaries, completed tasks in another system, drafted files, extracted data, images, phone conversations, code changes.</small></td><td class="who">Business owner</td><td class="field">Step 1: actions</td><td class="ans"><span class="mk">FLD01</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">Who will use it or receive its output?<small>Employees, customers, partners, the public.</small></td><td class="who">Business owner</td><td class="field">Step 2: platform</td><td class="ans"><span class="mk">FLD02</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">What starts each request?<small>A question, an email, an uploaded file, a phone call, a new record, a schedule.</small></td><td class="who">Process owner</td><td class="field">Step 1: actions</td><td class="ans"><span class="mk">FLD03</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">Which closest template fits?<small>Customer support, sales email writer, invoice processor, voice receptionist, code review, or none.</small></td><td class="who">Business owner</td><td class="field">Step 1: template</td><td class="ans"><span class="mk">FLD04</span></td></tr>
+</tbody></table>
+
+<h2>B. Volume</h2>
+<table><tbody>
+<tr><td class="box"><span></span></td><td class="q">How many of each output per month today?<small>Use ticket, email, invoice or call counts from existing systems.</small></td><td class="who">Operations, reporting</td><td class="field">Step 1: per month</td><td class="ans"><span class="mk">FLD05</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">Are there peaks or seasons?<small>Month-end, open enrollment, holidays.</small></td><td class="who">Operations</td><td class="field">Step 1: per month</td><td class="ans"><span class="mk">FLD06</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">How quickly will people start using it?<small>Number of months until full use.</small></td><td class="who">Business owner</td><td class="field">Step 4: ramp-up months</td><td class="ans"><span class="mk">FLD07</span></td></tr>
+</tbody></table>
+
+<h2>C. Today's cost</h2>
+<table><tbody>
+<tr><td class="box"><span></span></td><td class="q">How many minutes does a person spend on each item today?<small>Time a few real examples rather than guessing.</small></td><td class="who">Team lead</td><td class="field">Step 1: minutes saved</td><td class="ans"><span class="mk">FLD08</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">Which roles do the work, and what is their loaded hourly cost?<small>Salary plus benefits plus overhead. Finance or HR can supply a standard rate.</small></td><td class="who">Finance, HR</td><td class="field">Step 4: labor cost</td><td class="ans"><span class="mk">FLD09</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">What does one item cost end to end today?<small>Cost per ticket, per invoice, per call, including outsourcing or per-unit fees.</small></td><td class="who">Finance</td><td class="field">Step 4: cost per outcome</td><td class="ans"><span class="mk">FLD10</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">Will saved time be redeployed, or reduce outsourcing or overtime?<small>If not, value is lower than time saved suggests.</small></td><td class="who">Business owner</td><td class="field">Step 4: value capture</td><td class="ans"><span class="mk">FLD11</span></td></tr>
+</tbody></table>
+
+<h2>D. Quality and risk</h2>
+<table><tbody>
+<tr><td class="box"><span></span></td><td class="q">What does "good enough" look like?<small>Accuracy, tone, turnaround time. Collect 10 to 20 real examples of good output.</small></td><td class="who">Business owner</td><td class="field">Step 4: success rate</td><td class="ans"><span class="mk">FLD12</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">What share should the agent finish without a person?<small>Be conservative until a pilot proves more.</small></td><td class="who">Business owner</td><td class="field">Step 4: % resolved</td><td class="ans"><span class="mk">FLD13</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">Which outputs must a person review or approve?</td><td class="who">Compliance, legal</td><td class="field">Step 4: human cost left</td><td class="ans"><span class="mk">FLD14</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">What happens if it gets one wrong?<small>Minor rework, an unhappy customer, a financial, legal or safety impact.</small></td><td class="who">Risk, legal</td><td class="field">Step 3: complex or high-stakes</td><td class="ans"><span class="mk">FLD15</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">Does it handle personal, confidential or regulated data? Any data-residency or government requirements?</td><td class="who">Security, privacy</td><td class="field">Step 2: platform; build: security</td><td class="ans"><span class="mk">FLD16</span></td></tr>
+</tbody></table>
+
+<h2>E. Information and systems</h2>
+<table><tbody>
+<tr><td class="box"><span></span></td><td class="q">What information does it need, and where does it live?<small>SharePoint, wikis, policy documents, product catalogs. Is it current and accurate?</small></td><td class="who">Content owners</td><td class="field">Build: data preparation</td><td class="ans"><span class="mk">FLD17</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">Which systems must it read from or update?<small>CRM, ticketing, ERP, email, phone system, code repositories.</small></td><td class="who">IT, system owners</td><td class="field">Build: development</td><td class="ans"><span class="mk">FLD18</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">What licenses, cloud accounts or vendor agreements do you already have?<small>Microsoft 365 Copilot, GitHub, Azure, AWS, Google Cloud, enterprise or government discounts.</small></td><td class="who">IT, procurement</td><td class="field">Steps 2 and 4: discount</td><td class="ans"><span class="mk">FLD19</span></td></tr>
+</tbody></table>
+
+<h2>F. Success and ownership</h2>
+<table><tbody>
+<tr><td class="box"><span></span></td><td class="q">How will you measure success?<small>Cost per item, time to respond, customer satisfaction, error rate.</small></td><td class="who">Business owner</td><td class="field">Step 4: value mode</td><td class="ans"><span class="mk">FLD20</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">Target go-live date, and how long should it run before a major rebuild?</td><td class="who">Business owner</td><td class="field">Step 4: horizon</td><td class="ans"><span class="mk">FLD21</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">Who owns the budget, and who will own the agent day to day?<small>Someone must keep its knowledge and instructions current.</small></td><td class="who">Leadership</td><td class="field">Step 4: maintenance</td><td class="ans"><span class="mk">FLD22</span></td></tr>
+<tr><td class="box"><span></span></td><td class="q">What internal or partner effort is expected to build it?<small>Discovery, development, data, security, testing, training, project management.</small></td><td class="who">IT, PMO</td><td class="field">Step 4: build cost</td><td class="ans"><span class="mk">FLD23</span></td></tr>
+</tbody></table>
+
+<div class="next"><b>Next steps</b>
+<ol><li>Fill in what you can, and mark guesses as guesses.</li><li>Give this sheet to the analyst or manager preparing the ROI.</li><li>Plan a short pilot to replace guesses with real numbers before committing the full budget.</li></ol></div>
+<p class="foot">This checklist is a planning aid, not advice. The AI Agent ROI Calculator is independent and not affiliated with, endorsed by or sponsored by Microsoft, GitHub, OpenAI, Anthropic, Amazon, Meta or Google.</p>
+</body></html>

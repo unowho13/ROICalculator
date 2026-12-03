@@ -1,0 +1,58 @@
+# AI Agent ROI Calculator
+
+Vendor-neutral, static calculator for the run cost and ROI of a **custom AI agent** (not a broad seat rollout).
+Flow: 1) platform → 2) model → 3) what the agent produces (start from a template) → 4) value, measured as time saved or cost per outcome. Every input in step 4 has a ? help tip.
+
+```
+site/index.html                 calculator (reads pricing.json; has a built-in fallback copy)
+site/pricing.json               platforms, text/image/voice model prices, Copilot Studio credit rates, sources, dates
+site/staticwebapp.config.json   Azure Static Web Apps headers
+scripts/update-pricing.mjs      weekly AI-assisted price check
+.github/workflows/update-pricing.yml   runs it every Monday (off until repo + secret exist)
+test/fixtures/                  offline test
+```
+
+## Who fills in what (v6)
+1. What it produces: business owner. `site/business-checklist.pdf` (source `docs/business-checklist.html`) lists what to decide first.
+2. Where it runs and 3. Which model: analyst or technical lead. The model is recommended from the actions turned on (Fast for Q&A, document answers and extraction; Balanced for tool tasks, files and code; Frontier if "complex or high-stakes" is ticked), choosing the lowest-cost model in that tier for the workload (cost-optimized). Any choice can be overridden.
+4. Value and project costs: analyst or manager. Build cost is the sum of seven categories, each with help text; the default split weights testing (30%) above development (20%).
+
+To edit the page, change `page.src.html` and run `python3 build.py`.
+
+## Platforms and how each is billed
+| Platform | Billing model in the calculator | Price confidence |
+|---|---|---|
+| Azure AI Foundry | Tokens for the chosen model + hosting | Medium (OpenAI rates used as proxy for Azure) |
+| Copilot Studio | Copilot Credits per action × $0.01; optional M365 Copilot waiver | Medium (credit rates High, $/credit third-party) |
+| GitHub Copilot | Seats ($19/$39) include equal AI credits; overage at model API rates | High |
+| Claude API | Tokens + hosting | High |
+| Gemini API / Vertex AI | Tokens, per image, per audio minute + hosting | High |
+| AWS Bedrock | Tokens (Claude, Nova, Llama) + hosting; image/voice not yet priced | Medium (third-party tracker of AWS Price List) |
+| OpenAI API | Tokens, image, realtime voice + hosting | Medium (read from page summary) |
+
+## Actions (what the agent produces)
+Basic Q&A, answer from documents, multi-step tool use, file generation, document extraction (per page), image generation, real-time voice (per minute), coding agent task. Token profiles are editable assumptions, not vendor data.
+
+## Templates
+Customer support agent, sales email writer, invoice processor, voice receptionist, code review agent, blank. Volumes, minutes saved and current cost per outcome are illustrative assumptions.
+
+## Sharing (no server)
+Copy share link: every input is compressed into the URL hash, so nothing is stored or sent to a server. Download PDF summary: one-page letter-size report via the browser's print window (Save as PDF). Copy summary text: plain text for email or Teams.
+
+## Hosting cost
+Azure Static Web Apps Free plan: $0, 100 GB bandwidth/month (site is about 100 KB per visit, so roughly a million visits), free SSL, 2 custom domains, no SLA. Over 100 GB the Free plan stops serving until the next month; Standard plan adds overage billing at $0.20/GB. Extra costs: custom domain (registrar, yearly) and the weekly AI price check (about $1-3/month in Claude API usage).
+
+## Price updates
+Weekly job reads each source page, Claude extracts prices, and a change is accepted only if (a) the quote appears on the page, (b) the new number appears in the quote, (c) confidence isn't Low, (d) it moved less than 40%. Otherwise a pull request asks for review. The check also lists new models it finds on vendor pages; a person decides whether to add them. Not automated: Copilot Studio credit rates, GitHub seat prices, per-minute voice conversions. The Azure Retail Prices API hook exists in the script but no model is wired to it until meter names are confirmed.
+
+## Turn on / deploy
+1. Push this folder to a GitHub repo (`main` branch).
+2. Azure portal → Create a resource → **Static Web App**. Plan: **Free**. Source: **GitHub**, pick this repo and `main`. Build presets: **Custom**. App location: `/site`. API location: blank. Output location: blank. Create.
+   Azure adds a deploy workflow and a deployment-token secret to the repo, and the site is live at a `*.azurestaticapps.net` address within a few minutes. Every push to `main` redeploys.
+3. GitHub repo → Settings → Secrets and variables → Actions → New secret `ANTHROPIC_API_KEY` (from console.anthropic.com; about $1 to $3 a month).
+4. GitHub → Actions → "Update pricing" → Run workflow once to confirm it works. After that it runs every Monday.
+5. Optional: custom domain in the Static Web App's "Custom domains" page (free certificate).
+
+Known limit: the AWS Bedrock pricing page loads its price tables with JavaScript, so the price checker can't read them and Bedrock prices stay as last checked by hand. Fix later with the AWS Price List API.
+
+Test offline: `node scripts/update-pricing.mjs --dry-run --fixtures test/fixtures`

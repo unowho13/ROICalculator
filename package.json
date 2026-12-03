@@ -1,0 +1,12 @@
+{
+  "name": "ai-roi-calculator",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "update-pricing": "node scripts/update-pricing.mjs",
+    "test": "node scripts/update-pricing.mjs --dry-run --fixtures test/fixtures"
+  },
+  "dependencies": {
+    "@anthropic-ai/sdk": "^0.70.0"
+  }
+}
