@@ -6,7 +6,8 @@
     "update-pricing": "node scripts/update-pricing.mjs",
     "test": "node scripts/update-pricing.mjs --dry-run --fixtures test/fixtures",
     "update-benchmarks": "node scripts/update-benchmarks.mjs",
-    "test-benchmarks": "node scripts/update-benchmarks.mjs --dry-run --fixtures test/fixtures/bench"
+    "test-benchmarks": "node scripts/update-benchmarks.mjs --dry-run --fixtures test/fixtures/bench",
+    "test-calc": "node test/calc-check.mjs"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.70.0"
