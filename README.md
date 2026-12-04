@@ -1,5 +1,7 @@
 # AI Agent ROI Calculator
 
+Live: https://applied-ai-center.com (project cost calculator: https://applied-ai-center.com/project.html)
+
 Vendor-neutral, static calculator for the run cost and ROI of a **custom AI agent** (not a broad seat rollout).
 Flow: 1) what the agent produces (start from a template) → 2) platform → 3) model → 4) value (time saved or cost per outcome) → 5) project costs → 6) operating costs and timing → 7) risk adjustments. Every input has a ? help tip.
 
@@ -65,7 +67,7 @@ Test offline: `npm run test-benchmarks`
    Azure adds a deploy workflow and a deployment-token secret to the repo, and the site is live at a `*.azurestaticapps.net` address within a few minutes. Every push to `main` redeploys.
 3. GitHub repo → Settings → Secrets and variables → Actions → New secret `ANTHROPIC_API_KEY` (from console.anthropic.com; about $1 to $3 a month).
 4. GitHub → Actions → "Update pricing" → Run workflow once to confirm it works. After that it runs every Monday.
-5. Optional: custom domain in the Static Web App's "Custom domains" page (free certificate).
+5. Optional: custom domain in the Static Web App's "Custom domains" page (free certificate). This site uses `applied-ai-center.com` (Cloudflare DNS, DNS only: CNAME `@` and `www` to the `*.azurestaticapps.net` host, plus the Azure TXT validation record). It is set as the **default domain**, so Azure 301-redirects the `azurestaticapps.net` host and `www` to it, keeping the path and `#s=` share code. If the domain changes, update `og:url`, `og:image`, `twitter:image`, `canonical` and Umami `data-domains` in `page.src.html` and `site/project.html`, then run `python3 build.py`.
 
 Prices the checker can't read (marked `"check": "manual"` in `site/pricing.json`, with the reason in `checkWhy`) are skipped and listed under "Checked by hand" in each report: GitHub-only GPT models, Amazon Nova and Llama on Bedrock (AWS loads those with JavaScript), and converted image and voice figures. Check these by hand every few months.
 
