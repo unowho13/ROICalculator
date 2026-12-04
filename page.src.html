@@ -381,7 +381,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
     <div class="charts">
       <div class="chart wide">
         <h3>Cumulative cash flow</h3>
-        <p class="hint">Starts at minus the build cost, then adds each month's value minus running cost, with ramp-up. Payback is where the line crosses zero. Hover for any month.</p>
+        <p class="hint">Starts at minus the build cost, then adds each month's value minus running cost, with ramp-up. Payback is where the line crosses zero. When the chance it reaches production is under 100%, a dashed line shows the risk-adjusted path. Hover for any month.</p>
         <div class="plot" id="ch-cash" role="img"></div>
       </div>
       <div class="chart">
@@ -901,9 +901,10 @@ const fmtAxis = v => v === 0 ? "$0" : fmt$(v);
 const widthOf = el => Math.max(260, Math.round(el.clientWidth || 600));
 
 // Cumulative cash flow line; mini = compact version for the pinned summary
-function cashSVG(series, payback, W, H, pal, mini){
-  const h = series.length - 1, pl = mini ? 4 : 56, pr = mini ? 4 : 14, pt = mini ? 16 : 18, pb = mini ? 4 : 26;
-  const lo = Math.min(0, ...series), hi = Math.max(0, ...series), pad = (hi - lo) * 0.06 || 1;
+function cashSVG(series, payback, W, H, pal, mini, risk){
+  const h = series.length - 1, pl = mini ? 4 : 56, pr = mini ? 4 : 14, pt = mini ? 16 : (risk ? 30 : 18), pb = mini ? 4 : 26;
+  const all = risk ? series.concat(risk.s) : series;
+  const lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.06 || 1;
   const y0 = lo - Math.max(pad, (hi - lo) * (mini ? 0.3 : 0.16)), y1 = hi + pad;
   const X = m => pl + m / Math.max(1, h) * (W - pl - pr), Y = v => pt + (y1 - v) / (y1 - y0) * (H - pt - pb);
   let g = "";
@@ -916,6 +917,16 @@ function cashSVG(series, payback, W, H, pal, mini){
   const pts = series.map((v, m) => `${X(m).toFixed(1)},${Y(v).toFixed(1)}`);
   g += `<path d="M${X(0).toFixed(1)},${Y(0).toFixed(1)} L${pts.join(" L")} L${X(h).toFixed(1)},${Y(0).toFixed(1)} Z" style="fill:${pal.s1};opacity:.12"/>`;
   g += `<polyline points="${pts.join(" ")}" style="fill:none;stroke:${pal.s1};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`;
+  if (risk) {
+    const rp = risk.s.map((v, m) => `${X(m).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    g += `<polyline points="${rp}" style="fill:none;stroke:${pal.s2};stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round;stroke-linecap:round"/>`;
+    const re = risk.s[risk.s.length - 1];
+    if (!mini) {
+      g += tx(pal, X(h) - 2, Math.min(Y(re) + 16, H - pb - 2), fmt$(re), {a:"end", s:11, w:600, c: pal.ink});
+      g += `<line x1="${pl + 8}" x2="${pl + 30}" y1="6" y2="6" style="stroke:${pal.s1};stroke-width:2"/>` + tx(pal, pl + 36, 10, "If it launches", {s:11, c: pal.ink});
+      g += `<line x1="${pl + 150}" x2="${pl + 172}" y1="6" y2="6" style="stroke:${pal.s2};stroke-width:2;stroke-dasharray:6 4"/>` + tx(pal, pl + 178, 10, `Risk-adjusted (${Math.round(risk.chance * 100)}% chance of launch)`, {s:11, c: pal.ink});
+    }
+  }
   // labels: build at start, end value, payback point
   const end = series[h];
   const by = Math.min(Y(series[0]) + 15, H - pb - 2);
@@ -930,7 +941,7 @@ function cashSVG(series, payback, W, H, pal, mini){
   if (!mini) g += `<g class="hover" style="display:none;pointer-events:none"><line y1="${pt}" y2="${H - pb}" style="stroke:${pal.ink2};stroke-width:1;stroke-dasharray:3 3"/><circle r="4" style="fill:${pal.s1};stroke:${pal.bg};stroke-width:2"/><g class="tip"><rect rx="4" height="22" style="fill:${pal.ink};opacity:.9"/><text y="15" style="font:500 11px ${pal.font};fill:${pal.bg}"></text></g></g><rect class="hit" x="${pl}" y="0" width="${W - pl - pr}" height="${H}" style="fill:transparent"/>`;
   return {svg: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`, X, Y};
 }
-function attachCashHover(el, series, X, Y){
+function attachCashHover(el, series, X, Y, risk){
   const svg = el.querySelector("svg"), hit = svg.querySelector(".hit"), hv = svg.querySelector(".hover");
   if (!hit) return;
   const line = hv.querySelector("line"), dot = hv.querySelector("circle"), tip = hv.querySelector(".tip"), rect = tip.querySelector("rect"), t = tip.querySelector("text");
@@ -940,7 +951,7 @@ function attachCashHover(el, series, X, Y){
     let m = 0, best = 1e9; for (let i = 0; i <= h; i++) { const d = Math.abs(X(i) - x); if (d < best) { best = d; m = i; } }
     const cx = X(m), cy = Y(series[m]);
     hv.style.display = ""; line.setAttribute("x1", cx); line.setAttribute("x2", cx); dot.setAttribute("cx", cx); dot.setAttribute("cy", cy);
-    t.textContent = `${m === 0 ? "Start" : "Month " + m}: ${fmt$(series[m])}`;
+    t.textContent = `${m === 0 ? "Start" : "Month " + m}: ${fmt$(series[m])}${risk ? ` · risk-adj. ${fmt$(risk.s[m])}` : ""}`;
     const tw = t.getComputedTextLength() + 14, tx0 = Math.min(Math.max(cx - tw / 2, 0), W - tw);
     rect.setAttribute("width", tw); rect.setAttribute("x", tx0); t.setAttribute("x", tx0 + 7);
     tip.setAttribute("transform", `translate(0,${Math.max(0, cy - 34)})`);
@@ -991,13 +1002,16 @@ function chartData(S, p, pid, pk){
   const acts = S.rows.filter(r => r.a.on && r.u !== null).map(r => ({k: r.a.name, v: r.u * r.vol}));
   return {parts, acts};
 }
+// Expected cumulative net allowing for the chance the agent never launches (then only the build cost is lost)
+const riskSeries = (S, p) => p.prodChance < 1 ? {chance: p.prodChance, s: S.series.map(v => p.prodChance * v + (1 - p.prodChance) * S.series[0])} : null;
 function drawCharts(S, p, pid, pk){
   const P_ = PAL_SCREEN, d = chartData(S, p, pid, pk), parts = d.parts.map(x => ({...x, c: P_[x.c]}));
   $("mini-h").textContent = p.horizon;
-  const mini = cashSVG(S.series, S.payback, widthOf($("ch-mini")), 84, P_, true);
+  const risk = riskSeries(S, p);
+  const mini = cashSVG(S.series, S.payback, widthOf($("ch-mini")), 84, P_, true, risk);
   $("ch-mini").innerHTML = mini.svg; $("ch-mini").setAttribute("aria-label", `Cumulative net: ${fmt$(S.series[0])} at start, ${fmt$(S.series[S.series.length - 1])} after ${p.horizon} months; payback ${fmtPay(S.payback)}`);
-  const cash = cashSVG(S.series, S.payback, widthOf($("ch-cash")), 230, P_, false);
-  $("ch-cash").innerHTML = cash.svg; attachCashHover($("ch-cash"), S.series, cash.X, cash.Y);
+  const cash = cashSVG(S.series, S.payback, widthOf($("ch-cash")), 240, P_, false, risk);
+  $("ch-cash").innerHTML = cash.svg; attachCashHover($("ch-cash"), S.series, cash.X, cash.Y, risk);
   $("ch-cash").setAttribute("aria-label", $("ch-mini").getAttribute("aria-label"));
   $("lg-cv").innerHTML = legendHTML(parts) + `<span><i style="background:${P_.val}"></i>Value</span>`;
   $("ch-cv").innerHTML = costValueSVG(parts, S.value, widthOf($("ch-cv")), P_);
@@ -1088,55 +1102,59 @@ function summaryData(){
   return {p, pl, pk, S, monthly, acts, models, plats, tmpl: TEMPLATES[state.template].name};
 }
 $("btn-text").onclick = () => {
-  const d = summaryData(), {p, pl, pk, S} = d;
-  const lines = [
-    `AI Agent ROI estimate: ${d.tmpl}`,
-    `Platform: ${pl.name}${pl.billing === "credits" ? " (Copilot Credits)" : " · Model: " + (pk.m?.name || "—")}`,
-    `AI run cost: ${fmt$(S.aiBilled)}/month · Total running cost: ${fmt$(d.monthly)}/month`,
-    `Value: ${fmt$(S.value)}/month (${state.mode === "outcome" ? "cost per outcome" : "time saved"})`,
-    `ROI over ${p.horizon} months: ${fmtPct(S.roi)} · NPV: ${fmt$(S.npv)}${p.prodChance < 1 ? ` (risk-adjusted ${fmt$(S.npvRisk)} at ${Math.round(p.prodChance*100)}% chance of launch)` : ""} · Payback: ${fmtPay(S.payback)}`,
-    `Actions: ${d.acts.map(r => `${r.a.name} ${r.a.vol.toLocaleString()}/mo at ${fmtUnit(r.u)}`).join("; ")}`,
-    `Build cost: ${fmt$(d.p.build)} (${BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name + " " + fmt$(num(c.id))).join(", ")})`,
-    `Prices as of ${fmtDate(P.lastUpdated)}. Estimate only and may be inaccurate; check the results yourself and confirm prices with vendors. AI Agent ROI Calculator by Joel Hill.`
-  ];
+  const d = summaryData(), {p, S} = d;
+  const lines = [`AI Agent ROI estimate: ${d.tmpl}`, $("verdict").innerText.replace(/\n/g, ": "), ""];
+  leadData(d).forEach(g => { lines.push(g.h.toUpperCase(), `- ${g.big[0]}: ${g.big[1]}`, ...g.rows.map(([k, v]) => `- ${k}: ${v}`), ""); });
+  lines.push(`Build cost: ${fmt$(p.build)} (${BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name + " " + fmt$(num(c.id))).join(", ")})`,
+    `Prices as of ${fmtDate([P.lastUpdated, P.lastChecked].filter(Boolean).sort().pop())}. Estimate only and may be inaccurate; check the results yourself and confirm prices with vendors. AI Agent ROI Calculator by Joel Hill.`);
   copyText(lines.join("\n"), "Summary copied.", false);
 };
-function leadHTML(d, perK, perV){
-  const {p, pl, pk, S} = d;
-  const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
-  const big = (k, v) => `<div class="big"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
-  let biz;
+function perUnit(d){
+  const {p, S} = d;
+  return state.mode === "outcome"
+    ? ["Per " + p.outLabel, S.resolved ? fmtUnit(d.monthly / S.resolved + p.outResidual) : "—"]
+    : ["Per interaction", S.vol ? fmtUnit(S.ai / S.vol) : "—"];
+}
+// Three result groups: [{h, big:[k, v], rows:[[k, v], ...]}]
+function leadData(d){
+  const {p, pl, pk, S} = d, [perK, perV] = perUnit(d);
+  const dl = rows => rows, big = (k, v) => [k, v];
+  let biz, bizBig;
   if (state.mode === "outcome") {
     const after = S.resolved ? d.monthly / S.resolved + p.outResidual : null;
     const OL = p.outLabel.charAt(0).toUpperCase() + p.outLabel.slice(1);
-    biz = big(`${OL}s resolved / mo`, Math.round(S.resolved).toLocaleString()) + dl([
+    bizBig = big(`${OL}s resolved / mo`, Math.round(S.resolved).toLocaleString()); biz = dl([
       [`${OL}s per month`, Math.round(p.outCount).toLocaleString()], ["Resolved by the agent", Math.round(p.outResolved * 100) + "%"],
       [`Cost per ${p.outLabel} today`, fmtUnit(p.outCost)], ["With the agent, all-in", after === null ? "—" : fmtUnit(after)],
       ["Savings / month", fmt$(S.value)], ["Full use after", p.ramp ? p.ramp + " months" : "Immediately"]]);
   } else {
     const hrs = S.rows.reduce((t, r) => t + r.vol * p.success * r.a.saved / 60, 0);
-    biz = big("Hours saved / mo", Math.round(hrs).toLocaleString()) + dl([
+    bizBig = big("Hours saved / mo", Math.round(hrs).toLocaleString()); biz = dl([
       ["Work items per month", Math.round(S.vol).toLocaleString()], ["Handled successfully", Math.round(p.success * 100) + "%"],
       ["Full-time equivalent", (hrs / 160).toFixed(1) + " people"], ["Value captured", Math.round(p.capture * 100) + "% of time saved"],
       ["Value / month", fmt$(S.value)], ["Full use after", p.ramp ? p.ramp + " months" : "Immediately"]]);
   }
   const risk = p.prodChance < 1;
-  const fin = big(`ROI over ${p.horizon} mo`, fmtPct(S.roi)) + dl([
+  const finBig = big(`ROI over ${p.horizon} mo`, fmtPct(S.roi)), fin = dl([
     [risk ? "Risk-adjusted NPV" : "NPV", fmt$(risk ? S.npvRisk : S.npv)], ["Payback", fmtPay(S.payback)],
     ["Build cost (one-time)", fmt$(p.build)], ["Running cost / month", fmt$(d.monthly)],
     ["Net benefit / month", fmt$(S.value - d.monthly)], ["Discount rate", (p.disc * 100).toFixed(1) + "% a year"]]);
   const on = id => S.rows.some(r => r.a.id === id && r.a.on);
   const modelTxt = pl.billing === "credits" ? "Billed in Copilot Credits" : (pk.m?.name || "—") + (pk.m && pk.rec.m && pk.m !== pk.rec.m ? " (changed)" : " (recommended)");
-  const tech = big("Platform", pl.name) + dl([
+  const techBig = big("Platform", pl.name), tech = dl([
     ["Model", modelTxt], ...(on("image") && pk.im ? [["Image model", pk.im.name]] : []), ...(on("voice") && pk.vm ? [["Voice model", pk.vm.name]] : []),
-    ["Actions", d.acts.length ? d.acts.length + " (" + d.acts.map(r => r.a.name.split(/ with| from| \(/)[0]).join(", ") + ")" : "None"],
+    ["Actions", d.acts.length ? d.acts.length + " (" + d.acts.map(r => ({qa:"Q&A", rag:"Document answers", agent:"Multi-step tasks", doc:"Files", extract:"Extraction", image:"Images", voice:"Voice", code:"Coding"})[r.a.id] || r.a.name).join(", ") + ")" : "None"],
     ["AI run cost / month", fmt$(S.aiBilled)], [perK, perV], ["Cached input", Math.round(p.cache * 100) + "%"]]);
-  return `<div class="lead"><section><h3>Business results</h3>${biz}</section><section><h3>Financial results</h3>${fin}</section><section><h3>Technical setup</h3>${tech}</section></div>`;
+  return [{h: "Business results", big: bizBig, rows: biz}, {h: "Financial results", big: finBig, rows: fin}, {h: "Technical setup", big: techBig, rows: tech}];
+}
+function leadHTML(d){
+  const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+  return `<div class="lead">${leadData(d).map(g => `<section><h3>${esc(g.h)}</h3><div class="big"><span>${esc(g.big[0])}</span><b>${esc(g.big[1])}</b></div>${dl(g.rows)}</section>`).join("")}</div>`;
 }
 function reportCharts(d){
   const {p, S, pk} = d, Pp = PAL_PRINT, cd = chartData(S, p, state.platform, pk), parts = cd.parts.map(x => ({...x, c: Pp[x.c]}));
   const full = 700, half = 340;
-  return `<div class="rchart"><h2>Cumulative cash flow over ${p.horizon} months (payback is where the line crosses zero)</h2>${cashSVG(S.series, S.payback, full, 190, Pp, false).svg}</div>
+  return `<div class="rchart"><h2>Cumulative cash flow over ${p.horizon} months (payback is where the line crosses zero)</h2>${cashSVG(S.series, S.payback, full, 200, Pp, false, riskSeries(S, p)).svg}</div>
     <div class="cols">
       <div class="rchart"><h2>Monthly cost vs value (full volume)</h2><div class="legend">${legendHTML(parts)}<span><i style="background:${Pp.val}"></i>Value</span></div>${costValueSVG(parts, S.value, half, Pp)}</div>
       <div class="rchart"><h2>AI cost by action (full volume)</h2>${barsSVG(cd.acts, half, Pp, Pp.s1)}</div>
@@ -1157,7 +1175,7 @@ function buildReport(){
     <p class="by">AI Agent ROI Calculator · built and maintained by Joel Hill · independent, not affiliated with any vendor</p>
     <h1>AI Agent ROI Estimate: ${esc(d.tmpl)}</h1>
     <p class="meta">${esc(pl.name)}${pl.billing === "credits" ? " · billed in Copilot Credits" : " · " + esc(pk.m?.name || "")}${pk.im && S.rows.some(r => r.a.id === "image" && r.a.on) ? " · images: " + esc(pk.im.name) : ""}${pk.vm && S.rows.some(r => r.a.id === "voice" && r.a.on) ? " · voice: " + esc(pk.vm.name) : ""} · Value measured as ${state.mode === "outcome" ? "cost per outcome" : "time saved"} · Created ${fmtDate(new Date().toISOString().slice(0, 10))} · Prices as of ${fmtDate(P.lastUpdated)}</p>
-    ${leadHTML(d, perK, perV)}
+    ${leadHTML(d)}
     <div class="verdict">${$("verdict").innerText.replace(/\n/g, ": ")}</div>
     ${reportCharts(d)}
     <div class="cols p2">
