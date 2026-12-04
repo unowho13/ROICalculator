@@ -437,6 +437,7 @@ $("btn-link").onclick = async () => {
   copyText(location.origin + location.pathname + "#s=" + code, "Share link copied. Anyone who opens it sees this estimate.", true);
   track("Project share link");
 };
+const NOTE_FX = "Base hours are each capability on its own; the effort factors apply once to the whole project.";
 const onTypes = () => TYPES.filter(t => t.on);
 const disclaimer = "A rough, suggestive estimate, not a quote. Hours and rates are starting points; replace them with your own. AI Project Cost Calculator by Joel Hill.";
 $("btn-text").onclick = () => {
@@ -444,8 +445,8 @@ $("btn-text").onclick = () => {
   lines.push(`Estimated build cost: ${L.fte ? fmt$(L.cost) : "n/a"}${L.own || !L.fte ? "" : ` (range ${fmt$(L.cost * .7)} to ${fmt$(L.cost * 1.4)})`}`,
     `Hours: ${fmtH(L.hours)}${L.own ? " (own figure)" : ` (range ${fmtH(L.sugg * .7)} to ${fmtH(L.sugg * 1.4)})`}`,
     `Duration: ${L.fte ? Math.ceil(L.weeks) + " weeks" : "n/a"} · Team weekly cost: ${fmt$(L.wk)} · Blended rate: ${fmt$(L.blended)}/hr`, "",
-    "BUILD", ...onTypes().map(t => `- ${t.name}: ${CX.find(c => c[0] === t.cx)[1]}, ${t.h} base hours`),
-    `- Systems connected: ${label("systems")} · ${label("approach")} · ${label("data")} · ${label("risk")} · ${label("exp")} · Contingency ${label("cont")}%`, "",
+    "BUILD (" + NOTE_FX + ")", ...onTypes().map(t => `- ${t.name}: ${CX.find(c => c[0] === t.cx)[1]}, ${t.h} base hours`),
+    `- Project-wide factors: systems connected ${label("systems")} · ${label("approach")} · ${label("data")} · ${label("risk")} · ${label("exp")} · Contingency ${label("cont")}%`, "",
     "TEAM", ...team.map(m => `- ${roleName(m)}${m.name ? " (" + m.name + ")" : ""}, ${locName(m.loc)}: $${m.rate}/hr × ${m.pct}% = ${fmt$(m.rate * 40 * m.pct / 100)}/week`), "",
     "HOURS BY PHASE", ...PHASES.map(p => `- ${p.name}: ${fmtH(L.hours * p.share)} h, ${fmt$(L.hours * p.share * L.blended)}`), "", disclaimer);
   copyText(lines.join("\n"), "Summary copied.", false);
@@ -458,7 +459,7 @@ $("btn-pdf").onclick = async () => {
     <div class="kpis">${kpi("Build cost", L.fte ? fmt$(L.cost) : "—")}${kpi("Hours", fmtH(L.hours))}${kpi("Duration", L.fte ? Math.ceil(L.weeks) + " wks" : "—")}${kpi("Blended rate", fmt$(L.blended) + "/hr")}${kpi("Team weekly", fmt$(L.wk))}</div>
     <p class="small">${L.own ? "Hours entered by the user." : `Range: ${fmtH(L.sugg * .7)} to ${fmtH(L.sugg * 1.4)} hours, ${fmt$(L.cost * .7)} to ${fmt$(L.cost * 1.4)}.`}</p>
     <div class="cols"><div><h2>What will be built</h2><table><thead><tr><th>Build type</th><th>Complexity</th><th>Base hours</th></tr></thead><tbody>${onTypes().map(t => `<tr><td>${esc(t.name)}</td><td>${CX.find(c => c[0] === t.cx)[1]}</td><td>${t.h}</td></tr>`).join("")}</tbody></table>
-      <h2>Effort factors</h2><table><tbody>${[["Systems connected", label("systems")], ["Build approach", label("approach")], ["Data readiness", label("data")], ["Audience and risk", label("risk")], ["AI experience", label("exp")], ["Contingency", label("cont") + "%"]].map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
+      <h2>Effort factors (whole project)</h2><p class="small">${esc(NOTE_FX)}</p><table><tbody>${[["Systems connected", label("systems")], ["Build approach", label("approach")], ["Data readiness", label("data")], ["Audience and risk", label("risk")], ["AI experience", label("exp")], ["Contingency", label("cont") + "%"]].map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
     <div><h2>Hours by phase</h2><table><thead><tr><th>Phase</th><th>Hours</th><th>Cost</th></tr></thead><tbody>${PHASES.map(p => `<tr><td>${esc(p.name)}</td><td>${fmtH(L.hours * p.share)}</td><td>${fmt$(L.hours * p.share * L.blended)}</td></tr>`).join("")}</tbody></table></div></div>
     <h2>Team</h2><table class="tm"><thead><tr><th>Role</th><th>Name</th><th>Location</th><th>$/hr</th><th>% time</th><th>Weekly (40 h)</th></tr></thead><tbody>${team.map(m => `<tr><td>${esc(roleName(m))}</td><td>${esc(m.name || "TBD")}</td><td>${esc(locName(m.loc))}</td><td>$${m.rate}</td><td>${m.pct}%</td><td>${fmt$(m.rate * 40 * m.pct / 100)}</td></tr>`).join("")}<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td><b>${fmt$(L.wk)}</b></td></tr></tbody></table>
     ${L.gaps.length ? `<p class="small">Phases with no one assigned: ${esc(L.gaps.map(p => p.name).join(", "))}.</p>` : ""}
