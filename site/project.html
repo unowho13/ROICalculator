@@ -422,7 +422,7 @@ $("btn-send").onclick = () => {
   if (!L.fte) { toast("Add at least one team member first."); return; }
   const cats = Object.fromEntries(PHASES.map(p => ["b_" + p.id, Math.round(L.hours * p.share * L.blended / 100) * 100]));
   let ret = "";
-  try { sessionStorage.setItem("project-build", JSON.stringify({cats, hours:L.hours, rate:L.blended, ts:Date.now()})); ret = sessionStorage.getItem("roi-return") || ""; }
+  try { sessionStorage.setItem("project-build", JSON.stringify({cats, hours:L.hours, rate:L.blended, weeks:L.weeks, ts:Date.now()})); ret = sessionStorage.getItem("roi-return") || ""; }
   catch { toast("Your browser blocked passing the cost across. Copy the phase costs by hand."); return; }
   track("Send build cost", {cost: Math.round(L.cost)});
   location.href = "index.html" + (ret ? "#s=" + ret : "");
