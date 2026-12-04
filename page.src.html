@@ -115,6 +115,9 @@ a{color:var(--accent)}
 .row small{display:block;font-size:11.5px;color:var(--ink-2);opacity:.85}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
 @media (max-width:640px){.two{grid-template-columns:1fr}}
+/* Steps 4 and 6: wider labels (about 70%) so long names wrap less; numeric inputs take the rest */
+.lw .row{grid-template-columns:minmax(0,7fr) minmax(72px,3fr)}
+.lw .row.full{grid-column:1/-1;grid-template-columns:minmax(0,3fr) minmax(0,7fr)}
 input[type=number],select{width:100%;font:500 14px var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;text-align:right}
 select{text-align:left;font-family:var(--f-body)}
 input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
@@ -369,8 +372,8 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           </div>
           <p class="hint" id="mode-hint" style="margin-top:8px"></p>
         </div>
-        <div class="two outcome-only" hidden>
-          <div class="row" data-help="outLabel"><label for="outLabel">Outcome</label><input type="text" id="outLabel" value="support ticket"></div>
+        <div class="two lw outcome-only" hidden>
+          <div class="row full" data-help="outLabel"><label for="outLabel">Outcome</label><input type="text" id="outLabel" value="support ticket"></div>
           <div class="row" data-help="outCount"><label for="outCount">Outcomes per month</label><input type="number" id="outCount" min="0" step="100" value="10000"></div>
           <div class="row" data-help="outCost"><label for="outCost">Current cost per outcome ($)</label><input type="number" id="outCost" min="0" step="0.5" value="8"></div>
           <div class="row" data-help="outResolved"><label for="outResolved">% the agent resolves<small>Correctly, with no person taking over</small></label><input type="number" id="outResolved" min="0" max="100" value="45"></div>
@@ -378,7 +381,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <div class="row" data-help="outFail"><label for="outFail">Extra cost when the agent hands off or gets it wrong %<small>On top of today's cost, per outcome it doesn't resolve</small></label><input type="number" id="outFail" min="0" max="200" value="10"></div>
           <p class="note warnnote" id="out-warn" role="status" hidden style="grid-column:1/-1;margin:0"></p>
         </div>
-        <div class="two time-only">
+        <div class="two lw time-only">
           <div class="row" data-help="rate"><label for="rate">Loaded labor cost ($/hr)</label><input type="number" id="rate" min="0" value="55"></div>
           <div class="row" data-help="success"><label for="success">Success rate %<small>Results good enough to use</small></label><input type="number" id="success" min="0" max="100" value="80"></div>
           <div class="row" data-help="review"><label for="review">Manual Time Spent Validating Results<small>Minutes per successful result</small></label><input type="number" id="review" min="0" step="0.5" value="2"></div>
@@ -408,7 +411,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
       <!-- STEP 6 -->
       <section class="panel" aria-labelledby="s6">
         <div class="step-h"><span class="step-n">6</span><h2 id="s6">Operating costs and timing</h2><span class="role">Analyst or manager</span></div>
-        <div class="two">
+        <div class="two lw">
           <div class="row" data-help="platformMonthly"><label for="platformMonthly">Hosting and platform ($/mo)<small id="hosting-sub">Search index, storage, monitoring</small></label><input type="number" id="platformMonthly" min="0" step="100" value="1000"></div>
           <div class="row" data-help="maint"><label for="maint">Maintenance ($/mo)<small>Prompt updates, evals, support</small></label><input type="number" id="maint" min="0" step="100" value="1500"></div>
           <div class="row" data-help="licenses"><label for="licenses">Required licenses ($/mo)<small>Base licenses the agent needs</small></label><input type="number" id="licenses" min="0" step="100" value="0"></div>
@@ -1148,7 +1151,8 @@ function cashSVG(series, payback, W, H, pal, mini, risk, ext = {}){
     const xd = X(Math.min(ext.dur, h));
     g += `<rect x="${X(0).toFixed(1)}" y="${pt}" width="${(xd - X(0)).toFixed(1)}" height="${H - pt - pb}" style="fill:${pal.ink2};opacity:.07"/>`;
     if (ext.dur < h) g += `<line x1="${xd.toFixed(1)}" x2="${xd.toFixed(1)}" y1="${pt}" y2="${H - pb}" style="stroke:${pal.ink2};stroke-width:1;stroke-dasharray:2 3"/>`;
-    if (!mini) g += (xd - X(0) > 60 ? tx(pal, X(0) + 6, pt + 12, "Project", {s:10.5}) : "") + (ext.dur < h ? tx(pal, xd + 4, pt + 12, "Go-live", {s:10.5}) : "");
+    const ly = mini ? pt - 4 : pt + 12;
+    g += (xd - X(0) > 60 ? tx(pal, X(0) + (mini ? 2 : 6), ly, "Project", {s:10.5}) : "") + (ext.dur < h ? tx(pal, xd + 4, ly, "Go-live", {s:10.5}) : "");
   }
   // Range between the conservative and optimistic cases
   if (ext.band && !mini) {
