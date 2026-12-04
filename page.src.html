@@ -738,10 +738,14 @@ function recommend(pid, p = inputs()){
   if (!on.length) why.push(["No actions turned on", TIERS[need], "Turn on what the agent produces to get a tailored recommendation."]);
   const im = [...ims].sort((a, b) => a.prices.perImage - b.prices.perImage)[0];
   const vm = [...vms].sort((a, b) => (a.prices.inPerMin + a.prices.outPerMin) - (b.prices.inPerMin + b.prices.outPerMin))[0];
-  let pool = [], tier = need;
-  for (const d of [0, 1, -1, 2, -2]) { const t = need + d; if (t < 0 || t > 2) continue; pool = tm.filter(x => tierOf(x) === TIERS[t]); if (pool.length) { tier = t; break; } }
+  // Every model at or above the needed tier competes on cost, so a cheaper, more capable model always wins.
+  // If the platform has nothing that capable, fall back to its most capable tier.
+  const lvl = x => TIERS.indexOf(tierOf(x));
+  let pool = tm.filter(x => lvl(x) >= need);
+  if (!pool.length && tm.length) { const top = Math.max(...tm.map(lvl)); pool = tm.filter(x => lvl(x) === top); }
   const cost = x => scenario(pid, p, {m: x, im, vm}).ai;
   const m = pool.length ? pool.map(x => ({x, c: cost(x)})).sort((a, b) => a.c - b.c)[0].x : tm[0];
+  const tier = m ? lvl(m) : need;
   return {m, im, vm, needTier: TIERS[need], tier: TIERS[tier], why, poolSize: pool.length};
 }
 function pickModels(pid){
@@ -761,9 +765,10 @@ function renderModels(pid, pk){
   if (pk.m) $("model-note").innerHTML = `${esc(pk.m.name)}: $${pk.m.prices.pin} in / $${pk.m.prices.pout} out per 1M tokens <span class="chip c-${pk.m.conf}">${pk.m.conf}</span>${pk.m.note ? " " + esc(pk.m.note) : ""}`;
   const imgOn = ACTIONS.some(a => a.on && a.id === "image" && SUPPORT[pid].includes("image")), voiceOn = ACTIONS.some(a => a.on && a.id === "voice" && SUPPORT[pid].includes("voice"));
   const items = r.why.map(([n, t, w]) => `<li><b>${esc(n)}</b> (needs ${t} or above): ${esc(w)}</li>`);
-  if (r.tier !== r.needTier) items.push(`<li>No ${r.needTier.toLowerCase()} model is listed on this platform, so the closest tier (${r.tier}) is used.</li>`);
+  if (TIERS.indexOf(r.tier) < TIERS.indexOf(r.needTier)) items.push(`<li>No ${r.needTier.toLowerCase()} model is listed on this platform, so the most capable tier here (${r.tier}) is used.</li>`);
+  else if (r.tier !== r.needTier) items.push(`<li>${esc(r.m.name)} is rated above what's needed (${r.tier}), and it still costs the least.</li>`);
   if (B && B.scores && B.scores.eci) items.push(`<li><b>Tiers</b> come from each model's overall benchmark score (see How models compare below), so they follow measured capability, not the vendor's product names.${r.m && !B.scores.eci[r.m.id] ? ` ${esc(r.m.name)} has no score yet, so its vendor positioning is used.` : ""}</li>`);
-  if (r.m && r.poolSize > 1) items.push(`<li><b>Lowest cost:</b> ${esc(r.m.name)} has the lowest monthly cost of the ${r.poolSize} ${r.tier.toLowerCase()} models on this platform for this mix of actions.</li>`);
+  if (r.m && r.poolSize > 1) items.push(`<li><b>Lowest cost:</b> ${esc(r.m.name)} has the lowest monthly cost of the ${r.poolSize} models on this platform rated ${r.needTier.toLowerCase()} or higher, for this mix of actions.</li>`);
   if (imgOn && r.im) items.push(`<li><b>Images:</b> ${esc(r.im.name)} is the lowest price per image here. Compare sample quality before you commit for brand visuals.</li>`);
   if (voiceOn && r.vm) items.push(`<li><b>Voice:</b> ${esc(r.vm.name)} is the lowest price per minute here. Test latency and voice quality with real callers.</li>`);
   items.push(`<li><b>Cached input ${recCache()}%:</b> ${recCache() === 40 ? "document, extraction and tool tasks resend the same instructions and reference text, so more of the input can be cached." : "short interactions repeat mainly the fixed instructions."}${state.cacheTouched ? " You've set your own value." : ""}</li>`);
@@ -772,7 +777,7 @@ function renderModels(pid, pk){
   if (imgOn && pk.im !== r.im) changed.push(`image model ${pk.im.name}`);
   if (voiceOn && pk.vm !== r.vm) changed.push(`voice model ${pk.vm.name}`);
   if (state.cacheTouched && num("cache") !== recCache()) changed.push(`cached input ${num("cache")}%`);
-  $("model-rec").innerHTML = `<span><b>Cost-optimized pick: ${esc(r.m ? r.m.name : "none")}</b> (${r.tier} tier). Higher tiers cost more per token, so this is the lowest-cost model that should still handle all or most of what this agent is meant to do. Move up a tier only if a pilot shows it isn't accurate enough. You can change any choice below.</span>
+  $("model-rec").innerHTML = `<span><b>Cost-optimized pick: ${esc(r.m ? r.m.name : "none")}</b> (${r.tier} tier). Of the models rated capable enough for everything this agent does, this one costs the least. Ratings come from independent benchmarks, not vendor product names. Move up a tier only if a pilot shows it isn't accurate enough. You can change any choice below.</span>
     <ul>${items.join("")}</ul>
     ${changed.length ? `<span class="override">You've chosen ${esc(changed.join(", "))} instead.<button type="button" id="use-rec">Use recommended</button></span>` : ""}`;
   if ($("use-rec")) $("use-rec").onclick = () => { delete state.model[pid]; delete state.img[pid]; delete state.voice[pid]; state.cacheTouched = false; render(); };
