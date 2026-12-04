@@ -16,6 +16,7 @@
 <meta property="og:image:alt" content="AI Agent ROI Calculator: estimate the cost and payback of a custom AI agent">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:image" content="https://proud-sand-0d8d5250f.5.azurestaticapps.net/og-image.png">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" data-domains="proud-sand-0d8d5250f.5.azurestaticapps.net"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
 <style>
@@ -464,17 +465,18 @@ volume ramps linearly to full over the ramp-up months</div>
     <div class="guide" style="margin:0">
       <p style="margin:0"><b>Why it exists.</b> Most AI ROI tools are built by vendors and price only their own products. This one compares platforms and models side by side for custom agents, so a business owner and an analyst can build a defensible estimate before a project starts.</p>
       <p style="margin:0"><b>How it was built.</b> Joel Hill designed the tool and built it with an AI assistant (Claude): defining what it should do, who fills in each step and how costs should be weighted, and reviewing each version. The AI researched vendor pricing, wrote the code and tests, and built the weekly price checker, which reads each vendor's pricing page and proposes updates. Large or unclear changes go to a person for review.</p>
-      <p style="margin:0"><b>Privacy.</b> No sign-in, cookies, tracking or analytics. Everything you enter stays in your browser. A share link carries your inputs after the # in the address, a part browsers never send to the website.</p>
+      <p style="margin:0"><b>Privacy.</b> No sign-in and no cookies. Anonymous visit counts (pages, time on site, the referring site) and which platform you pick are recorded with Umami, a cookieless analytics service. No personal data, numbers or text you enter are sent. Everything else you enter stays in your browser. A share link carries your inputs after the # in the address, a part browsers never send to the website.</p>
     </div>
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
+        <li><b>1.1 · December 2026.</b> Pinned results summary, cash-flow, cost and action charts, a redesigned PDF summary, and anonymous cookieless visit counts.</li>
         <li><b>1.0 · December 2026.</b> First public release: 7 platforms, model recommendations, 8 action types, 6 templates, time-saved and cost-per-outcome value, build cost by category, risk-adjusted NPV, share links, PDF summary and a fillable business checklist.</li>
       </ul>
     </details>
   </section>
 
-  <footer>AI Agent ROI Calculator 1.0 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
+  <footer>AI Agent ROI Calculator 1.1 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
 </div>
 <div id="report" aria-hidden="true"></div>
 
@@ -482,6 +484,9 @@ volume ramps linearly to full over the ramp-up months</div>
 let P = null;
 const FALLBACK = /*PRICING_FALLBACK*/null;
 const $ = id => document.getElementById(id);
+// Anonymous, cookieless usage counts (Umami). Only fixed choices are sent, never typed text or numbers.
+const track = (name, data) => { try { window.umami && window.umami.track(name, data); } catch {} };
+const resultProps = () => { const pk = pickModels(state.platform), pl = plat(); return {platform: pl.name, model: pl.billing === "credits" ? "Copilot Credits" : (pk.m?.name || "—"), template: TEMPLATES[state.template]?.name || state.template, value: state.mode}; };
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
 const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
 const fmt$ = v => { const a = Math.abs(v), s = v < 0 ? "−$" : "$"; return s + (a >= 1e6 ? (a/1e6).toFixed(2)+"M" : a >= 1e4 ? Math.round(a/1e3)+"K" : a >= 100 ? Math.round(a).toLocaleString() : a.toFixed(2)); };
@@ -760,7 +765,7 @@ function render(){
   const pk = pickModels(pid);
   // platform cards
   $("platforms").innerHTML = P.platforms.map(x => `<button type="button" class="card" aria-pressed="${x.id===pid}" data-p="${x.id}"><b>${esc(x.name)}</b><span>${esc(x.blurb)}</span></button>`).join("");
-  $("platforms").querySelectorAll(".card").forEach(b => b.onclick = () => { state.platform = b.dataset.p; render(); });
+  $("platforms").querySelectorAll(".card").forEach(b => b.onclick = () => { state.platform = b.dataset.p; track("Platform", {platform: plat().name}); render(); });
   $("platform-note").innerHTML = `<span class="chip c-${pl.conf}">${pl.conf}</span> ${esc(pl.note || pl.blurb)} <a class="ext" href="${esc(pl.sourceUrl)}" target="_blank" rel="noopener">Pricing page</a>`;
   $("cs-opts").hidden = pl.billing !== "credits";
   $("gh-opts").hidden = pl.billing !== "tokens+seat";
@@ -1090,6 +1095,7 @@ $("btn-link").onclick = async () => {
   const url = location.origin + location.pathname + "#s=" + code;
   try { history.replaceState(null, "", "#s=" + code); } catch {}
   copyText(url, "Share link copied. Anyone who opens it sees this scenario.", true);
+  track("Share link", resultProps());
 };
 
 // ---- Plain-text and PDF summaries ----
@@ -1205,6 +1211,7 @@ function buildReport(){
 }
 let shareCode = "";
 $("btn-pdf").onclick = async () => {
+  track("PDF summary", resultProps());
   try { shareCode = await encodeState(); } catch { shareCode = ""; }
   buildReport();
   window.print();
