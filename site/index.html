@@ -140,6 +140,7 @@ tr.off td{opacity:.45} tr.na td{opacity:.4}
 .tile .k{font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
 .tile .v{font:700 22px var(--f-display);font-variant-numeric:tabular-nums}
 .tile .sub{font-size:11.5px;color:var(--ink-2)}
+.tile.biz{background:var(--accent-soft)}
 .pos{color:var(--good)} .neg{color:var(--bad)}
 .verdict{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:8px;background:var(--accent-soft);font-size:14px}
 .chip{display:inline-block;font:500 10.5px var(--f-mono);letter-spacing:.04em;padding:2px 6px;border-radius:4px;border:1px solid currentColor;white-space:nowrap;flex:none}
@@ -416,6 +417,9 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <div class="tile"><span class="k">ROI</span><span class="v" id="t-roi"></span><span class="sub" id="t-roi-sub"></span></div>
           <div class="tile"><span class="k" id="t-npv-k">NPV</span><span class="v" id="t-npv"></span><span class="sub" id="t-npv-sub"></span></div>
           <div class="tile"><span class="k">Payback</span><span class="v" id="t-pay"></span><span class="sub">from start of build</span></div>
+          <div class="tile biz"><span class="k" id="t-hrs-k">Hours saved</span><span class="v" id="t-hrs"></span><span class="sub" id="t-hrs-sub"></span></div>
+          <div class="tile biz"><span class="k">Work items</span><span class="v" id="t-items"></span><span class="sub">per month at full volume</span></div>
+          <div class="tile biz"><span class="k" id="t-cap-k">Value captured</span><span class="v" id="t-cap"></span><span class="sub" id="t-cap-sub"></span></div>
         </div>
         <div class="verdict" id="verdict"></div>
         <div class="mini">
@@ -910,6 +914,20 @@ function renderResults(){
   $("t-npv-k").textContent = risk ? "Risk-adjusted NPV" : "NPV";
   $("t-npv-sub").textContent = risk ? `${Math.round(p.prodChance*100)}% chance; ${fmt$(S.npv)} if it launches` : `at ${(p.disc*100).toFixed(1)}% a year`;
   $("t-pay").textContent = fmtPay(S.payback);
+  // Business value at a glance (same figures as the PDF summary)
+  $("t-items").textContent = Math.round(S.vol).toLocaleString();
+  if (state.mode === "outcome") {
+    $("t-hrs-k").textContent = "Resolved"; $("t-hrs").textContent = Math.round(S.resolved).toLocaleString();
+    $("t-hrs-sub").textContent = `${p.outLabel}s per month by the agent`;
+    $("t-cap-k").textContent = "Resolution rate"; $("t-cap").textContent = Math.round(p.outResolved * 100) + "%";
+    $("t-cap-sub").textContent = `of ${Math.round(p.outCount).toLocaleString()} ${p.outLabel}s a month`;
+  } else {
+    const hrs = S.rows.reduce((t, r) => t + r.vol * p.success * r.a.saved / 60, 0);
+    $("t-hrs-k").textContent = "Hours saved"; $("t-hrs").textContent = Math.round(hrs).toLocaleString();
+    $("t-hrs-sub").textContent = `per month, about ${(hrs / 160).toFixed(1)} full-time staff`;
+    $("t-cap-k").textContent = "Value captured"; $("t-cap").textContent = Math.round(hrs * p.capture).toLocaleString() + " hrs";
+    $("t-cap-sub").textContent = `${Math.round(p.capture * 100)}% of saved time turned into real output`;
+  }
   const monthlyCost = S.aiBilled + S.hosting + p.maint + S.other;
   const aiShare = monthlyCost ? S.aiBilled / monthlyCost : 0;
   let v;
