@@ -28,14 +28,17 @@
 :root{
   --bg:#f3f5f7; --panel:#ffffff; --ink:#15202b; --ink-2:#56636f; --line:#dde3e9; --accent:#0f5f78; --accent-soft:#e1eff3;
   --good:#0a7d22; --bad:#c0392b; --warn:#a86a00; --bar:#257de0; --bar-2:#9fb3c4;
+  --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s6:#008a17; --s8:#ec4647;
   --f-display:"Manrope",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
 @media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
   --bg:#0e1419; --panel:#161e25; --ink:#e8edf1; --ink-2:#97a4af; --line:#27323c; --accent:#5fb6d1; --accent-soft:#16303a;
-  --good:#3fbf5a; --bad:#ef6f62; --warn:#e0a63a; --bar:#338ced; --bar-2:#3d4c59; color-scheme:dark}}
+  --good:#3fbf5a; --bad:#ef6f62; --warn:#e0a63a; --bar:#338ced; --bar-2:#3d4c59; color-scheme:dark;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s6:#0aac23; --s8:#eb6263}}
 :root[data-theme="dark"]{
   --bg:#0e1419; --panel:#161e25; --ink:#e8edf1; --ink-2:#97a4af; --line:#27323c; --accent:#5fb6d1; --accent-soft:#16303a;
-  --good:#3fbf5a; --bad:#ef6f62; --warn:#e0a63a; --bar:#338ced; --bar-2:#3d4c59; color-scheme:dark}
+  --good:#3fbf5a; --bad:#ef6f62; --warn:#e0a63a; --bar:#338ced; --bar-2:#3d4c59; color-scheme:dark;
+  --s1:#338ced; --s2:#e76624; --s3:#00a888; --s4:#d28e05; --s6:#0aac23; --s8:#eb6263}
 *{box-sizing:border-box} [hidden]{display:none!important}
 body{background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:28px 48px}
 .wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
@@ -51,8 +54,25 @@ a{color:var(--accent)}
 .grid{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:980px){.grid{grid-template-columns:1fr}}
 .col{display:flex;flex-direction:column;gap:20px;min-width:0}
-.sticky{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px)}
-@media (max-width:980px){.sticky{position:static}}
+.sticky{position:sticky;top:calc(env(safe-area-inset-top,0px) + 12px);max-height:calc(100vh - 24px);overflow-y:auto;border-radius:10px}
+@media (max-width:980px){.sticky{position:static;max-height:none;overflow:visible}}
+.share .btn{padding:7px 10px}
+.mini{display:flex;flex-direction:column;gap:4px;border-top:1px solid var(--line);padding-top:10px}
+.mini .cap{display:flex;justify-content:space-between;gap:8px;font-size:12px;color:var(--ink-2)}
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}
+@media (max-width:860px){.charts{grid-template-columns:1fr}}
+.chart{display:flex;flex-direction:column;gap:8px;min-width:0;border:1px solid var(--line);border-radius:8px;padding:14px}
+.chart.wide{grid-column:1/-1}
+.chart h3{font-size:14px}
+.chart .hint{margin-top:-4px}
+.plot{width:100%;min-height:40px;position:relative}
+.plot svg{display:block;overflow:visible}
+.legend{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:12px;color:var(--ink-2)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.cmp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
+@media (max-width:860px){.cmp-grid{grid-template-columns:minmax(0,1fr)}}
+.cmp-grid>div{min-width:0}
+#breakdown td:first-child{white-space:normal}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .step-h{display:flex;align-items:baseline;gap:10px}
 .step-n{font:600 12px var(--f-mono);color:var(--accent);border:1px solid var(--accent);border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;flex:none}
@@ -167,7 +187,13 @@ table.outcome-mode .col-saved{display:none}
   #report table.assume td{padding:2px 4px;font-size:9px;white-space:normal}
   #report table.assume td:nth-child(odd){white-space:nowrap;color:#444}
   #report .link{font-size:7.5px;word-break:break-all;color:#555}
-  #report .kpis{display:grid;grid-template-columns:repeat(6,1fr);gap:6px;margin:6px 0}
+  #report .lead{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 6px}
+  #report .lead section{border:1px solid #cfd8de;border-top:3px solid #0f5f78;border-radius:4px;padding:6px 8px 4px}
+  #report .lead h3{font:700 11.5px "Manrope",Arial,sans-serif;margin:0 0 4px;color:#0f5f78}
+  #report .lead dl{margin:0;display:grid;grid-template-columns:auto 1fr;gap:2px 8px;font-size:9.5px}
+  #report .lead dt{color:#555} #report .lead dd{margin:0;text-align:right;font-weight:600}
+  #report .lead .big{grid-column:1/-1;display:flex;justify-content:space-between;align-items:baseline;border-bottom:1px solid #e3e3e3;padding-bottom:3px;margin-bottom:2px}
+  #report .lead .big b{font:800 17px "Manrope",Arial,sans-serif}
   #report .kpi{border:1px solid #ccc;border-radius:4px;padding:5px 6px}
   #report .kpi span{display:block;font:500 8px "IBM Plex Mono",monospace;text-transform:uppercase;letter-spacing:.06em;color:#555}
   #report .kpi b{font:700 14px "Manrope",Arial,sans-serif}
@@ -178,6 +204,13 @@ table.outcome-mode .col-saved{display:none}
   #report .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
   #report .small{font-size:8.5px;color:#555}
   #report .verdict{background:#eef4f6;border-radius:4px;padding:5px 8px;margin:4px 0}
+  #report .rchart{break-inside:avoid;margin-top:4px}
+  #report .rchart h2{margin-top:8px}
+  #report .rchart svg{display:block}
+  #report .legend{display:flex;flex-wrap:wrap;gap:2px 10px;font-size:8.5px;color:#444}
+  #report .legend i{display:inline-block;width:8px;height:8px;border-radius:2px;margin-right:4px}
+  #report .p2{break-before:page}
+  #report{-webkit-print-color-adjust:exact;print-color-adjust:exact}
 }
 footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
 </style>
@@ -342,22 +375,54 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <div class="tile"><span class="k">Payback</span><span class="v" id="t-pay"></span><span class="sub">from start of build</span></div>
         </div>
         <div class="verdict" id="verdict"></div>
-        <div class="tablewrap"><table aria-label="Monthly cost at full volume"><tbody id="breakdown"></tbody></table></div>
-      </section>
-
-      <section class="panel" aria-labelledby="r2">
-        <h2 id="r2">Same agent, different model</h2>
-        <p class="hint" id="cmp-hint">Monthly AI cost at full volume for each model on this platform. Click a bar to switch.</p>
-        <div class="bars" id="model-bars"></div>
-        <h3 style="margin-top:6px">Same agent, different platform</h3>
-        <div class="tablewrap"><table>
-          <thead><tr><th>Platform</th><th>Model used</th><th>AI cost / mo</th><th>NPV</th><th>Payback</th></tr></thead>
-          <tbody id="plat-cmp"></tbody>
-        </table></div>
-        <p class="hint">Maintenance is the same for every platform. Hosting is added only on pay-per-token platforms; Copilot Studio and GitHub Copilot include it. A platform that can't do every action you turned on is marked instead of priced.</p>
+        <div class="mini">
+          <div class="cap"><span>Cumulative net over <span id="mini-h"></span> months</span><a href="#details">Charts and details ↓</a></div>
+          <div class="plot" id="ch-mini" role="img"></div>
+        </div>
       </section>
     </div>
   </div>
+
+  <section class="panel" id="details" aria-labelledby="dt">
+    <h2 id="dt">Detailed results</h2>
+    <div class="charts">
+      <div class="chart wide">
+        <h3>Cumulative cash flow</h3>
+        <p class="hint">Starts at minus the build cost, then adds each month's value minus running cost, with ramp-up. Payback is where the line crosses zero. When the chance it reaches production is under 100%, a dashed line shows the risk-adjusted path. Hover for any month.</p>
+        <div class="plot" id="ch-cash" role="img"></div>
+      </div>
+      <div class="chart">
+        <h3>Monthly cost vs value</h3>
+        <p class="hint">At full volume.</p>
+        <div class="legend" id="lg-cv"></div>
+        <div class="plot" id="ch-cv" role="img"></div>
+        <div class="tablewrap"><table aria-label="Monthly cost at full volume"><tbody id="breakdown"></tbody></table></div>
+      </div>
+      <div class="chart">
+        <h3>AI cost by action</h3>
+        <p class="hint">Which actions drive the monthly AI bill at full volume.</p>
+        <div class="plot" id="ch-act" role="img"></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="panel" aria-labelledby="r2">
+    <div class="cmp-grid">
+      <div>
+        <h2 id="r2">Same agent, different model</h2>
+        <p class="hint" id="cmp-hint" style="margin:6px 0 10px">Monthly AI cost at full volume for each model on this platform. Click a bar to switch.</p>
+        <div class="bars" id="model-bars"></div>
+      </div>
+      <div>
+        <h2>Same agent, different platform</h2>
+        <div class="tablewrap" style="margin-top:6px"><table>
+          <thead><tr><th>Platform</th><th>Model used</th><th>AI cost / mo</th><th>NPV</th><th>Payback</th></tr></thead>
+          <tbody id="plat-cmp"></tbody>
+        </table></div>
+        <p class="hint" style="margin-top:8px">Maintenance is the same for every platform. Hosting is added only on pay-per-token platforms; Copilot Studio and GitHub Copilot include it. A platform that can't do every action you turned on is marked instead of priced.</p>
+      </div>
+    </div>
+  </section>
 
   <section class="panel" aria-labelledby="cav">
     <h2 id="cav">What this calculator can't see</h2>
@@ -664,34 +729,36 @@ function renderModels(pid, pk){
 function scenario(pid, p, override){
   const {m, im, vm} = override || pickModels(pid);
   const pl = plat(pid);
-  const rows = ACTIONS.map(a => { const u = unitCost(a, pid, m, im, vm, p); return {a, u, vol: a.on && u !== null ? a.vol : 0}; });
+  const kVol = p.kVol ?? 1, kVal = p.kVal ?? 1, kAI = p.kAI ?? 1, kFix = p.kFix ?? 1;
+  const rows = ACTIONS.map(a => { const u = unitCost(a, pid, m, im, vm, p); return {a, u: u === null ? null : u * kAI, vol: a.on && u !== null ? a.vol * kVol : 0}; });
   let ai = rows.reduce((s, r) => s + (r.u ?? 0) * r.vol, 0);
-  const resolved = p.outCount * p.outResolved;
-  const value = state.mode === "outcome" ? resolved * Math.max(0, p.outCost - p.outResidual)
-    : rows.reduce((s, r) => s + r.vol * p.success * r.a.saved / 60 * p.rate * p.capture, 0);
+  const resolved = p.outCount * kVol * p.outResolved;
+  const value = kVal * (state.mode === "outcome" ? resolved * Math.max(0, p.outCost - p.outResidual)
+    : rows.reduce((s, r) => s + r.vol * p.success * r.a.saved / 60 * p.rate * p.capture, 0));
   const vol = rows.reduce((s, r) => s + r.vol, 0);
   let seats = 0;
   const ghSeat = pl.seatPrices ? pl.seatPrices[p.ghplan] * (1 - p.discount) : 0;
   if (pl.billing === "tokens+seat") seats = p.ghseats * ghSeat;
-  const hosting = pl.billing === "tokens" ? p.platformMonthly : 0;
+  const hosting = (pl.billing === "tokens" ? p.platformMonthly : 0) * kFix;
   const voiceRow = rows.find(r => r.a.id === "voice"), phoneFull = voiceRow && voiceRow.vol ? voiceRow.vol * voiceRow.a.minutes * p.phone : 0;
-  const fixedOther = p.licenses + p.retest / 12;
+  const fixedOther = (p.licenses + p.retest / 12) * kFix, maint = p.maint * kFix;
   // month-by-month with ramp
   const r = Math.pow(1 + p.disc, 1/12) - 1;
   let cum = -p.build, npv = cum, totC = p.build, totB = 0, payback = null;
+  const series = [cum];
   for (let mo = 1; mo <= p.horizon; mo++) {
     const k = p.ramp > 0 ? Math.min(1, mo / p.ramp) : 1;
     const use = ai * k;
     const billed = pl.billing === "tokens+seat" ? seats + Math.max(0, use - p.ghseats * ghSeat) : use;
-    const cost = billed + hosting + p.maint + fixedOther + phoneFull * k, ben = value * k;
-    totC += cost; totB += ben; cum += ben - cost; npv += (ben - cost) / Math.pow(1 + r, mo);
+    const cost = billed + hosting + maint + fixedOther + phoneFull * k, ben = value * k;
+    totC += cost; totB += ben; cum += ben - cost; npv += (ben - cost) / Math.pow(1 + r, mo); series.push(cum);
     if (payback === null && cum >= 0) payback = mo;
   }
   const aiBilled = pl.billing === "tokens+seat" ? seats + Math.max(0, ai - p.ghseats * ghSeat) : ai;
   const missing = rows.filter(r => r.a.on && r.u === null).map(r => r.a.name);
   const other = fixedOther + phoneFull;
   const npvRisk = p.prodChance * npv + (1 - p.prodChance) * -p.build;
-  return {missing, rows, ai, aiBilled, seats, hosting, other, phoneFull, value, vol, resolved, npv, npvRisk, roi:(totB - totC)/totC, payback, totB, totC, m, im, vm};
+  return {missing, rows, ai, aiBilled, seats, hosting, maint, other, phoneFull, value, vol, resolved, npv, npvRisk, roi:(totB - totC)/totC, payback, totB, totC, series, m, im, vm};
 }
 
 function render(){
@@ -798,6 +865,7 @@ function renderResults(){
   if (p.retest) br.push(["Model upgrade re-testing (yearly cost ÷ 12)", p.retest / 12]);
   if (S.phoneFull) br.push(["Phone charges", S.phoneFull]);
   br.push(["Total running cost / month", monthlyCost], ["Value / month", S.value], ["Net / month", S.value - monthlyCost]);
+  drawCharts(S, p, pid, pk);
   $("breakdown").innerHTML = br.map(([k, val], i) => `<tr${i >= br.length - 3 ? ' style="font-weight:600"' : ""}><td>${esc(k)}</td><td class="${i === br.length - 1 ? (val >= 0 ? "pos" : "neg") : ""}">${fmt$(val)}</td></tr>`).join("");
 
   // model comparison
@@ -823,6 +891,140 @@ function renderResults(){
     if (s.missing.length) return `<tr${x.id === pid ? ' style="font-weight:600"' : ""}><td>${esc(x.name)}</td><td>${esc(used)}</td><td colspan="3" style="text-align:left;white-space:normal;color:var(--ink-2)">Can't do: ${esc(s.missing.join(", "))}</td></tr>`;
     return `<tr${x.id === pid ? ' style="font-weight:600"' : ""}><td>${esc(x.name)}</td><td>${esc(used)}</td><td>${fmt$(s.aiBilled)}</td><td class="${s.npv >= 0 ? "pos" : "neg"}">${fmt$(s.npv)}</td><td>${fmtPay(s.payback)}</td></tr>`; }).join("");
 }
+
+
+// ---------- Charts (inline SVG; no external library) ----------
+const PAL_SCREEN = {s1:"var(--s1)", s2:"var(--s2)", s3:"var(--s3)", s4:"var(--s4)", val:"var(--s6)", neg:"var(--s8)", ink:"var(--ink)", ink2:"var(--ink-2)", grid:"var(--line)", bg:"var(--panel)", font:"var(--f-mono)"};
+const PAL_PRINT = {s1:"#257de0", s2:"#f47230", s3:"#00b894", s4:"#f2a600", val:"#008a17", neg:"#ec4647", ink:"#111", ink2:"#555", grid:"#dddddd", bg:"#ffffff", font:"'IBM Plex Mono',monospace"};
+const tx = (pal, x, y, str, o = {}) => `<text x="${x.toFixed(1)}" y="${y.toFixed(1)}" text-anchor="${o.a || "start"}" style="font:${o.w || 400} ${o.s || 11}px ${pal.font};fill:${o.c || pal.ink2}">${esc(str)}</text>`;
+const trunc = (t, n) => t.length > n ? t.slice(0, n - 1) + "…" : t;
+function niceTicks(lo, hi, n){
+  const span = hi - lo || 1, raw = span / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
+  const step = (f >= 5 ? 10 : f >= 2 ? 5 : f >= 1 ? 2 : 1) * mag, out = [];
+  for (let v = Math.ceil(lo / step) * step; v <= hi + step * 1e-9; v += step) out.push(Math.abs(v) < step * 1e-9 ? 0 : v);
+  return out;
+}
+const fmtAxis = v => v === 0 ? "$0" : fmt$(v);
+const widthOf = el => Math.max(260, Math.round(el.clientWidth || 600));
+
+// Cumulative cash flow line; mini = compact version for the pinned summary
+function cashSVG(series, payback, W, H, pal, mini, risk){
+  const h = series.length - 1, pl = mini ? 4 : 56, pr = mini ? 4 : 14, pt = mini ? 16 : (risk ? 30 : 18), pb = mini ? 4 : 26;
+  const all = risk ? series.concat(risk.s) : series;
+  const lo = Math.min(0, ...all), hi = Math.max(0, ...all), pad = (hi - lo) * 0.06 || 1;
+  const y0 = lo - Math.max(pad, (hi - lo) * (mini ? 0.3 : 0.16)), y1 = hi + pad;
+  const X = m => pl + m / Math.max(1, h) * (W - pl - pr), Y = v => pt + (y1 - v) / (y1 - y0) * (H - pt - pb);
+  let g = "";
+  if (!mini) {
+    niceTicks(y0, y1, 4).forEach(t => { g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(t).toFixed(1)}" y2="${Y(t).toFixed(1)}" style="stroke:${pal.grid};stroke-width:1"/>` + tx(pal, pl - 6, Y(t) + 4, fmtAxis(t), {a:"end", s:10.5}); });
+    const step = (h <= 12 ? 3 : h <= 36 ? 6 : 12) * (W < 500 ? 2 : 1);
+    for (let m = 0; m <= h; m += step) g += tx(pal, X(m), H - 8, m === 0 ? "Start" : "Mo " + m, {a: m === 0 ? "start" : "middle", s:10.5});
+  }
+  g += `<line x1="${pl}" x2="${W - pr}" y1="${Y(0).toFixed(1)}" y2="${Y(0).toFixed(1)}" style="stroke:${pal.ink2};stroke-width:1"/>`;
+  const pts = series.map((v, m) => `${X(m).toFixed(1)},${Y(v).toFixed(1)}`);
+  g += `<path d="M${X(0).toFixed(1)},${Y(0).toFixed(1)} L${pts.join(" L")} L${X(h).toFixed(1)},${Y(0).toFixed(1)} Z" style="fill:${pal.s1};opacity:.12"/>`;
+  g += `<polyline points="${pts.join(" ")}" style="fill:none;stroke:${pal.s1};stroke-width:2;stroke-linejoin:round;stroke-linecap:round"/>`;
+  if (risk) {
+    const rp = risk.s.map((v, m) => `${X(m).toFixed(1)},${Y(v).toFixed(1)}`).join(" ");
+    g += `<polyline points="${rp}" style="fill:none;stroke:${pal.s2};stroke-width:2;stroke-dasharray:6 4;stroke-linejoin:round;stroke-linecap:round"/>`;
+    const re = risk.s[risk.s.length - 1];
+    if (!mini) {
+      g += tx(pal, X(h) - 2, Math.min(Y(re) + 16, H - pb - 2), fmt$(re), {a:"end", s:11, w:600, c: pal.ink});
+      g += `<line x1="${pl + 8}" x2="${pl + 30}" y1="6" y2="6" style="stroke:${pal.s1};stroke-width:2"/>` + tx(pal, pl + 36, 10, "If it launches", {s:11, c: pal.ink});
+      g += `<line x1="${pl + 150}" x2="${pl + 172}" y1="6" y2="6" style="stroke:${pal.s2};stroke-width:2;stroke-dasharray:6 4"/>` + tx(pal, pl + 178, 10, `Risk-adjusted (${Math.round(risk.chance * 100)}% chance of launch)`, {s:11, c: pal.ink});
+    }
+  }
+  // labels: build at start, end value, payback point
+  const end = series[h];
+  const by = Math.min(Y(series[0]) + 15, H - pb - 2);
+  g += tx(pal, X(0) + (mini ? 2 : 6), by, (mini ? "" : "Build ") + fmt$(series[0]), {s: mini ? 10.5 : 11, c: pal.ink});
+  g += tx(pal, X(h) - 2, Math.max(Y(end) - 8, 11), fmt$(end), {a:"end", s: mini ? 10.5 : 11, w:600, c: pal.ink});
+  if (payback !== null && payback > 0) {
+    const px = X(payback), py = Y(series[payback]);
+    g += `<circle cx="${px.toFixed(1)}" cy="${py.toFixed(1)}" r="5" style="fill:${pal.s1};stroke:${pal.bg};stroke-width:2"/>`;
+    const right = px < W * 0.6;
+    g += tx(pal, px + (right ? 9 : -9), py + (mini ? -6 : 16), `Payback mo ${payback}`, {a: right ? "start" : "end", s: mini ? 10.5 : 11, w:600, c: pal.ink});
+  }
+  if (!mini) g += `<g class="hover" style="display:none;pointer-events:none"><line y1="${pt}" y2="${H - pb}" style="stroke:${pal.ink2};stroke-width:1;stroke-dasharray:3 3"/><circle r="4" style="fill:${pal.s1};stroke:${pal.bg};stroke-width:2"/><g class="tip"><rect rx="4" height="22" style="fill:${pal.ink};opacity:.9"/><text y="15" style="font:500 11px ${pal.font};fill:${pal.bg}"></text></g></g><rect class="hit" x="${pl}" y="0" width="${W - pl - pr}" height="${H}" style="fill:transparent"/>`;
+  return {svg: `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`, X, Y};
+}
+function attachCashHover(el, series, X, Y, risk){
+  const svg = el.querySelector("svg"), hit = svg.querySelector(".hit"), hv = svg.querySelector(".hover");
+  if (!hit) return;
+  const line = hv.querySelector("line"), dot = hv.querySelector("circle"), tip = hv.querySelector(".tip"), rect = tip.querySelector("rect"), t = tip.querySelector("text");
+  const h = series.length - 1, W = +svg.getAttribute("width");
+  const move = e => {
+    const b = svg.getBoundingClientRect(), x = (e.touches ? e.touches[0].clientX : e.clientX) - b.left;
+    let m = 0, best = 1e9; for (let i = 0; i <= h; i++) { const d = Math.abs(X(i) - x); if (d < best) { best = d; m = i; } }
+    const cx = X(m), cy = Y(series[m]);
+    hv.style.display = ""; line.setAttribute("x1", cx); line.setAttribute("x2", cx); dot.setAttribute("cx", cx); dot.setAttribute("cy", cy);
+    t.textContent = `${m === 0 ? "Start" : "Month " + m}: ${fmt$(series[m])}${risk ? ` · risk-adj. ${fmt$(risk.s[m])}` : ""}`;
+    const tw = t.getComputedTextLength() + 14, tx0 = Math.min(Math.max(cx - tw / 2, 0), W - tw);
+    rect.setAttribute("width", tw); rect.setAttribute("x", tx0); t.setAttribute("x", tx0 + 7);
+    tip.setAttribute("transform", `translate(0,${Math.max(0, cy - 34)})`);
+  };
+  hit.addEventListener("mousemove", move); hit.addEventListener("touchmove", move, {passive:true});
+  hit.addEventListener("mouseleave", () => hv.style.display = "none");
+}
+
+// Two horizontal bars: stacked running cost vs value
+function costValueSVG(parts, value, W, pal){
+  const lw = 92, rw = 64, bh = 22, gap = 14, H = 2 * bh + gap + 4;
+  const total = parts.reduce((s, x) => s + x.v, 0), max = Math.max(total, value, 1e-9);
+  const S = v => v / max * (W - lw - rw);
+  let g = tx(pal, 0, bh / 2 + 4, "Running cost", {c: pal.ink, s:11.5}) + tx(pal, 0, bh + gap + bh / 2 + 4, "Value", {c: pal.ink, s:11.5});
+  let x = lw;
+  parts.filter(x => x.v > 0).forEach((q, i, arr) => {
+    const w = Math.max(1, S(q.v) - (i < arr.length - 1 ? 2 : 0)), last = i === arr.length - 1;
+    g += `<path d="${last ? `M${x},0 h${Math.max(0, w - 4)} a4,4 0 0 1 4,4 v${bh - 8} a4,4 0 0 1 -4,4 h${-Math.max(0, w - 4)} Z` : `M${x},0 h${w} v${bh} h${-w} Z`}" style="fill:${q.c}"><title>${esc(q.k)}: ${fmt$(q.v)} a month</title></path>`;
+    x += S(q.v);
+  });
+  g += tx(pal, lw + S(total) + 6, bh / 2 + 4, fmt$(total), {s:11.5, w:600, c: pal.ink});
+  const vw = Math.max(1, S(value)), vy = bh + gap;
+  g += `<path d="M${lw},${vy} h${Math.max(0, vw - 4)} a4,4 0 0 1 4,4 v${bh - 8} a4,4 0 0 1 -4,4 h${-Math.max(0, vw - 4)} Z" style="fill:${pal.val}"><title>Value: ${fmt$(value)} a month</title></path>`;
+  g += tx(pal, lw + vw + 6, vy + bh / 2 + 4, fmt$(value), {s:11.5, w:600, c: pal.ink});
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
+}
+const legendHTML = parts => parts.filter(x => x.v > 0).map(x => `<span><i style="background:${x.c}"></i>${esc(x.k)}</span>`).join("");
+
+// Sorted single-series horizontal bars with share of total
+function barsSVG(items, W, pal, color){
+  items = items.filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  if (!items.length) return `<p class="hint">Nothing to show yet.</p>`;
+  const lw = Math.min(230, W * 0.42), rw = 92, bh = 14, row = 24, H = items.length * row;
+  const total = items.reduce((s, x) => s + x.v, 0), max = items[0].v;
+  let g = "";
+  items.forEach((it, i) => {
+    const y = i * row, w = Math.max(2, it.v / max * (W - lw - rw));
+    g += tx(pal, 0, y + bh / 2 + 4, trunc(it.k, Math.floor(lw / 6.6)), {c: pal.ink, s:11.5});
+    g += `<path d="M${lw},${y} h${Math.max(0, w - 4)} a4,4 0 0 1 4,4 v${bh - 8} a4,4 0 0 1 -4,4 h${-Math.max(0, w - 4)} Z" style="fill:${color}"><title>${esc(it.k)}: ${fmt$(it.v)} (${Math.round(it.v / total * 100)}%)</title></path>`;
+    g += tx(pal, lw + w + 6, y + bh / 2 + 4, `${fmt$(it.v)} · ${Math.round(it.v / total * 100)}%`, {s:11});
+  });
+  return `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true">${g}</svg>`;
+}
+
+function chartData(S, p, pid, pk){
+  const pl = plat(pid);
+  const parts = [{k: pl.billing === "tokens+seat" ? "AI (seats + usage)" : "AI usage", v: S.aiBilled, c: "s1"}, {k: "Hosting", v: S.hosting, c: "s2"}, {k: "Maintenance", v: S.maint, c: "s3"}, {k: "Licenses, re-testing, phone", v: S.other, c: "s4"}];
+  const acts = S.rows.filter(r => r.a.on && r.u !== null).map(r => ({k: r.a.name, v: r.u * r.vol}));
+  return {parts, acts};
+}
+// Expected cumulative net allowing for the chance the agent never launches (then only the build cost is lost)
+const riskSeries = (S, p) => p.prodChance < 1 ? {chance: p.prodChance, s: S.series.map(v => p.prodChance * v + (1 - p.prodChance) * S.series[0])} : null;
+function drawCharts(S, p, pid, pk){
+  const P_ = PAL_SCREEN, d = chartData(S, p, pid, pk), parts = d.parts.map(x => ({...x, c: P_[x.c]}));
+  $("mini-h").textContent = p.horizon;
+  const risk = riskSeries(S, p);
+  const mini = cashSVG(S.series, S.payback, widthOf($("ch-mini")), 84, P_, true, risk);
+  $("ch-mini").innerHTML = mini.svg; $("ch-mini").setAttribute("aria-label", `Cumulative net: ${fmt$(S.series[0])} at start, ${fmt$(S.series[S.series.length - 1])} after ${p.horizon} months; payback ${fmtPay(S.payback)}`);
+  const cash = cashSVG(S.series, S.payback, widthOf($("ch-cash")), 240, P_, false, risk);
+  $("ch-cash").innerHTML = cash.svg; attachCashHover($("ch-cash"), S.series, cash.X, cash.Y, risk);
+  $("ch-cash").setAttribute("aria-label", $("ch-mini").getAttribute("aria-label"));
+  $("lg-cv").innerHTML = legendHTML(parts) + `<span><i style="background:${P_.val}"></i>Value</span>`;
+  $("ch-cv").innerHTML = costValueSVG(parts, S.value, widthOf($("ch-cv")), P_);
+  $("ch-act").innerHTML = barsSVG(d.acts, widthOf($("ch-act")), P_, P_.s1);
+}
+let resizeT; addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => P && renderResults(), 150); });
 
 function renderMeta(){
   const asOf = [P.lastUpdated, P.lastChecked].filter(Boolean).sort().pop(), age = daysSince(asOf);
@@ -907,19 +1109,64 @@ function summaryData(){
   return {p, pl, pk, S, monthly, acts, models, plats, tmpl: TEMPLATES[state.template].name};
 }
 $("btn-text").onclick = () => {
-  const d = summaryData(), {p, pl, pk, S} = d;
-  const lines = [
-    `AI Agent ROI estimate: ${d.tmpl}`,
-    `Platform: ${pl.name}${pl.billing === "credits" ? " (Copilot Credits)" : " · Model: " + (pk.m?.name || "—")}`,
-    `AI run cost: ${fmt$(S.aiBilled)}/month · Total running cost: ${fmt$(d.monthly)}/month`,
-    `Value: ${fmt$(S.value)}/month (${state.mode === "outcome" ? "cost per outcome" : "time saved"})`,
-    `ROI over ${p.horizon} months: ${fmtPct(S.roi)} · NPV: ${fmt$(S.npv)}${p.prodChance < 1 ? ` (risk-adjusted ${fmt$(S.npvRisk)} at ${Math.round(p.prodChance*100)}% chance of launch)` : ""} · Payback: ${fmtPay(S.payback)}`,
-    `Actions: ${d.acts.map(r => `${r.a.name} ${r.a.vol.toLocaleString()}/mo at ${fmtUnit(r.u)}`).join("; ")}`,
-    `Build cost: ${fmt$(d.p.build)} (${BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name + " " + fmt$(num(c.id))).join(", ")})`,
-    `Prices as of ${fmtDate(P.lastUpdated)}. Estimate only and may be inaccurate; check the results yourself and confirm prices with vendors. AI Agent ROI Calculator by Joel Hill.`
-  ];
+  const d = summaryData(), {p, S} = d;
+  const lines = [`AI Agent ROI estimate: ${d.tmpl}`, $("verdict").innerText.replace(/\n/g, ": "), ""];
+  leadData(d).forEach(g => { lines.push(g.h.toUpperCase(), `- ${g.big[0]}: ${g.big[1]}`, ...g.rows.map(([k, v]) => `- ${k}: ${v}`), ""); });
+  lines.push(`Build cost: ${fmt$(p.build)} (${BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name + " " + fmt$(num(c.id))).join(", ")})`,
+    `Prices as of ${fmtDate([P.lastUpdated, P.lastChecked].filter(Boolean).sort().pop())}. Estimate only and may be inaccurate; check the results yourself and confirm prices with vendors. AI Agent ROI Calculator by Joel Hill.`);
   copyText(lines.join("\n"), "Summary copied.", false);
 };
+function perUnit(d){
+  const {p, S} = d;
+  return state.mode === "outcome"
+    ? ["Per " + p.outLabel, S.resolved ? fmtUnit(d.monthly / S.resolved + p.outResidual) : "—"]
+    : ["Per interaction", S.vol ? fmtUnit(S.ai / S.vol) : "—"];
+}
+// Three result groups: [{h, big:[k, v], rows:[[k, v], ...]}]
+function leadData(d){
+  const {p, pl, pk, S} = d, [perK, perV] = perUnit(d);
+  const dl = rows => rows, big = (k, v) => [k, v];
+  let biz, bizBig;
+  if (state.mode === "outcome") {
+    const after = S.resolved ? d.monthly / S.resolved + p.outResidual : null;
+    const OL = p.outLabel.charAt(0).toUpperCase() + p.outLabel.slice(1);
+    bizBig = big(`${OL}s resolved / mo`, Math.round(S.resolved).toLocaleString()); biz = dl([
+      [`${OL}s per month`, Math.round(p.outCount).toLocaleString()], ["Resolved by the agent", Math.round(p.outResolved * 100) + "%"],
+      [`Cost per ${p.outLabel} today`, fmtUnit(p.outCost)], ["With the agent, all-in", after === null ? "—" : fmtUnit(after)],
+      ["Savings / month", fmt$(S.value)], ["Full use after", p.ramp ? p.ramp + " months" : "Immediately"]]);
+  } else {
+    const hrs = S.rows.reduce((t, r) => t + r.vol * p.success * r.a.saved / 60, 0);
+    bizBig = big("Hours saved / mo", Math.round(hrs).toLocaleString()); biz = dl([
+      ["Work items per month", Math.round(S.vol).toLocaleString()], ["Handled successfully", Math.round(p.success * 100) + "%"],
+      ["Full-time equivalent", (hrs / 160).toFixed(1) + " people"], ["Value captured", Math.round(p.capture * 100) + "% of time saved"],
+      ["Value / month", fmt$(S.value)], ["Full use after", p.ramp ? p.ramp + " months" : "Immediately"]]);
+  }
+  const risk = p.prodChance < 1;
+  const finBig = big(`ROI over ${p.horizon} mo`, fmtPct(S.roi)), fin = dl([
+    [risk ? "Risk-adjusted NPV" : "NPV", fmt$(risk ? S.npvRisk : S.npv)], ["Payback", fmtPay(S.payback)],
+    ["Build cost (one-time)", fmt$(p.build)], ["Running cost / month", fmt$(d.monthly)],
+    ["Net benefit / month", fmt$(S.value - d.monthly)], ["Discount rate", (p.disc * 100).toFixed(1) + "% a year"]]);
+  const on = id => S.rows.some(r => r.a.id === id && r.a.on);
+  const modelTxt = pl.billing === "credits" ? "Billed in Copilot Credits" : (pk.m?.name || "—") + (pk.m && pk.rec.m && pk.m !== pk.rec.m ? " (changed)" : " (recommended)");
+  const techBig = big("Platform", pl.name), tech = dl([
+    ["Model", modelTxt], ...(on("image") && pk.im ? [["Image model", pk.im.name]] : []), ...(on("voice") && pk.vm ? [["Voice model", pk.vm.name]] : []),
+    ["Actions", d.acts.length ? d.acts.length + " (" + d.acts.map(r => ({qa:"Q&A", rag:"Document answers", agent:"Multi-step tasks", doc:"Files", extract:"Extraction", image:"Images", voice:"Voice", code:"Coding"})[r.a.id] || r.a.name).join(", ") + ")" : "None"],
+    ["AI run cost / month", fmt$(S.aiBilled)], [perK, perV], ["Cached input", Math.round(p.cache * 100) + "%"]]);
+  return [{h: "Business results", big: bizBig, rows: biz}, {h: "Financial results", big: finBig, rows: fin}, {h: "Technical setup", big: techBig, rows: tech}];
+}
+function leadHTML(d){
+  const dl = rows => `<dl>${rows.map(([k, v]) => `<dt>${esc(k)}</dt><dd>${esc(v)}</dd>`).join("")}</dl>`;
+  return `<div class="lead">${leadData(d).map(g => `<section><h3>${esc(g.h)}</h3><div class="big"><span>${esc(g.big[0])}</span><b>${esc(g.big[1])}</b></div>${dl(g.rows)}</section>`).join("")}</div>`;
+}
+function reportCharts(d){
+  const {p, S, pk} = d, Pp = PAL_PRINT, cd = chartData(S, p, state.platform, pk), parts = cd.parts.map(x => ({...x, c: Pp[x.c]}));
+  const full = 700, half = 340;
+  return `<div class="rchart"><h2>Cumulative cash flow over ${p.horizon} months (payback is where the line crosses zero)</h2>${cashSVG(S.series, S.payback, full, 200, Pp, false, riskSeries(S, p)).svg}</div>
+    <div class="cols">
+      <div class="rchart"><h2>Monthly cost vs value (full volume)</h2><div class="legend">${legendHTML(parts)}<span><i style="background:${Pp.val}"></i>Value</span></div>${costValueSVG(parts, S.value, half, Pp)}</div>
+      <div class="rchart"><h2>AI cost by action (full volume)</h2>${barsSVG(cd.acts, half, Pp, Pp.s1)}</div>
+    </div>`;
+}
 function buildReport(){
   const d = summaryData(), {p, pl, pk, S} = d;
   const kp = (k, v) => `<div class="kpi"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
@@ -935,9 +1182,10 @@ function buildReport(){
     <p class="by">AI Agent ROI Calculator · built and maintained by Joel Hill · independent, not affiliated with any vendor</p>
     <h1>AI Agent ROI Estimate: ${esc(d.tmpl)}</h1>
     <p class="meta">${esc(pl.name)}${pl.billing === "credits" ? " · billed in Copilot Credits" : " · " + esc(pk.m?.name || "")}${pk.im && S.rows.some(r => r.a.id === "image" && r.a.on) ? " · images: " + esc(pk.im.name) : ""}${pk.vm && S.rows.some(r => r.a.id === "voice" && r.a.on) ? " · voice: " + esc(pk.vm.name) : ""} · Value measured as ${state.mode === "outcome" ? "cost per outcome" : "time saved"} · Created ${fmtDate(new Date().toISOString().slice(0, 10))} · Prices as of ${fmtDate(P.lastUpdated)}</p>
-    <div class="kpis">${kp("AI run cost / mo", fmt$(S.aiBilled))}${kp(perK, perV)}${kp("Value / mo", fmt$(S.value))}${kp("ROI", fmtPct(S.roi))}${kp(p.prodChance < 1 ? "Risk-adj. NPV" : "NPV", fmt$(p.prodChance < 1 ? S.npvRisk : S.npv))}${kp("Payback", fmtPay(S.payback))}</div>
+    ${leadHTML(d)}
     <div class="verdict">${$("verdict").innerText.replace(/\n/g, ": ")}</div>
-    <div class="cols">
+    ${reportCharts(d)}
+    <div class="cols p2">
       <div>
         <h2>What the agent does (per month at full volume)</h2>
         <table><thead><tr><th>Action</th><th>Volume</th><th>Cost each</th><th>Monthly</th></tr></thead><tbody>
