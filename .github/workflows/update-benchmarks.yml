@@ -1,0 +1,63 @@
+# Weekly benchmark refresh for the model comparison chart in step 3.
+# Reads Epoch AI's capability index and LMArena's arenas (both CC BY 4.0); no API key needed.
+# Clean result: commits to main and deploys. A source that failed or lost many models keeps
+# last week's scores and opens a pull request for a person.
+# On pull requests that touch the script, it runs a read-only check so a broken source shows up in CI.
+name: Update benchmarks
+on:
+  schedule:
+    - cron: "30 13 * * 1"   # Mondays 13:30 UTC, before the price check
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - scripts/update-benchmarks.mjs
+      - .github/workflows/update-benchmarks.yml
+permissions:
+  contents: write
+  pull-requests: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Read-only check (pull requests)
+        if: github.event_name == 'pull_request'
+        run: node scripts/update-benchmarks.mjs --dry-run
+        env:
+          STRICT: "1"
+      - id: run
+        if: github.event_name != 'pull_request'
+        run: node scripts/update-benchmarks.mjs && python3 build.py
+      - name: Commit clean update
+        id: commit
+        if: github.event_name != 'pull_request' && steps.run.outputs.needs_review == 'false'
+        run: |
+          git config user.name "benchmark-bot"
+          git config user.email "benchmark-bot@users.noreply.github.com"
+          git add site/benchmarks.json site/index.html benchmarks-report.md
+          if git diff --cached --quiet; then echo "pushed=false" >> "$GITHUB_OUTPUT"; else git commit -m "Benchmark check $(date -u +%F)" && git push && echo "pushed=true" >> "$GITHUB_OUTPUT"; fi
+      # A push made by this workflow doesn't start the deploy workflow, so deploy here.
+      - name: Deploy site
+        if: steps.commit.outputs.pushed == 'true'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PROUD_SAND_0D8D5250F }}
+          action: "upload"
+          app_location: "./site"
+          api_location: ""
+          output_location: "."
+      - name: Open pull request for review
+        if: github.event_name != 'pull_request' && steps.run.outputs.needs_review == 'true'
+        uses: peter-evans/create-pull-request@v7
+        with:
+          branch: benchmarks/review
+          title: "Benchmark check needs review"
+          body-path: benchmarks-report.md
+          commit-message: "Benchmark check (needs review)"
+          add-paths: |
+            site/benchmarks.json
+            site/index.html
+            benchmarks-report.md

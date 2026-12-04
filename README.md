@@ -6,9 +6,12 @@ Flow: 1) platform → 2) model → 3) what the agent produces (start from a temp
 ```
 site/index.html                 calculator (reads pricing.json; has a built-in fallback copy)
 site/pricing.json               platforms, text/image/voice model prices, Copilot Studio credit rates, sources, dates
+site/benchmarks.json            capability scores for the step 3 comparison chart, by task (Epoch AI, LMArena)
 site/staticwebapp.config.json   Azure Static Web Apps headers
 scripts/update-pricing.mjs      weekly AI-assisted price check
 .github/workflows/update-pricing.yml   runs it every Monday (off until repo + secret exist)
+scripts/update-benchmarks.mjs   weekly benchmark refresh (no API key)
+.github/workflows/update-benchmarks.yml runs it every Monday before the price check
 test/fixtures/                  offline test
 ```
 
@@ -44,6 +47,13 @@ Azure Static Web Apps Free plan: $0, 100 GB bandwidth/month (site is about 100 K
 
 ## Price updates
 Weekly job reads each source page, Claude extracts prices, and a change is accepted only if (a) the quote appears on the page, (b) the new number appears in the quote, (c) confidence isn't Low, (d) it moved less than 40%. Otherwise a pull request asks for review. The check also lists new models it finds on vendor pages; a person decides whether to add them. Not automated: Copilot Studio credit rates, GitHub seat prices, per-minute voice conversions. The Azure Retail Prices API hook exists in the script but no model is wired to it until meter names are confirmed.
+
+## Benchmark updates
+The chart at the bottom of step 3 plots each text model's capability against its blended price (3 input tokens per output token). "All tasks" uses the Epoch Capabilities Index; each action uses the closest LMArena arena: Q&A → Text (style control), documents → Document, multi-step tools → Agent Arena, extraction → Vision, coding → WebDev. File generation, image generation and real-time voice have no free public benchmark and say so. Both sources are CC BY 4.0, credited under the chart.
+
+Every Monday the job reads Epoch's `eci_scores.csv` and LMArena's Hugging Face dataset, matches names to `site/pricing.json` (reasoning-effort variants like "(High)" collapse to the best score), rebuilds the page's fallback copy, commits and deploys. A source that can't be read, returns too few rows, or loses more than half its matches keeps last week's scores and opens a pull request. When a model has no score because the source names it differently, add the source's name to `aliases` in `site/benchmarks.json`.
+
+Test offline: `npm run test-benchmarks`
 
 ## Turn on / deploy
 1. Push this folder to a GitHub repo (`main` branch).

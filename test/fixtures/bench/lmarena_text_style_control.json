@@ -1,0 +1,167 @@
+{
+"rows": [
+{
+"row_idx": 0,
+"row": {
+"model_name": "Claude Fable 5.2 (Max)",
+"rating": 1502.180594,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 1,
+"row": {
+"model_name": "Claude Opus 5.5 (High)",
+"rating": 1507.032747,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 2,
+"row": {
+"model_name": "Claude Sonnet 5.5 (xHigh)",
+"rating": 1472.971166,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 3,
+"row": {
+"model_name": "Claude Haiku 5.5 (High)",
+"rating": 1421.168669,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 4,
+"row": {
+"model_name": "GPT-6 Astra (Max)",
+"rating": 1475.433445,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 5,
+"row": {
+"model_name": "GPT-6.2 Astra (Max)",
+"rating": 1466.660228,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 6,
+"row": {
+"model_name": "GPT-6.2 Sol (Max)",
+"rating": 1463.683222,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 7,
+"row": {
+"model_name": "GPT-5.6 Sol (xHigh)",
+"rating": 1485.180312,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 8,
+"row": {
+"model_name": "GPT-5.6 Terra (xHigh)",
+"rating": 1468.065243,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 9,
+"row": {
+"model_name": "GPT-6.1 Terra (Max)",
+"rating": 1473.855904,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 10,
+"row": {
+"model_name": "GPT-6 Luna (Max)",
+"rating": 1442.990678,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 11,
+"row": {
+"model_name": "GPT-5.4 mini (High)",
+"rating": 1447.128131,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 12,
+"row": {
+"model_name": "Gemini 3.1 Pro Preview",
+"rating": 1486.703039,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 13,
+"row": {
+"model_name": "Gemini 3.5 Flash (High)",
+"rating": 1478.241479,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 14,
+"row": {
+"model_name": "Gemini 3.5 Flash (Medium)",
+"rating": 1475.93867,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 15,
+"row": {
+"model_name": "Gemini 3.1 Flash-Lite Preview",
+"rating": 1433.020504,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 16,
+"row": {
+"model_name": "Amazon Nova 2 Lite",
+"rating": 1334.691092,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+},
+{
+"row_idx": 17,
+"row": {
+"model_name": "Llama 4 Maverick 17B 128E Instruct",
+"rating": 1327.033818,
+"category": "overall",
+"leaderboard_publish_date": "2026-11-22"
+}
+}
+],
+"num_rows_total": 18
+}

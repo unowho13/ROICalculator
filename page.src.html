@@ -68,6 +68,36 @@ a{color:var(--accent)}
 .cmp-grid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:20px;align-items:start}
 @media (max-width:860px){.cmp-grid{grid-template-columns:minmax(0,1fr)}}
 .cmp-grid>div{min-width:0}
+/* Model comparison chart (step 3) */
+.mc{border-top:1px solid var(--line);padding-top:16px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.mc-h{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:baseline;justify-content:space-between}
+.mc-h label{display:flex;gap:8px;align-items:center;font-size:13px;cursor:pointer}
+.mc-h input{width:16px;height:16px;margin:0;accent-color:var(--accent)}
+.mc-tasks{display:flex;flex-wrap:wrap;gap:6px}
+.mc-tasks button{font:500 12.5px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:999px;padding:6px 11px;min-height:34px;cursor:pointer}
+.mc-tasks button[aria-pressed="true"]{border-color:var(--accent);background:var(--accent-soft);box-shadow:inset 0 0 0 1px var(--accent);font-weight:600}
+.mc-tasks button.nd{color:var(--ink-2)}
+.mc-tasks .sep{width:1px;background:var(--line);margin:4px 2px}
+.mc-find{font:700 14px/1.4 var(--f-display);margin:0}
+.mc-fig{position:relative;height:360px}
+.mc-fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.mc-fig svg text{font:12px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
+.mc-fig svg .ax{fill:var(--ink-2)}
+.mc-fig svg .dot{cursor:pointer}
+.mc-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:var(--bg);border-radius:8px}
+.mc-empty div{max-width:46ch;font-size:13.5px;color:var(--ink-2)}
+.mc-empty b{display:block;font:700 15px var(--f-display);color:var(--ink);margin-bottom:6px}
+.mc .legend i{border-radius:50%}
+.mc .legend i.ring{background:transparent;border:2px solid var(--accent)}
+.mc-sub{font:600 13px var(--f-body);margin:0 0 6px}
+.mc-ranks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.mc-ranks button{font:inherit;text-align:left;background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:6px 9px;cursor:pointer;color:var(--ink);display:flex;flex-direction:column;gap:1px;min-width:0}
+.mc-ranks button[aria-pressed="true"]{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.mc-ranks .t{font-size:11.5px;color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.mc-ranks .r{font:600 13px var(--f-mono);white-space:nowrap}
+.mc-ranks .r.top{color:var(--good)}
+.mc-ranks .r.na{font:400 12.5px var(--f-body);color:var(--ink-2)}
+@media (max-width:560px){.mc-fig{height:320px}}
 #breakdown td:first-child{white-space:normal}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .step-h{display:flex;align-items:baseline;gap:10px}
@@ -303,6 +333,17 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <p class="hint" id="model-note" style="margin-top:8px"></p>
         </div>
         <p class="note" id="model-cs" hidden>Copilot Studio charges credits per action, so the model you choose inside it doesn't change the price, except premium reasoning prompts.</p>
+        <div class="mc" id="mc" hidden>
+          <div class="mc-h"><h3>How models compare</h3><label id="mc-all-l"><input type="checkbox" id="mc-all"><span id="mc-all-t">Show all models</span></label></div>
+          <p class="hint">Further right is more capable, lower is cheaper. Scores come from independent public benchmarks and are refreshed weekly. Pick a task to see the benchmark for that kind of work.</p>
+          <div class="mc-tasks" id="mc-tasks" role="group" aria-label="Task"></div>
+          <p class="mc-find" id="mc-find"></p>
+          <div class="mc-fig" id="mc-fig"><svg id="mc-svg" role="img" aria-label="Scatter chart of model capability against price per 1M tokens"></svg><div class="mc-empty" id="mc-empty" hidden></div></div>
+          <div class="legend" id="mc-legend"></div>
+          <p class="hint" id="mc-src"></p>
+          <div id="mc-rank-wrap"><p class="mc-sub" id="mc-rank-h"></p><div class="mc-ranks" id="mc-ranks"></div></div>
+          <p class="hint">Price is blended at 3 input tokens per output token, before your discount. Scores only compare models within one task. A model with no score is listed under the chart, not hidden.</p>
+        </div>
       </section>
 
       <!-- STEP 4 -->
@@ -470,6 +511,7 @@ volume ramps linearly to full over the ramp-up months</div>
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
+        <li><b>1.2 · December 2026.</b> Model comparison chart in step 3: capability against price, overall or by task, from independent public benchmarks (Epoch AI and LMArena) refreshed weekly.</li>
         <li><b>1.1 · December 2026.</b> Pinned results summary, cash-flow, cost and action charts, a redesigned PDF summary, and anonymous cookieless visit counts.</li>
         <li><b>1.0 · December 2026.</b> First public release: 7 platforms, model recommendations, 8 action types, 6 templates, time-saved and cost-per-outcome value, build cost by category, risk-adjusted NPV, share links, PDF summary and a fillable business checklist.</li>
       </ul>
@@ -481,8 +523,9 @@ volume ramps linearly to full over the ramp-up months</div>
 <div id="report" aria-hidden="true"></div>
 
 <script>
-let P = null;
+let P = null, B = null;
 const FALLBACK = /*PRICING_FALLBACK*/null;
+const BENCH_FALLBACK = /*BENCH_FALLBACK*/null;
 const $ = id => document.getElementById(id);
 // Anonymous, cookieless usage counts (Umami). Only fixed choices are sent, never typed text or numbers.
 const track = (name, data) => { try { window.umami && window.umami.track(name, data); } catch {} };
@@ -864,6 +907,7 @@ function renderResults(){
   if (S.phoneFull) br.push(["Phone charges", S.phoneFull]);
   br.push(["Total running cost / month", monthlyCost], ["Value / month", S.value], ["Net / month", S.value - monthlyCost]);
   drawCharts(S, p, pid, pk);
+  renderCompare(pid, pk);
   $("breakdown").innerHTML = br.map(([k, val], i) => `<tr${i >= br.length - 3 ? ' style="font-weight:600"' : ""}><td>${esc(k)}</td><td class="${i === br.length - 1 ? (val >= 0 ? "pos" : "neg") : ""}">${fmt$(val)}</td></tr>`).join("");
 
   // model comparison
@@ -1023,6 +1067,83 @@ function drawCharts(S, p, pid, pk){
   $("ch-act").innerHTML = barsSVG(d.acts, widthOf($("ch-act")), P_, P_.s1);
 }
 let resizeT; addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => P && renderResults(), 150); });
+
+// ---- Model comparison chart (step 3): capability vs price, overall or per task ----
+const MC_TASKS = [
+  {id:"all", name:"All tasks", src:"eci"},
+  {id:"qa", name:"Q&A", src:"text"},
+  {id:"rag", name:"Answers from documents", src:"doc"},
+  {id:"agent", name:"Multi-step tools", src:"agent"},
+  {id:"doc", name:"File generation", src:null, why:["No reliable public benchmark yet", "No independent group regularly scores models on making Word, Excel or PowerPoint files. Use All tasks as a rough guide."]},
+  {id:"extract", name:"Document extraction", src:"vision", note:"Uses the vision arena (reading images and scans) as the closest public benchmark."},
+  {id:"image", name:"Image generation", src:null, why:["Priced per image, not per token", "Image models are compared in the image model picker above."]},
+  {id:"voice", name:"Real-time voice", src:null, why:["No free public benchmark yet", "Voice models are priced per minute, and the main voice benchmark can't be shown here without a paid licence."]},
+  {id:"code", name:"Coding agent", src:"webdev"}
+];
+const MC_VENDOR = {Anthropic:"var(--s2)", OpenAI:"var(--ink)", Google:"var(--s1)", Amazon:"var(--s4)", Meta:"var(--s3)"};
+const mc = {task:"all", all:false};
+const blend = m => (3 * m.prices.pin + m.prices.pout) / 4;
+const ordinal = n => n + ({1:"st", 2:"nd", 3:"rd"}[n % 100 > 10 && n % 100 < 14 ? 0 : n % 10] || "th");
+function mcPoints(src, list){ const sc = B.scores[src] || {}; return list.filter(m => sc[m.id]).map(m => ({m, score: sc[m.id].s, cost: blend(m)})); }
+function renderCompare(pid, pk){
+  if (!B || !B.scores) { $("mc").hidden = true; return; }
+  $("mc").hidden = false;
+  const pl = plat(pid), credits = pl.billing === "credits", here = modelsFor(P.models, pid);
+  const showAll = credits || mc.all || !here.length, list = showAll ? P.models : here, sel = credits ? null : pk.m;
+  $("mc-all-l").hidden = credits; $("mc-all").checked = mc.all;
+  $("mc-all-t").textContent = `Show all models, not just ${pl.name}`;
+  $("mc-tasks").innerHTML = MC_TASKS.map((t, i) => (i === 1 ? '<span class="sep"></span>' : "") + `<button type="button" data-t="${t.id}" class="${t.src ? "" : "nd"}" aria-pressed="${t.id === mc.task}">${esc(t.name)}</button>`).join("");
+  $("mc-legend").innerHTML = [...new Set(list.map(m => m.vendor))].map(v => `<span><i style="background:${MC_VENDOR[v] || "var(--ink-2)"}"></i>${esc(v)}</span>`).join("") + (sel ? '<span><i class="ring"></i>Your model</span>' : "");
+  // per-task rank strip for the chosen model
+  $("mc-rank-wrap").hidden = !sel;
+  if (sel) {
+    $("mc-rank-h").textContent = `${sel.name} by task (rank among the models shown)`;
+    $("mc-ranks").innerHTML = MC_TASKS.map(t => {
+      let r = '<span class="r na">No benchmark</span>';
+      if (t.src) { const p = mcPoints(t.src, list).sort((a, b) => b.score - a.score), i = p.findIndex(x => x.m.id === sel.id); r = i < 0 ? '<span class="r na">Not scored</span>' : `<span class="r${i < 3 ? " top" : ""}">${ordinal(i + 1)} of ${p.length}</span>`; }
+      return `<button type="button" data-t="${t.id}" aria-pressed="${t.id === mc.task}"><span class="t">${esc(t.name)}</span>${r}</button>`; }).join("");
+  }
+  const t = MC_TASKS.find(x => x.id === mc.task), svg = $("mc-svg"), empty = $("mc-empty");
+  const fail = (h, b) => { svg.innerHTML = ""; empty.hidden = false; empty.innerHTML = `<div><b>${esc(h)}</b>${esc(b)}</div>`; };
+  if (!t.src) { fail(...t.why); $("mc-find").textContent = t.name; $("mc-src").textContent = ""; return; }
+  const S = B.sources[t.src], pts = mcPoints(t.src, list), miss = list.filter(m => !pts.some(p => p.m.id === m.id));
+  const asOf = S.published ? `published ${fmtDate(S.published)}` : `checked ${fmtDate(B.lastChecked)}`;
+  $("mc-src").innerHTML = `Source: <a class="ext" href="${esc(S.url)}" target="_blank" rel="noopener">${esc(S.name)}</a>, ${esc(S.by)} (${esc(S.license)}), ${asOf}.${t.note ? " " + esc(t.note) : ""}${S.stale ? " Last week's scores: this week's update couldn't be read." : ""}${miss.length ? ` No score: ${esc(miss.map(m => m.name).join(", "))}.` : ""}`;
+  if (pts.length < 2) { fail(pts.length ? "Only one model here has a score" : "No model here has a score yet", showAll ? "This benchmark hasn't rated these models yet." : "Tick Show all models to compare with models on other platforms."); $("mc-find").textContent = t.name; return; }
+  empty.hidden = true;
+  const top = [...pts].sort((a, b) => b.score - a.score)[0], mp = sel && pts.find(p => p.m.id === sel.id);
+  let f = `${t.id === "all" ? "Overall" : t.name}: ${top.m.name} scores highest.`;
+  if (sel && !mp) f += ` ${sel.name} has no score here.`;
+  else if (mp && mp !== top) { const alt = pts.filter(p => p.score >= mp.score && p.cost < mp.cost).sort((a, b) => a.cost - b.cost)[0]; f += alt ? ` ${alt.m.name} scores at least as well for $${alt.cost.toFixed(2)} vs $${mp.cost.toFixed(2)} per 1M tokens.` : ` Nothing cheaper here scores as well as ${sel.name}.`; }
+  $("mc-find").textContent = f;
+  const W = widthOf($("mc-fig")), H = $("mc-fig").clientHeight || 360, narrow = W < 480, ml = 46, mr = 10, mt = 22, mb = 40;
+  const xs = pts.map(p => p.score), x0 = Math.min(...xs), x1 = Math.max(...xs), pad = (x1 - x0) * .07 || 1;
+  const X = v => ml + (v - (x0 - pad)) / ((x1 + pad) - (x0 - pad)) * (W - ml - mr);
+  const costs = pts.map(p => p.cost), L = Math.log10, lo = Math.min(...costs) * .7, hi = Math.max(...costs) * 1.4;
+  const Y = v => mt + (L(hi) - L(v)) / (L(hi) - L(lo)) * (H - mt - mb);
+  const yTicks = [.01, .025, .05, .1, .25, .5, 1, 2.5, 5, 10, 25, 50, 100].filter(v => v >= lo && v <= hi).filter((v, i, a) => !narrow || a.length < 6 || i % 2 === 0);
+  let g = yTicks.map(v => `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="ax" x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">$${v}</text>`).join("");
+  const k = narrow ? 3 : 5, st = (x1 - x0) / k, dc = Math.abs(st) < 1 ? 2 : 0;
+  for (let i = 0; i <= k; i++) { const v = x0 + st * i; g += `<text class="ax" x="${X(v)}" y="${H - mb + 18}" text-anchor="middle">${v.toFixed(dc)}</text>`; }
+  g += `<text class="ax" x="${W - mr}" y="${H - 4}" text-anchor="end">${esc(S.unit)}, more capable →</text><text class="ax" x="${ml}" y="12">Price per 1M tokens</text>`;
+  const placed = pts.map(p => ({x: X(p.score) - 6, y: Y(p.cost) - 6, w: 12, h: 12}));
+  const hit = r => placed.some(q => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
+  let labels = "";
+  [...pts].sort((a, b) => ((sel && b.m.id === sel.id) - (sel && a.m.id === sel.id)) || (b.score - a.score)).forEach(p => {
+    const px = X(p.score), py = Y(p.cost), nm = p.m.name.replace(/^Amazon /, ""), w = nm.length * 6.2 + 4, h = 14;
+    for (const [x, y, an] of [[px + 9, py - 7, "start"], [px - 9 - w, py - 7, "end"], [px - w / 2, py - 21, "middle"], [px - w / 2, py + 8, "middle"]]) {
+      const r = {x, y, w, h}; if (x < ml || x + w > W - 2 || y < mt - 8 || y + h > H - mb || hit(r)) continue; placed.push(r);
+      labels += `<text x="${an === "start" ? x : an === "end" ? x + w : x + w / 2}" y="${y + 11}" text-anchor="${an}" font-weight="${sel && p.m.id === sel.id ? 700 : 400}">${esc(nm)}</text>`; break; }
+  });
+  pts.forEach(p => { const me = sel && p.m.id === sel.id, cx = X(p.score), cy = Y(p.cost);
+    if (me) g += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
+    g += `<circle class="dot" data-id="${esc(p.m.id)}" cx="${cx}" cy="${cy}" r="5.5" fill="${MC_VENDOR[p.m.vendor] || "var(--ink-2)"}" stroke="var(--panel)" stroke-width="1.5"><title>${esc(p.m.name)}: ${esc(S.unit.toLowerCase())} ${p.score}, $${p.cost.toFixed(2)} per 1M tokens${here.includes(p.m) || credits ? "" : ` (not on ${esc(pl.name)})`}</title></circle>`; });
+  svg.innerHTML = g + labels;
+}
+$("mc-all").addEventListener("change", e => { mc.all = e.target.checked; renderResults(); });
+const mcTask = e => { const b = e.target.closest("button[data-t]"); if (b) { mc.task = b.dataset.t; renderResults(); } };
+$("mc-tasks").addEventListener("click", mcTask); $("mc-ranks").addEventListener("click", mcTask);
+$("mc-svg").addEventListener("click", e => { const d = e.target.closest(".dot"); const pid = state.platform; if (d && plat(pid).billing !== "credits" && modelsFor(P.models, pid).some(m => m.id === d.dataset.id)) choose("model", "m", d.dataset.id); });
 
 function renderMeta(){
   const asOf = [P.lastUpdated, P.lastChecked].filter(Boolean).sort().pop(), age = daysSince(asOf);
@@ -1227,6 +1348,8 @@ document.querySelector('a[href="#how-calculated"]').addEventListener("click", ()
 (async function boot(){
   try { const r = await fetch("pricing.json", {cache:"no-cache"}); if (!r.ok) throw 0; P = await r.json(); if (P.schema !== 3) throw 0; }
   catch { P = FALLBACK; }
+  try { const r = await fetch("benchmarks.json", {cache:"no-cache"}); if (!r.ok) throw 0; B = await r.json(); if (B.schema !== 1) throw 0; }
+  catch { B = BENCH_FALLBACK; }
   renderMeta(); applyTemplate("support"); attachHelp();
   let restored = false;
   if (location.hash.startsWith("#s=")) { try { restored = restore(await decodeState(location.hash.slice(3))); } catch {} }
