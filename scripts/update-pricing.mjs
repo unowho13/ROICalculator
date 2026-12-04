@@ -199,7 +199,7 @@ if (!FIXTURES) for (const v of Object.values(pricing.vendors)) for (const p of v
 }
 
 if (report.applied.length) pricing.lastUpdated = today;
-if (!report.failed.length && !report.review.length) pricing.lastChecked = today;
+if (!report.failed.length) pricing.lastChecked = today;  // prices were read; review items wait for a person
 pricing.lastRun = today;
 
 const lines = [`# Price check ${today}`, "",
