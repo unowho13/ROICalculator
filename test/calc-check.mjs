@@ -1,4 +1,4 @@
-// Calculation checks for the ROI calculator page (scenarios T01–T12 from the v1.4 review).
+// Calculation checks for the ROI calculator page (T01–T12 from the v1.4 review, T13–T19 from the v1.5 corrections).
 // Runs the real page in a headless browser and checks its own scenario() results.
 // Needs Playwright with Chromium installed (not a project dependency):  npm run test-calc
 import { createRequire } from "module";
@@ -121,6 +121,47 @@ const back = await pg2.evaluate(() => ({vals: ["ops", "extFixed", "extVar", "gro
 check("T12", "fields restored", "250,400,150,5,3,2,6,3,7,20,-30", back.vals);
 check("T12", "build timing and per-platform hosting restored", "even/650", back.phase + "/" + back.host);
 check("T12", "same NPV after reload", r.npv, back.npv);
+
+// ---- v1.5 corrections (third review): T13–T19 ----
+// T13 value capture per action: +100 hrs and −20 hrs at 75% capture and $55/hr → 80 net hrs, (100 × 75% − 20) × $55 = $3,025
+r = await pg.evaluate(() => { const S = T({review: 10, capture: 0.75, rate: 55}, {qa: {on: true, vol: 100, saved: 70}, rag: {on: true, vol: 120, saved: 0}}); return {hrs: S.hrs, value: S.value}; });
+check("T13", "net hours", 80, r.hrs);
+check("T13", "value, capture only on the saving action", 3025, r.value);
+// T14 all actions negative at 25% capture → charged in full
+r = await pg.evaluate(() => T({review: 10, capture: 0.25}, {rag: {on: true, vol: 120, saved: 0}}).value);
+check("T14", "all-negative value not discounted", -1200, r);
+// T15 actions that net to zero hours → value negative (saving discounted, added work in full); zero inputs stay zero
+r = await pg.evaluate(() => { const S = T({review: 10, capture: 0.75}, {qa: {on: true, vol: 100, saved: 22}, rag: {on: true, vol: 120, saved: 0}});
+  return {hrs: S.hrs, value: S.value, zero: T({}, {}).value}; });
+check("T15", "net hours zero", 0, r.hrs);
+check("T15", "value −$300 (20 × 75% − 20) × $60", -300, r.value);
+check("T15", "no inputs → zero", 0, r.zero);
+// T16 chart geometry for −$3,000, +$5,000 and $0
+r = await pg.evaluate(() => { const parts = [{k: "AI usage", v: 2000, c: "#111"}];
+  const one = v => { const svg = costValueSVG(parts, v, 400, PAL_PRINT); const paths = [...svg.matchAll(/<path d="([^"]+)" style="fill:([^;"]+)/g)];
+    const val = paths.find(x => /Value/.test(svg.slice(svg.indexOf(x[0]), svg.indexOf("</path>", svg.indexOf(x[0])))));
+    return {nan: /NaN|Infinity/.test(svg), neg: !!val && val[2] === PAL_PRINT.neg, pos: !!val && val[2] === PAL_PRINT.val, leftward: !!val && /^M[\d.]+,[\d.]+ h-/.test(val[1]), label: svg.includes(fmt$(v)), none: !val}; };
+  return {n: one(-3000), p: one(5000), z: one(0)}; });
+check("T16", "−$3,000 drawn left, red, labeled", true, r.n.neg && r.n.leftward && r.n.label && !r.n.nan);
+check("T16", "+$5,000 drawn right, green, labeled", true, r.p.pos && !r.p.leftward && r.p.label && !r.p.nan);
+check("T16", "$0 labeled with no bar", true, r.z.none && r.z.label && !r.z.nan);
+// T17 outcome mode reconciles in every case: current cost − post-AI cost = value − running cost
+r = await pg.evaluate(() => { const o = {maint: 300, outCount: 100, outCost: 10, outResolved: 0.6, outResidual: 2, outFail: 0.25}; T(o, {}, "outcome");
+  const p = {...inputs(), ...o, cache: 0, rate: 60, success: 1, capture: 1, ramp: 0, build: 0, platformMonthly: 0, ops: 0, licenses: 0, retest: 0, phone: 0, extFixed: 0, extVar: 0, prodChance: 1, overhead: 0, discount: 0, duration: 0};
+  return ["cv", "op"].map(k => { const cp = caseParams(p, k), S = scenario("foundry", cp); return S.outN * cp.outCost - S.postAI - (S.value - S.monthly); }); });
+check("T17", "conservative reconciles", 0, r[0]);
+check("T17", "optimistic reconciles", 0, r[1]);
+// T18 production chance 60%: main NPV risk-adjusted, platform comparison labeled "if launched" on screen and in the PDF
+r = await pg.evaluate(() => { applyTemplate("support"); $("prodChance").value = 60; render();
+  const out = {main: $("co-npv-h").textContent, plat: $("pc-npv-h").textContent, pdf: (buildReport(), $("report").innerHTML.includes("<th>NPV if launched</th>"))};
+  $("prodChance").value = 100; render(); out.full = $("pc-npv-h").textContent; return out; });
+check("T18", "case table", "Risk-adj. NPV", r.main);
+check("T18", "platform table", "NPV if launched", r.plat);
+check("T18", "PDF platform table", true, r.pdf);
+check("T18", "at 100% just NPV", "NPV", r.full);
+// T19 phased 4-month build: no benefit during the build (presentation changes leave cash flow alone)
+r = await pg.evaluate(() => T({build: 40000, duration: 4, buildPhase: "even", capture: 0.75}, {qa: {on: true, vol: 1000, saved: 10}}).series.slice(0, 5).map(Math.round).join(","));
+check("T19", "months 0–4 spend only", "0,-10000,-20000,-30000,-40000", r);
 
 check("—", "page errors", 0, errors.filter(e => !/fetch|Failed to load/i.test(e)).length);
 await browser.close();
