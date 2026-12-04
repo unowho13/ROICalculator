@@ -9,6 +9,11 @@ The tools are for custom agents (for example a support agent, invoice processor 
 - [AI Agent ROI Calculator](https://applied-ai-center.com/): pick what the agent produces (Q&A, answers from documents, multi-step tool use, file generation, document extraction, image generation, real-time voice, coding tasks), a platform (Azure AI Foundry, Copilot Studio, GitHub Copilot, Claude API, Gemini API / Vertex AI, AWS Bedrock, OpenAI API) and a model. It returns monthly AI cost, value from time saved or cost per outcome, ROI, payback, and comparisons with other models and platforms. Model capability is compared using public benchmarks from Epoch AI and LMArena.
 - [AI Project Cost Calculator](https://applied-ai-center.com/project.html): choose a build type and effort factors, add team roles and rates, and get suggested build hours, cost and duration. The build cost can be sent into the ROI calculator.
 
+## Frequently asked questions
+
+- [AI Agent ROI Calculator FAQ](https://applied-ai-center.com/#faq): how AI agent ROI is calculated, which costs to include, estimating business value and time savings, payback, ROI vs total cost of ownership, how model and platform prices affect ROI, and how accurate the estimates are.
+- [AI Project Cost Calculator FAQ](https://applied-ai-center.com/project.html#faq): what it costs and how long it takes to build an AI agent, the factors that drive effort, roles, project phases, low-code vs custom development, and how accurate early estimates are.
+
 ## Resources
 
 - [Business checklist (PDF)](https://applied-ai-center.com/business-checklist.pdf): what a business owner should decide before estimating an AI agent.

@@ -11,6 +11,7 @@
 <meta property="og:description" content="Estimate what a custom AI agent costs to run and whether it pays back, before you build it. Compare 7 platforms and their models. Free and vendor-neutral, by Joel Hill.">
 <link rel="canonical" href="https://applied-ai-center.com/">
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "WebApplication", "name": "AI Agent ROI Calculator", "url": "https://applied-ai-center.com/", "description": "Vendor-neutral calculator for the run cost and ROI of a custom AI agent. Compare 7 platforms (Azure AI Foundry, Copilot Studio, GitHub Copilot, Claude API, Gemini API / Vertex AI, AWS Bedrock, OpenAI API) and their models, with prices checked weekly against vendor pricing pages.", "applicationCategory": "BusinessApplication", "operatingSystem": "Any (web browser)", "browserRequirements": "Requires JavaScript", "isAccessibleForFree": true, "offers": {"@type": "Offer", "price": "0", "priceCurrency": "USD"}, "author": {"@type": "Person", "name": "Joel Hill"}, "publisher": {"@type": "Person", "name": "Joel Hill"}, "inLanguage": "en", "featureList": ["Monthly AI cost by action: Q&A, document answers, tool use, file generation, extraction, image generation, real-time voice, coding", "ROI, payback and cumulative cash flow with risk adjustments", "Model and platform comparison", "Model capability vs price chart from Epoch AI and LMArena benchmarks", "Share link and PDF summary with no server storage"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "url": "https://applied-ai-center.com/#faq", "mainEntity": [{"@type": "Question", "name": "How do you calculate the ROI of an AI agent?", "acceptedAnswer": {"@type": "Answer", "text": "ROI compares the value an AI agent produces with everything it costs over the same period. This calculator uses: ROI = (total value − total cost) ÷ total cost × 100 Total cost includes the one-time build cost and all running costs over the horizon you choose (24 months by default, counted from project start). The agent produces no value during the build, so a long project lowers ROI. If you set a chance that the agent never reaches production, ROI and payback are shown \"if launched\", and the risk-adjusted NPV accounts for the chance it doesn't."}}, {"@type": "Question", "name": "What costs should be included when calculating AI agent ROI?", "acceptedAnswer": {"@type": "Answer", "text": "One-time build costs: discovery and design, development and integration, data and knowledge preparation, security and compliance, testing and evaluation, training and change management, and project management with contingency. Testing is usually the largest share, because getting from a working demo to a reliable production agent takes many test-and-fix rounds. Running costs: AI model usage (tokens, images, voice minutes or platform credits), hosting and platform fees, technical maintenance, business operations and oversight, required licenses, external tools and APIs, phone charges for voice agents, and re-testing when the model is upgraded. Staff time spent checking and fixing the agent's work is counted too, as a reduction in the value rather than as a separate cost."}}, {"@type": "Question", "name": "How do you estimate the business value of an AI agent?", "acceptedAnswer": {"@type": "Answer", "text": "There are two common methods, and the calculator offers both. Time saved: the hours the agent saves, after review and error-fixing time, multiplied by the loaded labor cost. Cost per outcome: for work with a known unit cost, such as a support ticket or a processed invoice, the cost avoided on outcomes the agent resolves, minus the extra cost when it hands off or gets one wrong. Either way, the estimate should reflect the agent's success rate, how long adoption takes to reach full volume, and how much saved time turns into useful work. Value can be negative if checking and fixing the agent's output takes longer than doing the work by hand."}}, {"@type": "Question", "name": "How long does it take for an AI agent to pay for itself?", "acceptedAnswer": {"@type": "Answer", "text": "Payback is the first month in which cumulative value catches up with cumulative cost, counted from the start of the project. It depends on the build cost, how long the build takes (no value is produced until go-live), how quickly usage ramps up, and the monthly value left after running costs. High-volume, repetitive work with clear time savings usually pays back fastest. If monthly running costs exceed monthly value, the agent never pays back, however long the horizon."}}, {"@type": "Question", "name": "How do you calculate time savings from AI automation?", "acceptedAnswer": {"@type": "Answer", "text": "For each type of task: take the minutes saved when the agent succeeds, subtract the minutes a person spends validating its result, and multiply by the number of successful tasks. Then subtract the minutes spent remediating each failure. Multiply by monthly volume to get net hours saved. Not all saved time becomes useful output, so the calculator applies a value capture percentage (75% by default; finance teams often use 50 to 75%). Value capture applies only to tasks that save time. A task that adds net work is charged in full at the labor rate."}}, {"@type": "Question", "name": "What is the difference between AI agent ROI and total cost of ownership (TCO)?", "acceptedAnswer": {"@type": "Answer", "text": "Total cost of ownership is everything an AI agent costs over a period: the build plus running costs such as AI usage, hosting, maintenance, licenses and oversight. ROI compares that total with the value the agent produces over the same period. TCO tells you what you will spend; ROI tells you whether it is worth spending. In this calculator, the total cost used in the ROI formula is the TCO over the horizon you choose."}}, {"@type": "Question", "name": "How do AI model and platform costs affect ROI?", "acceptedAnswer": {"@type": "Answer", "text": "The same workload can cost very different amounts depending on the model and platform. Model prices per million tokens vary by more than 100 times between small and frontier models, and platforms bill differently: per token, in platform credits (Copilot Studio) or per seat plus usage (GitHub Copilot). Hosting and required licenses also differ by platform. The calculator recommends the cheapest model in the lowest capability tier that every action needs, and compares the same agent across models and platforms. The cheapest model is not always the best choice: if it gets more tasks wrong, review and fixing time rises and value falls. Lower the success rate to test that."}}, {"@type": "Question", "name": "How accurate is an AI agent ROI calculator?", "acceptedAnswer": {"@type": "Answer", "text": "It is only as accurate as its inputs. Model prices here are checked weekly against vendor pricing pages, but token use per task, success rates, time saved and build cost are estimates until you measure them. Negotiated, government and nonprofit discounts, batch pricing and taxes are not included unless you enter them. Use the conservative and optimistic cases to see how sensitive the result is, then replace the defaults with figures from a pilot. Treat the result as a planning estimate, not a forecast."}}, {"@type": "Question", "name": "What is the difference between the AI Project Cost Calculator and the AI Agent ROI Calculator?", "acceptedAnswer": {"@type": "Answer", "text": "The AI Project Cost Calculator estimates what it takes to build an AI agent: the team, hours, build cost and duration. The AI Agent ROI Calculator estimates whether the agent pays back: it adds AI usage and other running costs to the build cost and compares the total with the value the agent produces, giving ROI, payback and NPV. The project cost calculator can send its estimated build cost and duration into the ROI calculator, so the two can be used together."}}, {"@type": "Question", "name": "Can I use these calculators to build a business case for an AI agent?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, as a first draft. Together they cover build cost, running cost, value, ROI, payback and a conservative and optimistic case, and each produces a PDF summary and a share link. A fillable business checklist (PDF) lists what the business owner should decide first. The results are planning estimates, not finance-grade figures or quotes. Replace the defaults with your own rates, quotes and pilot measurements before you rely on them."}}]}</script>
 <meta property="og:url" content="https://applied-ai-center.com/">
 <meta property="og:image" content="https://applied-ai-center.com/og-image.png">
 <meta property="og:image:width" content="1200">
@@ -258,6 +259,11 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
 .nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
 .build-actions{display:flex;flex-wrap:wrap;gap:8px}
 .build-actions a.btn{text-decoration:none}
+.faq details{padding-top:10px}
+.faq summary h3{display:inline;font:600 14px var(--f-display);margin:0}
+.faq details p{font-size:13.5px;line-height:1.55;margin:8px 0 0;max-width:90ch}
+.faq code{font:12.5px var(--f-mono);background:var(--bg);padding:2px 6px;border-radius:4px}
+.faq .related{font-size:13.5px;margin:4px 0 0;border-top:1px solid var(--line);padding-top:12px}
 </style>
 
 <div class="wrap">
@@ -591,6 +597,62 @@ cases          = the same model with volume, savings per result (before validati
     </details>
   </section>
 
+  <section class="panel faq" id="faq" aria-labelledby="faq-h">
+    <h2 id="faq-h">Frequently asked questions</h2>
+    <details>
+      <summary><h3>How do you calculate the ROI of an AI agent?</h3></summary>
+      <p>ROI compares the value an AI agent produces with everything it costs over the same period. This calculator uses:</p>
+      <p><code>ROI = (total value − total cost) ÷ total cost × 100</code></p>
+      <p>Total cost includes the one-time build cost and all running costs over the horizon you choose (24 months by default, counted from project start). The agent produces no value during the build, so a long project lowers ROI. If you set a chance that the agent never reaches production, ROI and payback are shown "if launched", and the risk-adjusted NPV accounts for the chance it doesn't.</p>
+    </details>
+    <details>
+      <summary><h3>What costs should be included when calculating AI agent ROI?</h3></summary>
+      <p>One-time build costs: discovery and design, development and integration, data and knowledge preparation, security and compliance, testing and evaluation, training and change management, and project management with contingency. Testing is usually the largest share, because getting from a working demo to a reliable production agent takes many test-and-fix rounds.</p>
+      <p>Running costs: AI model usage (tokens, images, voice minutes or platform credits), hosting and platform fees, technical maintenance, business operations and oversight, required licenses, external tools and APIs, phone charges for voice agents, and re-testing when the model is upgraded.</p>
+      <p>Staff time spent checking and fixing the agent's work is counted too, as a reduction in the value rather than as a separate cost.</p>
+    </details>
+    <details>
+      <summary><h3>How do you estimate the business value of an AI agent?</h3></summary>
+      <p>There are two common methods, and the calculator offers both. <b>Time saved</b>: the hours the agent saves, after review and error-fixing time, multiplied by the loaded labor cost. <b>Cost per outcome</b>: for work with a known unit cost, such as a support ticket or a processed invoice, the cost avoided on outcomes the agent resolves, minus the extra cost when it hands off or gets one wrong.</p>
+      <p>Either way, the estimate should reflect the agent's success rate, how long adoption takes to reach full volume, and how much saved time turns into useful work. Value can be negative if checking and fixing the agent's output takes longer than doing the work by hand.</p>
+    </details>
+    <details>
+      <summary><h3>How long does it take for an AI agent to pay for itself?</h3></summary>
+      <p>Payback is the first month in which cumulative value catches up with cumulative cost, counted from the start of the project. It depends on the build cost, how long the build takes (no value is produced until go-live), how quickly usage ramps up, and the monthly value left after running costs.</p>
+      <p>High-volume, repetitive work with clear time savings usually pays back fastest. If monthly running costs exceed monthly value, the agent never pays back, however long the horizon.</p>
+    </details>
+    <details>
+      <summary><h3>How do you calculate time savings from AI automation?</h3></summary>
+      <p>For each type of task: take the minutes saved when the agent succeeds, subtract the minutes a person spends validating its result, and multiply by the number of successful tasks. Then subtract the minutes spent remediating each failure. Multiply by monthly volume to get net hours saved.</p>
+      <p>Not all saved time becomes useful output, so the calculator applies a value capture percentage (75% by default; finance teams often use 50 to 75%). Value capture applies only to tasks that save time. A task that adds net work is charged in full at the labor rate.</p>
+    </details>
+    <details>
+      <summary><h3>What is the difference between AI agent ROI and total cost of ownership (TCO)?</h3></summary>
+      <p>Total cost of ownership is everything an AI agent costs over a period: the build plus running costs such as AI usage, hosting, maintenance, licenses and oversight. ROI compares that total with the value the agent produces over the same period.</p>
+      <p>TCO tells you what you will spend; ROI tells you whether it is worth spending. In this calculator, the total cost used in the ROI formula is the TCO over the horizon you choose.</p>
+    </details>
+    <details>
+      <summary><h3>How do AI model and platform costs affect ROI?</h3></summary>
+      <p>The same workload can cost very different amounts depending on the model and platform. Model prices per million tokens vary by more than 100 times between small and frontier models, and platforms bill differently: per token, in platform credits (Copilot Studio) or per seat plus usage (GitHub Copilot). Hosting and required licenses also differ by platform.</p>
+      <p>The calculator recommends the cheapest model in the lowest capability tier that every action needs, and compares the same agent across models and platforms. The cheapest model is not always the best choice: if it gets more tasks wrong, review and fixing time rises and value falls. Lower the success rate to test that.</p>
+    </details>
+    <details>
+      <summary><h3>How accurate is an AI agent ROI calculator?</h3></summary>
+      <p>It is only as accurate as its inputs. Model prices here are checked weekly against vendor pricing pages, but token use per task, success rates, time saved and build cost are estimates until you measure them. Negotiated, government and nonprofit discounts, batch pricing and taxes are not included unless you enter them.</p>
+      <p>Use the conservative and optimistic cases to see how sensitive the result is, then replace the defaults with figures from a pilot. Treat the result as a planning estimate, not a forecast.</p>
+    </details>
+    <details>
+      <summary><h3>What is the difference between the AI Project Cost Calculator and the AI Agent ROI Calculator?</h3></summary>
+      <p>The <a href="project.html">AI Project Cost Calculator</a> estimates what it takes to build an AI agent: the team, hours, build cost and duration. The AI Agent ROI Calculator estimates whether the agent pays back: it adds AI usage and other running costs to the build cost and compares the total with the value the agent produces, giving ROI, payback and NPV.</p>
+      <p>The project cost calculator can send its estimated build cost and duration into the ROI calculator, so the two can be used together.</p>
+    </details>
+    <details>
+      <summary><h3>Can I use these calculators to build a business case for an AI agent?</h3></summary>
+      <p>Yes, as a first draft. Together they cover build cost, running cost, value, ROI, payback and a conservative and optimistic case, and each produces a PDF summary and a share link. A fillable <a href="business-checklist.pdf">business checklist (PDF)</a> lists what the business owner should decide first.</p>
+      <p>The results are planning estimates, not finance-grade figures or quotes. Replace the defaults with your own rates, quotes and pilot measurements before you rely on them.</p>
+    </details>
+    <p class="related"><b>Related calculator.</b> <a href="project.html">AI Project Cost Calculator</a>: estimate the team, hours, build cost and duration, then send the build cost here.</p>
+  </section>
   <section class="panel" id="about" aria-labelledby="ab">
     <h2 id="ab">About this tool</h2>
     <div class="guide" style="margin:0">
@@ -601,6 +663,7 @@ cases          = the same model with volume, savings per result (before validati
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
+        <li><b>1.7 · December 2026.</b> Frequently asked questions on both calculator pages, below the results, with links between the two calculators.</li>
         <li><b>1.6 · December 2026.</b> AI Project Cost Calculator 1.1: clearer wording that its results are a starting point, not a quote; "Estimated duration" label; the transfer note says duration goes across too; a note on how duration is worked out; the PDF shows the cost range under the build cost; the ROI PDF marks build cost as a starting point, not a quote.</li>
         <li><b>1.5 · December 2026.</b> Losses now count: time or outcomes that cost more than they save lower the value instead of stopping at $0. Cost per outcome compares all outcomes before and after. Hosting is set per platform. New fields for external tools and APIs, business operations, build cost paid evenly over the project, and optional growth and escalation. One cost list feeds every total, chart and export. Clearer wording on benchmarks and scenario ranges. Later fixes: value capture applies to each action separately, so an action that adds work is always charged in full; a loss shows as a red bar left of zero; conservative and optimistic cost per outcome reconcile with their savings; the platform table says "NPV if launched" when there is a risk it won't launch.</li>
         <li><b>1.4 · December 2026.</b> Step 4 split into four steps (value, project costs, operating costs and timing, risk adjustments). Project duration delays value until go-live; time spent validating results and fixing errors is subtracted from time saved; failed outcomes cost extra; conservative and optimistic cases; ROI and payback labeled "if launched" when there's a risk it won't launch; no financial results when a platform can't do every action.</li>
@@ -612,7 +675,7 @@ cases          = the same model with volume, savings per result (before validati
     </details>
   </section>
 
-  <footer>AI Agent ROI Calculator 1.6 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
+  <footer>AI Agent ROI Calculator 1.7 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
 </div>
 <div id="report" aria-hidden="true"></div>
 
