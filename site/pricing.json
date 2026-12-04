@@ -3,8 +3,7 @@
   "currency": "USD",
   "lastUpdated": "2026-12-03",
   "lastChecked": "2026-12-03",
-  "updateMode": "manual",
-  "updateNote": "Checked by hand with AI assistance. Automatic weekly checks are built but not switched on yet.",
+  "updateMode": "auto",
   "platforms": [
     {
       "id": "foundry",
