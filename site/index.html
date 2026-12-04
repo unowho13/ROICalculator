@@ -519,7 +519,7 @@ volume ramps linearly to full over the ramp-up months</div>
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
-        <li><b>1.2 · December 2026.</b> Model comparison chart in step 3: capability against price, overall or by task, from independent public benchmarks (Epoch AI and LMArena) refreshed weekly.</li>
+        <li><b>1.2 · December 2026.</b> Model comparison chart in step 3: capability against price, overall or by task, from independent public benchmarks (Epoch AI and LMArena) refreshed weekly. Model tiers for the recommendation now come from the same overall score.</li>
         <li><b>1.1 · December 2026.</b> Pinned results summary, cash-flow, cost and action charts, a redesigned PDF summary, and anonymous cookieless visit counts.</li>
         <li><b>1.0 · December 2026.</b> First public release: 7 platforms, model recommendations, 8 action types, 6 templates, time-saved and cost-per-outcome value, build cost by category, risk-adjusted NPV, share links, PDF summary and a fillable business checklist.</li>
       </ul>
@@ -726,6 +726,15 @@ function unitCost(a, pid, m, im, vm, p){
   return c * (1 + p.overhead) * (1 - p.discount);
 }
 
+// A model's tier comes from its overall benchmark score (Epoch Capabilities Index, refreshed weekly), measured
+// against the current leader so the bands move as models improve. Models with no score keep the vendor's positioning.
+const TIER_GAP = {Frontier: 6, Balanced: 18};
+function tierOf(m){
+  const sc = B && B.scores && B.scores.eci, s = sc && sc[m.id] && sc[m.id].s;
+  if (s == null) return m.tier;
+  const top = Math.max(...P.models.map(x => sc[x.id] ? sc[x.id].s : -Infinity));
+  return s >= top - TIER_GAP.Frontier ? "Frontier" : s >= top - TIER_GAP.Balanced ? "Balanced" : "Fast";
+}
 // Recommend the cheapest model, for this workload, in the lowest tier that every enabled action needs.
 function recommend(pid, p = inputs()){
   const tm = modelsFor(P.models, pid), ims = modelsFor(P.imageModels, pid), vms = modelsFor(P.voiceModels, pid);
@@ -736,10 +745,14 @@ function recommend(pid, p = inputs()){
   if (!on.length) why.push(["No actions turned on", TIERS[need], "Turn on what the agent produces to get a tailored recommendation."]);
   const im = [...ims].sort((a, b) => a.prices.perImage - b.prices.perImage)[0];
   const vm = [...vms].sort((a, b) => (a.prices.inPerMin + a.prices.outPerMin) - (b.prices.inPerMin + b.prices.outPerMin))[0];
-  let pool = [], tier = need;
-  for (const d of [0, 1, -1, 2, -2]) { const t = need + d; if (t < 0 || t > 2) continue; pool = tm.filter(x => x.tier === TIERS[t]); if (pool.length) { tier = t; break; } }
+  // Every model at or above the needed tier competes on cost, so a cheaper, more capable model always wins.
+  // If the platform has nothing that capable, fall back to its most capable tier.
+  const lvl = x => TIERS.indexOf(tierOf(x));
+  let pool = tm.filter(x => lvl(x) >= need);
+  if (!pool.length && tm.length) { const top = Math.max(...tm.map(lvl)); pool = tm.filter(x => lvl(x) === top); }
   const cost = x => scenario(pid, p, {m: x, im, vm}).ai;
   const m = pool.length ? pool.map(x => ({x, c: cost(x)})).sort((a, b) => a.c - b.c)[0].x : tm[0];
+  const tier = m ? lvl(m) : need;
   return {m, im, vm, needTier: TIERS[need], tier: TIERS[tier], why, poolSize: pool.length};
 }
 function pickModels(pid){
@@ -759,8 +772,10 @@ function renderModels(pid, pk){
   if (pk.m) $("model-note").innerHTML = `${esc(pk.m.name)}: $${pk.m.prices.pin} in / $${pk.m.prices.pout} out per 1M tokens <span class="chip c-${pk.m.conf}">${pk.m.conf}</span>${pk.m.note ? " " + esc(pk.m.note) : ""}`;
   const imgOn = ACTIONS.some(a => a.on && a.id === "image" && SUPPORT[pid].includes("image")), voiceOn = ACTIONS.some(a => a.on && a.id === "voice" && SUPPORT[pid].includes("voice"));
   const items = r.why.map(([n, t, w]) => `<li><b>${esc(n)}</b> (needs ${t} or above): ${esc(w)}</li>`);
-  if (r.tier !== r.needTier) items.push(`<li>No ${r.needTier.toLowerCase()} model is listed on this platform, so the closest tier (${r.tier}) is used.</li>`);
-  if (r.m && r.poolSize > 1) items.push(`<li><b>Lowest cost:</b> ${esc(r.m.name)} has the lowest monthly cost of the ${r.poolSize} ${r.tier.toLowerCase()} models on this platform for this mix of actions.</li>`);
+  if (TIERS.indexOf(r.tier) < TIERS.indexOf(r.needTier)) items.push(`<li>No ${r.needTier.toLowerCase()} model is listed on this platform, so the most capable tier here (${r.tier}) is used.</li>`);
+  else if (r.tier !== r.needTier) items.push(`<li>${esc(r.m.name)} is rated above what's needed (${r.tier}), and it still costs the least.</li>`);
+  if (B && B.scores && B.scores.eci) items.push(`<li><b>Tiers</b> come from each model's overall benchmark score (see How models compare below), so they follow measured capability, not the vendor's product names.${r.m && !B.scores.eci[r.m.id] ? ` ${esc(r.m.name)} has no score yet, so its vendor positioning is used.` : ""}</li>`);
+  if (r.m && r.poolSize > 1) items.push(`<li><b>Lowest cost:</b> ${esc(r.m.name)} has the lowest monthly cost of the ${r.poolSize} models on this platform rated ${r.needTier.toLowerCase()} or higher, for this mix of actions.</li>`);
   if (imgOn && r.im) items.push(`<li><b>Images:</b> ${esc(r.im.name)} is the lowest price per image here. Compare sample quality before you commit for brand visuals.</li>`);
   if (voiceOn && r.vm) items.push(`<li><b>Voice:</b> ${esc(r.vm.name)} is the lowest price per minute here. Test latency and voice quality with real callers.</li>`);
   items.push(`<li><b>Cached input ${recCache()}%:</b> ${recCache() === 40 ? "document, extraction and tool tasks resend the same instructions and reference text, so more of the input can be cached." : "short interactions repeat mainly the fixed instructions."}${state.cacheTouched ? " You've set your own value." : ""}</li>`);
@@ -769,7 +784,7 @@ function renderModels(pid, pk){
   if (imgOn && pk.im !== r.im) changed.push(`image model ${pk.im.name}`);
   if (voiceOn && pk.vm !== r.vm) changed.push(`voice model ${pk.vm.name}`);
   if (state.cacheTouched && num("cache") !== recCache()) changed.push(`cached input ${num("cache")}%`);
-  $("model-rec").innerHTML = `<span><b>Cost-optimized pick: ${esc(r.m ? r.m.name : "none")}</b> (${r.tier} tier). Higher tiers cost more per token, so this is the lowest-cost model that should still handle all or most of what this agent is meant to do. Move up a tier only if a pilot shows it isn't accurate enough. You can change any choice below.</span>
+  $("model-rec").innerHTML = `<span><b>Cost-optimized pick: ${esc(r.m ? r.m.name : "none")}</b> (${r.tier} tier). Of the models rated capable enough for everything this agent does, this one costs the least. Ratings come from independent benchmarks, not vendor product names. Move up a tier only if a pilot shows it isn't accurate enough. You can change any choice below.</span>
     <ul>${items.join("")}</ul>
     ${changed.length ? `<span class="override">You've chosen ${esc(changed.join(", "))} instead.<button type="button" id="use-rec">Use recommended</button></span>` : ""}`;
   if ($("use-rec")) $("use-rec").onclick = () => { delete state.model[pid]; delete state.img[pid]; delete state.voice[pid]; state.cacheTouched = false; render(); };
@@ -1118,7 +1133,7 @@ function renderCompare(pid, pk){
   const t = MC_TASKS.find(x => x.id === mc.task), svg = $("mc-svg"), empty = $("mc-empty");
   const fail = (h, b) => { svg.innerHTML = ""; empty.hidden = false; empty.innerHTML = `<div><b>${esc(h)}</b>${esc(b)}</div>`; };
   if (!t.src) { fail(...t.why); $("mc-find").textContent = t.name; $("mc-src").textContent = ""; return; }
-  const S = B.sources[t.src], pts = mcPoints(t.src, list), miss = list.filter(m => !pts.some(p => p.m.id === m.id));
+  const S = B.sources[t.src], pts = mcPoints(t.src, list), miss = list.filter(m => !pts.some(p => p.m.id === m.id)), nos = miss.map(m => ({m, cost: blend(m), none: true}));
   const asOf = S.published ? `published ${fmtDate(S.published)}` : `checked ${fmtDate(B.lastChecked)}`;
   $("mc-src").innerHTML = `Source: <a class="ext" href="${esc(S.url)}" target="_blank" rel="noopener">${esc(S.name)}</a>, ${esc(S.by)} (${esc(S.license)}), ${asOf}.${t.note ? " " + esc(t.note) : ""}${S.stale ? " Last week's scores: this week's update couldn't be read." : ""}${miss.length ? ` No score: ${esc(miss.map(m => m.name).join(", "))}.` : ""}`;
   if (pts.length < 2) { fail(pts.length ? "Only one model here has a score" : "No model here has a score yet", showAll ? "This benchmark hasn't rated these models yet." : "Tick Show all models to compare with models on other platforms."); $("mc-find").textContent = t.name; return; }
@@ -1128,24 +1143,27 @@ function renderCompare(pid, pk){
   if (sel && !mp) f += ` ${sel.name} has no score here.`;
   else if (mp && mp !== top) { const alt = pts.filter(p => p.score >= mp.score && p.cost < mp.cost).sort((a, b) => a.cost - b.cost)[0]; f += alt ? ` ${alt.m.name} scores at least as well for $${alt.cost.toFixed(2)} vs $${mp.cost.toFixed(2)} per 1M tokens.` : ` Nothing cheaper here scores as well as ${sel.name}.`; }
   $("mc-find").textContent = f;
-  const W = widthOf($("mc-fig")), H = $("mc-fig").clientHeight || 360, narrow = W < 480, ml = 46, mr = 10, mt = 22, mb = 40;
+  const W = widthOf($("mc-fig")), H = $("mc-fig").clientHeight || 360, narrow = W < 480, lane = nos.length ? (narrow ? 34 : 44) : 0, ml = 46 + lane, mr = 10, mt = 22, mb = 40;
   const xs = pts.map(p => p.score), x0 = Math.min(...xs), x1 = Math.max(...xs), pad = (x1 - x0) * .07 || 1;
   const X = v => ml + (v - (x0 - pad)) / ((x1 + pad) - (x0 - pad)) * (W - ml - mr);
-  const costs = pts.map(p => p.cost), L = Math.log10, lo = Math.min(...costs) * .7, hi = Math.max(...costs) * 1.4;
+  const costs = pts.concat(nos).map(p => p.cost), L = Math.log10, lo = Math.min(...costs) * .7, hi = Math.max(...costs) * 1.4;
   const Y = v => mt + (L(hi) - L(v)) / (L(hi) - L(lo)) * (H - mt - mb);
   const yTicks = [.01, .025, .05, .1, .25, .5, 1, 2.5, 5, 10, 25, 50, 100].filter(v => v >= lo && v <= hi).filter((v, i, a) => !narrow || a.length < 6 || i % 2 === 0);
-  let g = yTicks.map(v => `<line x1="${ml}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="ax" x="${ml - 6}" y="${Y(v) + 4}" text-anchor="end">$${v}</text>`).join("");
+  const lx = 46 + lane / 2;
+  let g = yTicks.map(v => `<line x1="${46}" x2="${W - mr}" y1="${Y(v)}" y2="${Y(v)}" stroke="var(--line)"/><text class="ax" x="${40}" y="${Y(v) + 4}" text-anchor="end">$${v}</text>`).join("");
+  if (lane) g += `<rect x="${46}" y="${mt - 6}" width="${lane - 6}" height="${H - mt - mb + 12}" fill="var(--bg)" rx="4"/><text class="ax" x="${lx - 3}" y="${H - mb + 16}" text-anchor="middle">No</text><text class="ax" x="${lx - 3}" y="${H - mb + 30}" text-anchor="middle">score</text>`;
   const k = narrow ? 3 : 5, st = (x1 - x0) / k, dc = Math.abs(st) < 1 ? 2 : 0;
-  for (let i = 0; i <= k; i++) { const v = x0 + st * i; g += `<text class="ax" x="${X(v)}" y="${H - mb + 18}" text-anchor="middle">${v.toFixed(dc)}</text>`; }
+  for (let i = 0; i <= k; i++) { const v = x0 + st * i; if (lane && X(v) - 46 - lane < 16) continue; g += `<text class="ax" x="${X(v)}" y="${H - mb + 18}" text-anchor="middle">${v.toFixed(dc)}</text>`; }
   g += `<text class="ax" x="${W - mr}" y="${H - 4}" text-anchor="end">${esc(S.unit)}, more capable →</text><text class="ax" x="${ml}" y="12">Price per 1M tokens</text>`;
-  const placed = pts.map(p => ({x: X(p.score) - 6, y: Y(p.cost) - 6, w: 12, h: 12}));
+  nos.forEach(p => p.px = lx - 3); pts.forEach(p => p.px = X(p.score));
+  const all = pts.concat(nos), placed = all.map(p => ({x: p.px - 6, y: Y(p.cost) - 6, w: 12, h: 12}));
   const hit = r => placed.some(q => r.x < q.x + q.w && r.x + r.w > q.x && r.y < q.y + q.h && r.y + r.h > q.y);
   let labels = "";
   // Every dot gets a label: try spots next to it, then further out with a leader line, then the least-crowded spot.
   const inside = r => r.x >= 2 && r.x + r.w <= W - 2 && r.y >= mt - 10 && r.y + r.h <= H - mb + 2;
   const overlap = r => placed.reduce((s, q) => s + Math.max(0, Math.min(r.x + r.w, q.x + q.w) - Math.max(r.x, q.x)) * Math.max(0, Math.min(r.y + r.h, q.y + q.h) - Math.max(r.y, q.y)), 0);
-  [...pts].sort((a, b) => ((sel && b.m.id === sel.id) - (sel && a.m.id === sel.id)) || (a.score - b.score)).forEach(p => {
-    const px = X(p.score), py = Y(p.cost), nm = p.m.name.replace(/^Amazon /, ""), w = textW(nm) + 4, h = 14;
+  [...all].sort((a, b) => ((sel && b.m.id === sel.id) - (sel && a.m.id === sel.id)) || ((a.none ? -1e9 : a.score) - (b.none ? -1e9 : b.score))).forEach(p => {
+    const px = p.px, py = Y(p.cost), nm = p.m.name.replace(/^Amazon /, ""), w = textW(nm) + 4, h = 14;
     const spots = [];
     for (const d of [9, 22, 36, 52]) for (const [dx, dy] of [[1, 0], [-1, 0], [0, -1], [0, 1], [1, -1], [-1, -1], [1, 1], [-1, 1]]) {
       const cx = px + dx * d, cy = py + dy * (d * .75 + 2);
@@ -1153,14 +1171,17 @@ function renderCompare(pid, pk){
     }
     let best = spots.find(r => inside(r) && !hit(r));
     if (!best) best = spots.filter(inside).sort((a, b) => overlap(a) - overlap(b) || a.d - b.d)[0] || spots[0];
+    if (p.none && best.x < px) { const alt = spots.find(r => r.x > px && inside(r) && !hit(r)); if (alt) best = alt; }
     placed.push(best);
     const bold = sel && p.m.id === sel.id ? 700 : 400;
     if (best.d > 9) { const lx = Math.max(best.x, Math.min(px, best.x + best.w)), ly = Math.max(best.y, Math.min(py, best.y + best.h)); labels = `<line x1="${px}" y1="${py}" x2="${lx}" y2="${ly}" stroke="var(--ink-2)" stroke-width="1" opacity=".6"/>` + labels; }
     labels += `<text class="lbl" data-id="${esc(p.m.id)}" x="${best.x + 2}" y="${best.y + 11}" font-weight="${bold}">${esc(nm)}</text>`;
   });
-  pts.forEach(p => { const me = sel && p.m.id === sel.id, cx = X(p.score), cy = Y(p.cost);
+  all.forEach(p => { const me = sel && p.m.id === sel.id, cx = p.px, cy = Y(p.cost), c = MC_VENDOR[p.m.vendor] || "var(--ink-2)";
     if (me) g += `<circle cx="${cx}" cy="${cy}" r="11" fill="none" stroke="var(--accent)" stroke-width="2.5"/>`;
-    g += `<circle class="dot" data-id="${esc(p.m.id)}" cx="${cx}" cy="${cy}" r="5.5" fill="${MC_VENDOR[p.m.vendor] || "var(--ink-2)"}" stroke="var(--panel)" stroke-width="1.5"><title>${esc(p.m.name)}: ${esc(S.unit.toLowerCase())} ${p.score}, $${p.cost.toFixed(2)} per 1M tokens${here.includes(p.m) || credits ? "" : ` (not on ${esc(pl.name)})`}</title></circle>`; });
+    const tip = `${esc(p.m.name)}: ${p.none ? "no score in this benchmark" : esc(S.unit.toLowerCase()) + " " + p.score}, $${p.cost.toFixed(2)} per 1M tokens${here.includes(p.m) || credits ? "" : ` (not on ${esc(pl.name)})`}`;
+    g += p.none ? `<circle class="dot" data-id="${esc(p.m.id)}" cx="${cx}" cy="${cy}" r="5" fill="var(--panel)" stroke="${c}" stroke-width="2"><title>${tip}</title></circle>`
+      : `<circle class="dot" data-id="${esc(p.m.id)}" cx="${cx}" cy="${cy}" r="5.5" fill="${c}" stroke="var(--panel)" stroke-width="1.5"><title>${tip}</title></circle>`; });
   svg.innerHTML = g + labels;
 }
 $("mc-all").addEventListener("change", e => { mc.all = e.target.checked; renderResults(); });
