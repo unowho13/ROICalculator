@@ -74,3 +74,7 @@ Prices the vendor-page check can't confirm are compared with LiteLLM's open-sour
 New models found on vendor pages are reported once, then remembered in `seenModels`. Each run saves the page text it read as a `pages-read` artifact (kept 14 days) to help diagnose misses.
 
 Test offline: `node scripts/update-pricing.mjs --dry-run --fixtures test/fixtures`
+
+## Calculation checks
+
+`npm run test-calc` loads `site/index.html` in headless Chromium and checks the calculation engine against 12 scenarios (signed time and outcome value, comparable cost per outcome, per-platform hosting, cost ledger reconciliation, external tools with ramp-up, phased build, growth, incomplete platforms, negative conservative case, share-link round trip). It needs Playwright with Chromium installed; it isn't a project dependency or part of CI.

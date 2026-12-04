@@ -84,6 +84,7 @@ a{color:var(--accent)}
 .mc-fig svg text{font:12px var(--f-body);fill:var(--ink);paint-order:stroke;stroke:var(--panel);stroke-width:4px}
 .mc-fig svg .ax{fill:var(--ink-2)}
 .mc-fig svg .dot,.mc-fig svg .lbl{cursor:pointer}
+.linkbtn{font:inherit;font-size:inherit;color:var(--accent);background:none;border:0;padding:0 0 0 4px;cursor:pointer;text-decoration:underline}
 .mc .linkbtn{font:inherit;font-weight:600;color:var(--accent);background:none;border:0;padding:0 0 0 4px;cursor:pointer;text-decoration:underline}
 .mc-empty{position:absolute;inset:0;display:grid;place-items:center;text-align:center;padding:20px;background:var(--bg);border-radius:8px}
 .mc-empty div{max-width:46ch;font-size:13.5px;color:var(--ink-2)}
@@ -116,6 +117,7 @@ a{color:var(--accent)}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
 @media (max-width:640px){.two{grid-template-columns:1fr}}
 /* Steps 4 and 6: wider labels (about 70%) so long names wrap less; numeric inputs take the rest */
+.adv summary{cursor:pointer;font-size:13.5px;color:var(--ink-2)}
 .lw .row{grid-template-columns:minmax(0,7fr) minmax(72px,3fr)}
 .lw .row.full{grid-column:1/-1;grid-template-columns:minmax(0,3fr) minmax(0,7fr)}
 input[type=number],select{width:100%;font:500 14px var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;text-align:right}
@@ -404,6 +406,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
         </fieldset>
         <div class="two">
           <div class="row" data-help="duration"><label for="duration">Project duration (months)<small>Start to go-live, including testing and rollout</small></label><input type="number" id="duration" min="0" max="36" value="4"></div>
+          <div class="row" data-help="buildPhase"><label for="buildPhase">Build cost is paid<small>Timing only; the total doesn't change</small></label><select id="buildPhase"><option value="upfront">Up front</option><option value="even">Evenly over the project</option></select></div>
         </div>
         <p class="note warnnote" id="dur-warn" role="status" hidden style="margin:0"></p>
       </section>
@@ -412,8 +415,11 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
       <section class="panel" aria-labelledby="s6">
         <div class="step-h"><span class="step-n">6</span><h2 id="s6">Operating costs and timing</h2><span class="role">Analyst or manager</span></div>
         <div class="two lw">
-          <div class="row" data-help="platformMonthly"><label for="platformMonthly">Hosting and platform ($/mo)<small id="hosting-sub">Search index, storage, monitoring</small></label><input type="number" id="platformMonthly" min="0" step="100" value="1000"></div>
-          <div class="row" data-help="maint"><label for="maint">Maintenance ($/mo)<small>Prompt updates, evals, support</small></label><input type="number" id="maint" min="0" step="100" value="1500"></div>
+          <div class="row" data-help="platformMonthly"><label for="platformMonthly">Hosting and platform ($/mo)<small id="hosting-sub">Search index, storage, monitoring</small></label><input type="number" id="platformMonthly" min="0" step="100" value="1500"></div>
+          <div class="row" data-help="maint"><label for="maint">Technical maintenance ($/mo)<small>Prompt updates, evals, monitoring</small></label><input type="number" id="maint" min="0" step="100" value="1500"></div>
+          <div class="row" data-help="ops"><label for="ops">Business operations and oversight ($/mo)<small>Content owners, governance, exception queue</small></label><input type="number" id="ops" min="0" step="100" value="0"></div>
+          <div class="row" data-help="extFixed"><label for="extFixed">External tools and APIs, fixed ($/mo)<small>Subscriptions the agent needs</small></label><input type="number" id="extFixed" min="0" step="100" value="0"></div>
+          <div class="row" data-help="extVar"><label for="extVar">External tools and APIs, usage-based ($/mo)<small>At full volume; follows ramp-up</small></label><input type="number" id="extVar" min="0" step="100" value="0"></div>
           <div class="row" data-help="licenses"><label for="licenses">Required licenses ($/mo)<small>Base licenses the agent needs</small></label><input type="number" id="licenses" min="0" step="100" value="0"></div>
           <div class="row" data-help="retest"><label for="retest">Model upgrade re-testing ($/yr)<small>When a model is retired</small></label><input type="number" id="retest" min="0" step="1000" value="5000"></div>
           <div class="row" data-help="phone"><label for="phone">Phone charges ($/min)<small>Voice calls only</small></label><input type="number" id="phone" min="0" step="0.001" value="0.01"></div>
@@ -423,6 +429,15 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <div class="row" data-help="horizon"><label for="horizon">Horizon (months)<small>From project start</small></label><input type="number" id="horizon" min="6" max="60" value="24"></div>
           <div class="row" data-help="disc"><label for="disc">Cost of capital % / year<small>Only used for NPV</small></label><input type="number" id="disc" min="0" max="50" step="0.5" value="8"></div>
         </div>
+        <details class="adv" id="adv">
+          <summary>Advanced: growth and escalation (optional, 0% by default)</summary>
+          <p class="hint" style="margin:8px 0">Annual rates, compounded monthly, applied after ramp-up. Leave at 0% to keep volumes and prices flat, which is fine for horizons of two years or less.</p>
+          <div class="two lw">
+            <div class="row" data-help="growVol"><label for="growVol">Volume growth % / year<small>Interactions and outcomes</small></label><input type="number" id="growVol" min="-50" max="100" step="1" value="0"></div>
+            <div class="row" data-help="growRate"><label for="growRate">Labor cost growth % / year<small>Raises value per result</small></label><input type="number" id="growRate" min="-20" max="50" step="0.5" value="0"></div>
+            <div class="row" data-help="growCost"><label for="growCost">Operating cost escalation % / year<small>AI, hosting, tools, maintenance</small></label><input type="number" id="growCost" min="-50" max="50" step="0.5" value="0"></div>
+          </div>
+        </details>
       </section>
 
       <!-- STEP 7 -->
@@ -433,7 +448,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
         </div>
         <fieldset class="buildset">
           <legend>Conservative and optimistic cases</legend>
-          <p class="hint">Your inputs are the base case. These two cases shift them up and down so you can see a range instead of one number. The defaults lean to the downside on purpose, because AI projects overrun more often than they beat plan. Change any percentage to match your own uncertainty.</p>
+          <p class="hint">Your inputs are the base case. These two cases shift them up and down so you can see a range instead of one number. The defaults lean to the downside on purpose, because AI projects overrun more often than they beat plan. Change any percentage to match your own uncertainty. These are what-if scenarios, not probabilities or confidence intervals: the conservative case moves every driver against you at once, which is deliberately pessimistic, because in real projects these drivers often move together.</p>
           <div class="tablewrap"><table class="cases-in">
             <thead><tr><th style="text-align:left">Change from your inputs</th><th>Conservative %</th><th>Optimistic %</th></tr></thead>
             <tbody id="cases-in"></tbody>
@@ -484,7 +499,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
     <div class="charts">
       <div class="chart wide">
         <h3>Cumulative cash flow</h3>
-        <p class="hint">Starts at minus the build cost and stays flat through the project (shaded). From go-live it adds each month's value minus running cost, with ramp-up. Payback is where the line crosses zero. The light band runs from the conservative to the optimistic case. When the chance it reaches production is under 100%, a dashed line shows the risk-adjusted path. Hover for any month.</p>
+        <p class="hint">Starts at minus the build cost and stays flat through the project (shaded). From go-live it adds each month's value minus running cost, with ramp-up. Payback is where the line crosses zero. The light band runs from the conservative to the optimistic scenario you set in step 7; it's a what-if range, not a probability. When the chance it reaches production is under 100%, a dashed line shows the risk-adjusted path. Hover for any month.</p>
         <div class="plot" id="ch-cash" role="img"></div>
       </div>
       <div class="chart">
@@ -515,7 +530,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <thead><tr><th>Platform</th><th>Model used</th><th>AI cost / mo</th><th>NPV</th><th>Payback</th></tr></thead>
           <tbody id="plat-cmp"></tbody>
         </table></div>
-        <p class="hint" style="margin-top:8px">Maintenance is the same for every platform. Hosting is added only on pay-per-token platforms; Copilot Studio and GitHub Copilot include it. A platform that can't do every action you turned on is marked instead of priced.</p>
+        <p class="hint" style="margin-top:8px">Each platform uses its own hosting figure: your value where you set one, otherwise an illustrative default (not a vendor price). Copilot Studio and GitHub Copilot include hosting. Maintenance, operations, licenses and external tools are the same everywhere. A platform that can't do every action you turned on is marked instead of priced or ranked.</p>
       </div>
     </div>
   </section>
@@ -553,20 +568,24 @@ voice cost     = minutes × (½ × $ audio in/min + ½ × $ audio out/min)
 Copilot Studio = credits per action × $ per credit
 action cost    = (above) × (1 + overhead) × (1 − your discount)
 GitHub Copilot = seats × seat price + max(0, usage − credits included with seats)
-net minutes    = volume × [success × (minutes saved − validating) − (1 − success) × remediating], at least 0, per action
-value / month  = Σ net minutes / 60 × rate × capture                                (time saved)
+net minutes    = Σ volume × [success × (minutes saved − validating) − (1 − success) × remediating]   (can be negative)
+value / month  = net hours × rate × capture if net hours ≥ 0, else net hours × rate   (time saved)
                = resolved × (current cost − human cost left)
-                 − not resolved × current cost × extra cost %                      (cost per outcome)
-other / month  = licenses + re-testing per year ÷ 12 + voice minutes × phone $/min
-build cost     = paid at month 0 (project start)
+                 − not resolved × current cost × extra cost %   (cost per outcome; can be negative)
+cost / outcome = (running cost + resolved × human cost left + not resolved × current cost × (1 + extra %)) ÷ all outcomes
+running / month= AI billed + hosting + technical maintenance + business operations + licenses
+                 + re-testing per year ÷ 12 + phone + external tools (fixed + usage-based)
+build cost     = paid at month 0, or evenly over months 1 to D
 months 1 to D  = project duration: no value and no running cost
-net(m)         = value(m) − AI cost(m) − hosting − maintenance − other, from go-live (month D + 1)
+net(m)         = value(m) − running cost(m), from go-live (month D + 1)
+usage-based    = AI, phone and usage-based external tools follow ramp-up; fixed costs are paid in full from go-live
+growth         = after ramp-up, volume, labor cost and operating cost grow at the advanced annual rates, compounded monthly
 volume ramps linearly to full over the ramp-up months after go-live
 ROI            = (total value − total cost incl. build) ÷ total cost, over the horizon from project start
 payback        = first month the cumulative net reaches 0, counted from project start
-risk-adj. NPV  = chance × NPV − (1 − chance) × build cost   (ROI and payback are shown "if launched")
-cases          = the same model with volume, value per result, AI cost, build cost, running cost
-                 and project duration each changed by the step 7 percentages</div>
+risk-adj. NPV  = chance × NPV + (1 − chance) × (− present value of the build spend)   (ROI and payback are shown "if launched")
+cases          = the same model with volume, savings per result (before validating, fixing and failure costs), AI cost,
+                 build cost, running cost and project duration each changed by the step 7 percentages</div>
     </details>
   </section>
 
@@ -580,6 +599,7 @@ cases          = the same model with volume, value per result, AI cost, build co
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
+        <li><b>1.5 · December 2026.</b> Losses now count: time or outcomes that cost more than they save lower the value instead of stopping at $0. Cost per outcome compares all outcomes before and after. Hosting is set per platform. New fields for external tools and APIs, business operations, build cost paid evenly over the project, and optional growth and escalation. One cost list feeds every total, chart and export. Clearer wording on benchmarks and scenario ranges.</li>
         <li><b>1.4 · December 2026.</b> Step 4 split into four steps (value, project costs, operating costs and timing, risk adjustments). Project duration delays value until go-live; time spent validating results and fixing errors is subtracted from time saved; failed outcomes cost extra; conservative and optimistic cases; ROI and payback labeled "if launched" when there's a risk it won't launch; no financial results when a platform can't do every action.</li>
         <li><b>1.3 · December 2026.</b> New AI Project Cost Calculator page: build a team, get suggested build hours, cost and duration, and send the build cost back into the ROI calculator.</li>
         <li><b>1.2 · December 2026.</b> Model comparison chart in step 3: capability against price, overall or by task, from independent public benchmarks (Epoch AI and LMArena) refreshed weekly. Model tiers for the recommendation now come from the same overall score.</li>
@@ -589,7 +609,7 @@ cases          = the same model with volume, value per result, AI cost, build co
     </details>
   </section>
 
-  <footer>AI Agent ROI Calculator 1.4 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
+  <footer>AI Agent ROI Calculator 1.5 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
 </div>
 <div id="report" aria-hidden="true"></div>
 
@@ -637,7 +657,7 @@ const SUPPORT = {
   openai: ["qa","rag","agent","doc","extract","image","voice","code"]
 };
 const NA_WHY = {image:"No image model", voice:"No real-time voice", code:"Not a coding tool", rag:"Not offered here", extract:"Not offered here", doc:"Not offered here", agent:"Not offered here", qa:"Not offered here"};
-const state = {platform:"foundry", model:{}, img:{}, voice:{}, mode:"time", template:"support", cacheTouched:false};
+const state = {platform:"foundry", model:{}, img:{}, voice:{}, hosting:{}, mode:"time", template:"support", cacheTouched:false};
 // Model tier each action needs, and why (our judgment, not vendor guidance)
 const TIERS = ["Fast", "Balanced", "Frontier"];
 const NEED = {
@@ -732,12 +752,19 @@ const HELP = {
   ramp: ["Months after go-live until the agent reaches full volume, as people adopt it and it's rolled out.", "Hosting and maintenance are paid in full from go-live but value builds slowly, so a longer ramp delays payback."],
   build: ["The sum of the build categories above. Change any category and the total updates.", "Paid up front. It's usually the biggest factor in payback for small or low-volume agents."],
   ...Object.fromEntries(BUILD_CATS.map(c => [c.id, c.help])),
-  platformMonthly: ["Monthly infrastructure besides the model: search index, storage, logging, gateways. Applies to pay-per-token platforms; Copilot Studio and GitHub Copilot include it.", "Raises running cost every month whatever the volume, so it matters most for low-volume agents."],
+  platformMonthly: ["Monthly infrastructure besides the model: search index, storage, logging, gateways. Applies to pay-per-token platforms; Copilot Studio and GitHub Copilot include it. Each platform starts at an illustrative default, not a vendor price, and keeps your own value if you change it.", "Raises running cost every month whatever the volume, so it matters most for low-volume agents."],
   licenses: ["Licenses the agent depends on that you'd buy because of it, such as Microsoft 365 Copilot seats for a waiver, a Copilot Studio tenant license, or a vector database plan. Leave at 0 if you already own them.", "Raises running cost every month whatever the volume."],
   retest: ["Model providers retire models every 12 to 18 months or so. Each time, you re-run your tests, adjust prompts and re-approve the agent on the new model. Enter the yearly cost.", "Spread evenly across months. Agents with strict accuracy or compliance needs cost more to re-test. 10 to 20% of the build cost a year is a reasonable starting point."],
   phone: ["Telephony charges for voice calls, such as phone numbers and per-minute calling through Azure Communication Services, Twilio or Amazon Connect. Charged on top of the AI voice model.", "Multiplies with voice minutes, so it only matters when the voice action is on. US calling is often around 1 to 2 cents a minute."],
   prodChance: ["How likely this agent is to make it into production at all. Many AI pilots stall in testing, security review or adoption.", "If it doesn't launch, you lose the build cost and get no value. NPV is shown risk-adjusted when this is below 100%. 50 to 80% is realistic for a first agent; 90%+ for a proven pattern."],
-  maint: ["People time to keep the agent working: prompt and knowledge updates, quality checks, monitoring and support.", "Raises running cost every month. Budget for it; agents drift as data and policies change."],
+  ops: ["Ongoing business-side effort the agent needs: content and knowledge owners, approvals and governance, an exception queue, compliance review, reporting.", "Raises running cost every month. Don't include per-result checking or fixing: step 4 already subtracts that from time saved."],
+  extFixed: ["Fixed monthly fees for services the agent calls that aren't in the model price or hosting, such as a CRM or ERP API plan, OCR or document service, search or vector database plan, or workflow tool subscription.", "Raises running cost every month whatever the volume. Don't repeat anything already in hosting, licenses or Copilot Credits."],
+  extVar: ["Per-use charges for those services at full volume, such as per-transaction API fees, OCR per page, workflow runs, SMS or email sends, or third-party API calls. Enter the monthly total at full volume.", "Grows with volume and ramps up with adoption. Phone calling has its own field."],
+  buildPhase: ["When the build cost is paid. Up front puts it all at project start. Evenly spreads it across the project months.", "Doesn't change the total or ROI. Spreading it raises NPV slightly, because money spent later is worth less today. Payback still counts from project start."],
+  growVol: ["Expected yearly change in interactions and outcomes after the agent reaches full use.", "Grows both value and usage-based costs. Matters most for horizons of three years or more."],
+  growRate: ["Expected yearly rise in loaded labor cost, such as pay rises. In cost-per-outcome mode it raises today's cost per outcome.", "Raises value each year after ramp-up."],
+  growCost: ["Expected yearly change in AI, hosting, tools, licenses and maintenance costs. AI prices often fall; other costs usually rise.", "Raises or lowers running cost each year after ramp-up."],
+  maint: ["Technical people time to keep the agent working: prompt and knowledge updates, evaluations, monitoring and support.", "Raises running cost every month. Budget for it; agents drift as data and policies change."],
   overhead: ["Extra AI usage beyond the normal path: retries, safety checks, evaluation runs and test traffic.", "Multiplies AI cost. 10 to 25% is typical; more for complex multi-step agents."],
   discount: ["Your negotiated discount off the vendor's list prices from an enterprise agreement, committed spend, nonprofit, education or government program.", "Lowers AI and seat costs by that share. It doesn't change build cost, hosting or maintenance."],
   horizon: ["How many months to include in ROI and NPV, counted from the start of the project. Match it to the expected life of the agent before a major rebuild.", "Longer horizons favor agents with high build costs and steady monthly value."],
@@ -787,7 +814,9 @@ function inputs(){
     discount:Math.min(100, Math.max(0, num("discount")))/100, horizon:Math.max(1, Math.round(num("horizon"))), disc:num("disc")/100,
     ghseats:num("ghseats"), ghplan:$("ghplan").value, m365:$("m365lic").checked,
     outLabel:$("outLabel").value.trim() || "outcome", outCount:num("outCount"), outCost:num("outCost"), outResolved:Math.min(100, Math.max(0, num("outResolved")))/100, outResidual:num("outResidual"), outFail:num("outFail")/100,
-    duration:Math.max(0, Math.round(num("duration"))), review:num("review"), remediate:num("remediate")};
+    duration:Math.max(0, Math.round(num("duration"))), review:num("review"), remediate:num("remediate"),
+    ops:num("ops"), extFixed:num("extFixed"), extVar:num("extVar"), buildPhase:$("buildPhase").value,
+    growVol:num("growVol")/100, growRate:num("growRate")/100, growCost:num("growCost")/100};
 }
 
 // Cost of one interaction of action a on platform pid with model m (text), im (image), vm (voice)
@@ -871,53 +900,88 @@ function renderModels(pid, pk){
   if (imgOn && pk.im !== r.im) changed.push(`image model ${pk.im.name}`);
   if (voiceOn && pk.vm !== r.vm) changed.push(`voice model ${pk.vm.name}`);
   if (state.cacheTouched && num("cache") !== recCache()) changed.push(`cached input ${num("cache")}%`);
-  $("model-rec").innerHTML = `<span><b>Cost-optimized pick: ${esc(r.m ? r.m.name : "none")}</b> (${r.tier} tier). Of the models rated capable enough for everything this agent does, this one costs the least. Ratings come from independent benchmarks, not vendor product names. Move up a tier only if a pilot shows it isn't accurate enough. You can change any choice below.</span>
+  $("model-rec").innerHTML = `<span><b>Cost-optimized candidate: ${esc(r.m ? r.m.name : "none")}</b> (${r.tier} tier). Of the models whose public benchmark scores put them in the tier this agent's work needs, this one costs the least. Benchmarks are directional: they can't show that a model will reach your success rate on your work. Validate accuracy, tool reliability, latency, safety, regional availability and total cost with a pilot on representative tasks. You can change any choice below.</span>
     <ul>${items.join("")}</ul>
     ${changed.length ? `<span class="override">You've chosen ${esc(changed.join(", "))} instead.<button type="button" id="use-rec">Use recommended</button></span>` : ""}`;
   if ($("use-rec")) $("use-rec").onclick = () => { delete state.model[pid]; delete state.img[pid]; delete state.voice[pid]; state.cacheTouched = false; render(); };
 }
 
+// Monthly hosting for a platform: the user's own value for that platform if they set one, else the platform's illustrative default
+const defHost = pid => plat(pid).billing === "tokens" ? (plat(pid).defaultPlatformMonthly ?? 0) : 0;
+const hostFor = (pid, p) => plat(pid).billing !== "tokens" ? 0 : pid === state.platform ? p.platformMonthly : (state.hosting[pid] ?? defHost(pid));
+
 function scenario(pid, p, override){
   const {m, im, vm} = override || pickModels(pid);
   const pl = plat(pid);
+  // Case multipliers (1 for the base case). kVal scales the savings per result, before validation, remediation and failure costs.
   const kVol = p.kVol ?? 1, kVal = p.kVal ?? 1, kAI = p.kAI ?? 1, kFix = p.kFix ?? 1;
   const rows = ACTIONS.map(a => { const u = unitCost(a, pid, m, im, vm, p); return {a, u: u === null ? null : u * kAI, vol: a.on && u !== null ? a.vol * kVol : 0}; });
-  let ai = rows.reduce((s, r) => s + (r.u ?? 0) * r.vol, 0);
-  const resolved = p.outCount * kVol * p.outResolved;
-  // Time saved, per action: minutes saved on successes, minus validating each success and remediating each failure (never below 0)
-  const succ = Math.min(1, p.success * (p.kSucc ?? 1));
-  const tm = rows.map(r => { const gross = r.vol * succ * r.a.saved, review = r.vol * succ * p.review, fix = r.vol * (1 - succ) * p.remediate;
-    return {r, gross, review, fix, net: Math.max(0, gross - review - fix)}; });
-  const hrs = tm.reduce((s, x) => s + x.net, 0) / 60, grossHrs = tm.reduce((s, x) => s + x.gross, 0) / 60;
-  // Cost per outcome: savings on resolved outcomes, minus the extra cost of handing off or fixing the ones it doesn't resolve
-  const failCost = (p.outCount * kVol - resolved) * p.outCost * p.outFail;
-  const value = kVal * (state.mode === "outcome" ? Math.max(0, resolved * Math.max(0, p.outCost - p.outResidual) - failCost)
-    : hrs * p.rate * p.capture);
+  const ai = rows.reduce((s, r) => s + (r.u ?? 0) * r.vol, 0);
   const vol = rows.reduce((s, r) => s + r.vol, 0);
-  let seats = 0;
+  // Time saved, per action (signed): minutes saved on successes, minus validating each success and remediating each failure.
+  // An action that creates more work than it saves counts against the total.
+  const succ = Math.min(1, p.success);
+  const tm = rows.map(r => { const gross = r.vol * succ * r.a.saved * kVal, review = r.vol * succ * p.review, fix = r.vol * (1 - succ) * p.remediate;
+    return {r, gross, review, fix, net: gross - review - fix}; });
+  const hrs = tm.reduce((s, x) => s + x.net, 0) / 60, grossHrs = tm.reduce((s, x) => s + x.gross, 0) / 60;
+  // Value capture discounts saved time; added work is charged in full at the labor rate.
+  const timeValue = hrs >= 0 ? hrs * p.rate * p.capture : hrs * p.rate;
+  // Cost per outcome (signed): savings on resolved outcomes, minus the extra cost of the ones it doesn't resolve
+  const outN = p.outCount * kVol, resolved = outN * p.outResolved, unresolved = outN - resolved;
+  const saveResolved = resolved * (p.outCost - p.outResidual) * kVal, failCost = unresolved * p.outCost * p.outFail;
+  const value = state.mode === "outcome" ? saveResolved - failCost : timeValue;
+  // Monthly operating cost ledger at full volume (before growth and escalation)
   const ghSeat = pl.seatPrices ? pl.seatPrices[p.ghplan] * (1 - p.discount) : 0;
-  if (pl.billing === "tokens+seat") seats = p.ghseats * ghSeat;
-  const hosting = (pl.billing === "tokens" ? p.platformMonthly : 0) * kFix;
-  const voiceRow = rows.find(r => r.a.id === "voice"), phoneFull = voiceRow && voiceRow.vol ? voiceRow.vol * voiceRow.a.minutes * p.phone : 0;
-  const fixedOther = (p.licenses + p.retest / 12) * kFix, maint = p.maint * kFix;
-  // month-by-month: build cost at the start, nothing during the project, then running costs from go-live and value ramping up
-  const r = Math.pow(1 + p.disc, 1/12) - 1, build = p.build * (p.kBuild ?? 1), dur = Math.round(p.duration * (p.kDur ?? 1));
-  let cum = -build, npv = cum, totC = build, totB = 0, payback = null;
-  const series = [cum];
+  const seats = pl.billing === "tokens+seat" ? p.ghseats * ghSeat : 0;
+  const billedAt = use => pl.billing === "tokens+seat" ? seats + Math.max(0, use - p.ghseats * ghSeat) : use;
+  const aiBilled = billedAt(ai);
+  const hosting = hostFor(pid, p) * kFix;
+  const voiceRow = rows.find(r => r.a.id === "voice"), phoneFull = (voiceRow && voiceRow.vol ? voiceRow.vol * voiceRow.a.minutes * p.phone : 0) * kFix;
+  const maint = p.maint * kFix, ops = p.ops * kFix, licenses = p.licenses * kFix, retestMo = p.retest / 12 * kFix;
+  const extFixed = p.extFixed * kFix, extVar = vol ? p.extVar * kVol * kFix : 0;
+  const ledger = [
+    {k: pl.billing === "tokens+seat" ? "AI (seats + usage beyond what seats include)" : pl.billing === "credits" ? "AI (Copilot Credits)" : "AI usage", v: aiBilled, g: "ai"},
+    ...(pl.billing === "tokens" ? [{k: "Hosting and platform", v: hosting, g: "host"}] : []),
+    {k: "Technical maintenance", v: maint, g: "maint"},
+    ...(ops ? [{k: "Business operations and oversight", v: ops, g: "maint"}] : []),
+    ...(licenses ? [{k: "Required licenses", v: licenses, g: "other"}] : []),
+    ...(retestMo ? [{k: "Model upgrade re-testing (yearly ÷ 12)", v: retestMo, g: "other"}] : []),
+    ...(phoneFull ? [{k: "Phone charges", v: phoneFull, g: "other"}] : []),
+    ...(extFixed ? [{k: "External tools and APIs, fixed", v: extFixed, g: "other"}] : []),
+    ...(extVar ? [{k: "External tools and APIs, usage-based", v: extVar, g: "other"}] : [])];
+  const monthly = ledger.reduce((s, x) => s + x.v, 0);
+  const fixedMo = hosting + maint + ops + licenses + retestMo + extFixed, varMo = phoneFull + extVar; // varMo follows volume
+  const other = licenses + retestMo + phoneFull + extFixed + extVar;
+  // Month by month. Build spend: all at month 0, or evenly across the project months. Nothing runs or earns during the project.
+  // From go-live: volume ramps up; after ramp-up, volume, labor rates and costs grow at the advanced rates (compounded monthly).
+  const r = Math.pow(1 + p.disc, 1/12) - 1, build = p.build * (p.kBuild ?? 1), dur = Math.max(0, Math.round(p.duration * (p.kDur ?? 1)));
+  const phased = p.buildPhase === "even" && dur > 0;
+  const g = x => Math.pow(1 + x, 1/12) - 1, gV = g(p.growVol), gR = g(p.growRate), gC = g(p.growCost);
+  let cum = phased ? 0 : -build, npv = cum, failNpv = cum, totC = phased ? 0 : build, totB = 0, payback = null;
+  const series = [cum], failSeries = [cum];
   for (let mo = 1; mo <= p.horizon; mo++) {
-    if (mo <= dur) { series.push(cum); continue; }
-    const k = p.ramp > 0 ? Math.min(1, (mo - dur) / p.ramp) : 1;
-    const use = ai * k;
-    const billed = pl.billing === "tokens+seat" ? seats + Math.max(0, use - p.ghseats * ghSeat) : use;
-    const cost = billed + hosting + maint + fixedOther + phoneFull * k, ben = value * k;
-    totC += cost; totB += ben; cum += ben - cost; npv += (ben - cost) / Math.pow(1 + r, mo); series.push(cum);
+    const df = Math.pow(1 + r, mo);
+    if (mo <= dur) {
+      const spend = phased ? build / dur : 0;
+      cum -= spend; totC += spend; npv -= spend / df; failNpv -= spend / df;
+      series.push(cum); failSeries.push(cum); continue;
+    }
+    failSeries.push(failSeries[failSeries.length - 1]);
+    const k = p.ramp > 0 ? Math.min(1, (mo - dur) / p.ramp) : 1, t = Math.max(0, mo - dur - p.ramp);
+    const fv = Math.pow(1 + gV, t), fr = Math.pow(1 + gR, t), fc = Math.pow(1 + gC, t);
+    const cost = billedAt(ai * k * fv * fc) + (fixedMo + varMo * k * fv) * fc;
+    const ben = value * k * fv * fr;
+    totC += cost; totB += ben; cum += ben - cost; npv += (ben - cost) / df; series.push(cum);
     if (payback === null && cum >= 0) payback = mo;
   }
-  const aiBilled = pl.billing === "tokens+seat" ? seats + Math.max(0, ai - p.ghseats * ghSeat) : ai;
   const missing = rows.filter(r => r.a.on && r.u === null).map(r => r.a.name);
-  const other = fixedOther + phoneFull;
-  const npvRisk = p.prodChance * npv + (1 - p.prodChance) * -build;
-  return {missing, rows, ai, aiBilled, seats, hosting, maint, other, phoneFull, value, vol, resolved, failCost, tm, hrs, grossHrs, build, dur, npv, npvRisk, roi:totC ? (totB - totC)/totC : 0, payback, totB, totC, series, m, im, vm};
+  // If it never launches, the build spend is lost (valued when it's spent) and there's no value
+  const npvRisk = p.prodChance * npv + (1 - p.prodChance) * failNpv;
+  // Comparable cost per outcome, across all outcomes, at full volume, excluding the one-time build
+  const postAI = monthly + resolved * p.outResidual + unresolved * p.outCost * (1 + p.outFail);
+  const perOutcome = outN > 0 ? postAI / outN : null;
+  return {missing, rows, ai, aiBilled, seats, hosting, maint, ops, other, phoneFull, extFixed, extVar, ledger, monthly, value, vol, resolved, unresolved, outN, saveResolved, failCost, postAI, perOutcome,
+    tm, hrs, grossHrs, timeValue, build, dur, phased, npv, failNpv, npvRisk, roi: totC ? (totB - totC) / totC : 0, payback, totB, totC, series, failSeries, m, im, vm};
 }
 
 function render(){
@@ -933,7 +997,8 @@ function render(){
   const credits = pl.billing === "credits";
   $("model-pick").hidden = credits; $("model-cs").hidden = !credits;
   $("platformMonthly").closest(".row").style.opacity = pl.billing === "tokens" ? 1 : .45;
-  $("hosting-sub").textContent = pl.billing === "tokens" ? "Search index, storage, monitoring" : `Included in ${pl.name}; not added`;
+  if (pl.billing === "tokens") $("platformMonthly").value = state.hosting[pid] ?? defHost(pid);
+  hostSub();
 
 
   const S = scenario(pid, p, pk);
@@ -978,7 +1043,8 @@ function renderNotes(S, p){
   const h = m => (m / 60).toLocaleString("en-US", {maximumFractionDigits: 0});
   const sp = Math.round(p.success * 100), ex = 10, per = p.success * (ex - p.review) - (1 - p.success) * p.remediate;
   const g = S.tm.reduce((s, x) => s + x.gross, 0), rv = S.tm.reduce((s, x) => s + x.review, 0), fx = S.tm.reduce((s, x) => s + x.fix, 0);
-  const low = S.tm.filter(x => x.gross > 0 && x.net < x.gross * 0.4).map(x => `${x.r.a.name} (keeps ${Math.round(x.net / x.gross * 100)}%)`);
+  const neg = S.tm.filter(x => x.r.vol > 0 && x.net < 0).map(x => x.r.a.name);
+  const low = S.tm.filter(x => x.gross > 0 && x.net >= 0 && x.net < x.gross * 0.4).map(x => `${x.r.a.name} (keeps ${Math.round(x.net / x.gross * 100)}%)`);
   $("net-explain").innerHTML = `<b>How time saved is worked out.</b> Each successful result saves its minutes, minus the time someone spends validating it. Each failed result saves nothing, and someone spends time remediating it. So net time saved is less than the gross minutes saved in step 1.
     <div class="calc">Example: an action that saves ${ex} min, at ${sp}% success
   ${sp}% × (${ex} − ${p.review} validating) − ${100 - sp}% × ${p.remediate} remediating = ${per.toFixed(1)} min per item, not ${ex}
@@ -987,19 +1053,26 @@ Your actions, per month at full volume
   Gross time saved        ${h(g)} hrs
   − Validating results    ${h(rv)} hrs
   − Remediating errors    ${h(fx)} hrs
-  = Net hours saved       ${h(S.hrs * 60)} hrs  → × $${p.rate}/hr × ${Math.round(p.capture * 100)}% capture = ${fmt$(S.hrs * p.rate * p.capture)} / month</div>` +
+  = Net hours saved       ${h(S.hrs * 60)} hrs  → ${S.hrs >= 0 ? `× $${p.rate}/hr × ${Math.round(p.capture * 100)}% capture` : `× $${p.rate}/hr, in full`} = ${fmt$(S.timeValue)} / month</div>
+    <p style="margin:6px 0 0">Value capture only discounts time saved. If an action creates more work than it saves, that extra work is charged in full at the labor rate and counts against the other actions.</p>` +
+    (neg.length ? `<p style="margin:6px 0 0"><b>Check:</b> ${esc(neg.join(", "))} ${neg.length > 1 ? "create" : "creates"} more work than ${neg.length > 1 ? "they save" : "it saves"}, which lowers the total. Raise minutes saved or success rate, or turn it off.</p>` : "") +
     (low.length ? `<p style="margin:6px 0 0"><b>Check:</b> validating and fixing use up most of the time saved on ${esc(low.join(", "))}. Raise its minutes saved or success rate, or turn it off if that's realistic.</p>` : "");
   // Cost per outcome: outcomes and step 1 interactions should describe the same work
   const ow = [], act = ACTIONS.filter(a => a.on).reduce((s, a) => s + a.vol, 0);
   if (act && p.outCount > act * 1.25) ow.push(`You have ${Math.round(p.outCount).toLocaleString()} ${esc(p.outLabel)}s a month but only ${act.toLocaleString()} agent interactions in step 1. Each one the agent handles needs at least one interaction, so AI cost is probably understated. Raise the volumes in step 1, or lower outcomes per month.`);
   else if (act && act > p.outCount * 4) ow.push(`Step 1 has ${act.toLocaleString()} agent interactions a month, about ${Math.round(act / Math.max(1, p.outCount))} per ${esc(p.outLabel)}. Check that the volumes in step 1 and outcomes per month describe the same work.`);
-  if (state.mode === "outcome" && S.failCost > 0 && S.value === 0) ow.push(`The extra cost of outcomes the agent doesn't resolve is larger than the savings on the ones it does, so value is $0.`);
+  if (state.mode === "outcome" && S.value < 0) ow.push(`The extra cost of outcomes the agent doesn't resolve (${fmt$(S.failCost)} a month) is more than the savings on the ones it does (${fmt$(S.saveResolved)}), so the agent loses money before any AI cost.`);
   $("out-warn").hidden = !ow.length; $("out-warn").innerHTML = ow.join(" ");
   const dw = p.duration >= p.horizon ? `The project takes ${p.duration} months, the whole ${p.horizon}-month horizon, so there's no live period to earn value. Lengthen the horizon in step 6.`
     : p.horizon - p.duration <= p.ramp ? `Only ${p.horizon - p.duration} live months fit in the ${p.horizon}-month horizon, and ramp-up takes ${p.ramp}. Consider a longer horizon in step 6.` : "";
   $("dur-warn").hidden = !dw; $("dur-warn").textContent = dw;
 }
 
+function hostSub(){
+  const pid = state.platform, pl = plat(pid);
+  $("hosting-sub").innerHTML = pl.billing !== "tokens" ? `Included in ${esc(pl.name)}; not added`
+    : `Illustrative default for ${esc(pl.name)}: ${fmt$(defHost(pid))}` + (state.hosting[pid] !== undefined && state.hosting[pid] !== defHost(pid) ? ` <button type="button" class="linkbtn" id="host-reset">Reset</button>` : "");
+}
 function renderResults(){
   if (!state.cacheTouched) $("cache").value = recCache();
   const p = inputs(), pid = state.platform, pl = plat(pid), pk = pickModels(pid);
@@ -1014,11 +1087,11 @@ function renderResults(){
   });
   $("r-title").textContent = `${pl.name}${pl.billing === "credits" ? "" : " · " + (pk.m ? pk.m.name : "")}`;
   $("t-run").textContent = fmt$(S.aiBilled);
-  const monthlyCostAll = S.aiBilled + S.hosting + p.maint + S.other;
+  const inc0 = S.missing.length > 0;
   if (state.mode === "outcome") {
-    $("t-unit-k").textContent = "Per " + p.outLabel;
-    $("t-unit").textContent = S.resolved ? fmtUnit(monthlyCostAll / S.resolved + p.outResidual) : "—";
-    $("t-unit-sub").textContent = `with the agent, vs ${fmtUnit(p.outCost)} today`;
+    $("t-unit-k").textContent = "Cost per " + p.outLabel;
+    $("t-unit").textContent = !inc0 && S.perOutcome !== null ? fmtUnit(S.perOutcome) : "—";
+    $("t-unit-sub").textContent = inc0 ? "Not calculable: incomplete" : `all ${p.outLabel}s, with the agent, vs ${fmtUnit(p.outCost)} today; running cost, excl. build`;
   } else {
     $("t-unit-k").textContent = "Per interaction";
     $("t-unit").textContent = S.vol ? fmtUnit(S.ai / S.vol) : "—";
@@ -1049,19 +1122,20 @@ function renderResults(){
   } else {
     const hrs = S.hrs;
     $("t-hrs-k").textContent = "Net hours saved"; $("t-hrs").textContent = Math.round(hrs).toLocaleString();
-    $("t-hrs-sub").textContent = `per month after validating and fixing, about ${(hrs / 160).toFixed(1)} full-time staff`;
-    $("t-cap-k").textContent = "Value captured"; $("t-cap").textContent = Math.round(hrs * p.capture).toLocaleString() + " hrs";
-    $("t-cap-sub").textContent = `${Math.round(p.capture * 100)}% of saved time turned into real output`;
+    $("t-hrs-sub").textContent = hrs >= 0 ? `per month after validating and fixing, about ${(hrs / 160).toFixed(1)} full-time staff` : "per month: validating and fixing take more time than the agent saves";
+    $("t-cap-k").textContent = "Value captured"; $("t-cap").textContent = Math.round(hrs >= 0 ? hrs * p.capture : hrs).toLocaleString() + " hrs";
+    $("t-cap-sub").textContent = hrs >= 0 ? `${Math.round(p.capture * 100)}% of saved time turned into real output` : "added work is counted in full";
   }
   renderNotes(S, p);
-  const monthlyCost = S.aiBilled + S.hosting + p.maint + S.other;
+  const monthlyCost = S.monthly;
   const aiShare = monthlyCost ? S.aiBilled / monthlyCost : 0;
   let v;
   if (!S.vol && !S.missing.length) v = `<span class="chip c-Medium">No actions</span><span>Turn on at least one action this platform supports.</span>`;
   else if (S.missing.length) v = `<span class="chip c-Medium">Incomplete</span><span>${esc(pl.name)} can't do: ${esc(S.missing.join(", "))}. Those actions can't be costed, so value, ROI, NPV and payback aren't shown. Pick another platform or turn them off.</span>`;
-  else if (S.npv < 0) v = `<span class="chip c-Low">Not viable</span><span>Running costs of ${fmt$(monthlyCost)} a month are more than the ${fmt$(S.value)} of value. Raise volume, cut build cost, or pick a cheaper model.</span>`;
+  else if (S.value <= 0) v = `<span class="chip c-Low">Not viable</span><span>${state.mode === "outcome" ? "Handing off or fixing the outcomes it doesn't resolve costs more than it saves on the ones it does" : "Validating and fixing results take more people time than the agent saves"}, before any running cost. Improve the success rate, or narrow the agent to work it does well.</span>`;
+  else if (S.npv < 0) v = `<span class="chip c-Low">Not viable</span><span>Running costs of ${fmt$(monthlyCost)} a month against ${fmt$(S.value)} of value don't recover the build cost within ${p.horizon} months. Raise volume, cut build cost, or pick a cheaper model.</span>`;
   else if (S.payback !== null && S.payback > p.horizon * 0.6) v = `<span class="chip c-Medium">Slow payback</span><span>Pays back in ${S.payback} months. Run a pilot to confirm minutes saved before committing.</span>`;
-  else if (state.mode === "outcome") v = `<span class="chip c-High">Strong case</span><span>Each ${esc(p.outLabel)} the agent resolves costs about ${fmtUnit(monthlyCost / Math.max(1, S.resolved) + p.outResidual)} all-in, against ${fmtUnit(p.outCost)} today. Pays back in ${fmtPay(S.payback).toLowerCase()}.</span>`;
+  else if (state.mode === "outcome") v = `<span class="chip c-High">Strong case</span><span>Across all ${esc(p.outLabel)}s, each costs about ${fmtUnit(S.perOutcome ?? 0)} to run with the agent, against ${fmtUnit(p.outCost)} today. Pays back in ${fmtPay(S.payback).toLowerCase()}.</span>`;
   else v = `<span class="chip c-High">Strong case</span><span>Pays back in ${fmtPay(S.payback).toLowerCase()}. AI usage is ${Math.round(aiShare*100)}% of running cost${aiShare < 0.3 ? ", so model choice matters less than volume and build cost" : ", so model choice has a big effect on cost"}.</span>`;
   if (p.prodChance < 1 && S.vol && !S.missing.length) v = v.replace(/<\/span>$/, ` Allowing for a ${Math.round(p.prodChance*100)}% chance of reaching production, expected NPV is ${fmt$(S.npvRisk)}.</span>`);
   const CS = cases(pid, p, pk); CS[1][1] = S;
@@ -1070,17 +1144,13 @@ function renderResults(){
   $("verdict").innerHTML = v;
   $("co-npv-h").textContent = risk ? "Risk-adj. NPV" : "NPV"; $("co-roi-h").textContent = risk ? "ROI if launched" : "ROI"; $("co-pay-h").textContent = risk ? "Payback if launched" : "Payback";
   $("cases-out").innerHTML = CS.map(([n, c], i) => `<tr class="${i === 1 ? "base" : ""}"><td>${n}</td>${inc ? `<td colspan="3" style="text-align:center">Not calculable</td>` : `<td class="${(risk ? c.npvRisk : c.npv) >= 0 ? "pos" : "neg"}">${fmt$(risk ? c.npvRisk : c.npv)}</td><td>${fmtPct(c.roi)}</td><td>${fmtPay(c.payback)}</td>`}</tr>`).join("");
-  const br = [["AI usage", S.ai]];
-  if (pl.billing === "tokens+seat") br.push([`${p.ghseats} ${p.ghplan} seats (include ${fmt$(p.ghseats * pl.seatPrices[p.ghplan] * (1 - p.discount))} of usage)`, S.seats], ["Billed for AI (seats + usage above included)", S.aiBilled]);
-  if (pl.billing === "tokens") br.push(["Hosting and platform", S.hosting]);
-  br.push(["Maintenance", p.maint]);
-  if (p.licenses) br.push(["Required licenses", p.licenses]);
-  if (p.retest) br.push(["Model upgrade re-testing (yearly cost ÷ 12)", p.retest / 12]);
-  if (S.phoneFull) br.push(["Phone charges", S.phoneFull]);
-  br.push(["Total running cost / month", monthlyCost], ["Value / month", S.value], ["Net / month", S.value - monthlyCost]);
+  // One ledger: every row here, the total, the charts, the PDF and the comparison come from the same scenario figures
+  const br = S.ledger.map(x => [x.k, x.v]);
+  const note = pl.billing === "tokens+seat" ? `GitHub Copilot: ${p.ghseats} ${p.ghplan} seats at ${fmt$(S.seats)} include ${fmt$(S.seats)} of usage; raw model usage is ${fmt$(S.ai)}.` : "";
+  br.push(["Total running cost / month", monthlyCost], ["Value / month", inc ? null : S.value], ["Net / month", inc ? null : S.value - monthlyCost]);
   drawCharts(S, p, pid, pk);
   renderCompare(pid, pk);
-  $("breakdown").innerHTML = br.map(([k, val], i) => `<tr${i >= br.length - 3 ? ' style="font-weight:600"' : ""}><td>${esc(k)}</td><td class="${i === br.length - 1 ? (val >= 0 ? "pos" : "neg") : ""}">${fmt$(val)}</td></tr>`).join("");
+  $("breakdown").innerHTML = br.map(([k, val], i) => `<tr${i >= br.length - 3 ? ' style="font-weight:600"' : ""}><td>${esc(k)}</td><td class="${i === br.length - 1 && val !== null ? (val >= 0 ? "pos" : "neg") : ""}">${val === null ? "Not calculable" : fmt$(val)}</td></tr>`).join("") + (note ? `<tr><td colspan="2" style="white-space:normal;color:var(--ink-2);font-size:12px">${esc(note)}</td></tr>` : "");
 
   // model comparison
   if (pl.billing === "credits") {
@@ -1129,7 +1199,7 @@ function cashSVG(series, payback, W, H, pal, mini, risk, ext = {}){
   if (!mini && (risk || ext.band)) {
     const nar = W < 480, items = [["line", pal.s1, risk ? (nar ? "If it launches" : "Your inputs, if it launches") : "Your inputs"]];
     if (risk) items.push(["dash", pal.s2, nar ? `Risk-adjusted (${Math.round(risk.chance * 100)}%)` : `Risk-adjusted (${Math.round(risk.chance * 100)}% chance of launch)`]);
-    if (ext.band) items.push(["band", pal.s1, nar ? "Case range" : "Conservative to optimistic"]);
+    if (ext.band) items.push(["band", pal.s1, nar ? "Scenario range" : "Scenario range (your assumptions)"]);
     let lx = pl + 8, ly = 6;
     items.forEach(([kind, c, label]) => { const w = 28 + label.length * 6.7 + 18;
       if (lx + w > W - pr && lx > pl + 8) { lx = pl + 8; ly += 15; }
@@ -1248,17 +1318,26 @@ function barsSVG(items, W, pal, color){
 
 function chartData(S, p, pid, pk){
   const pl = plat(pid);
-  const parts = [{k: pl.billing === "tokens+seat" ? "AI (seats + usage)" : "AI usage", v: S.aiBilled, c: "s1"}, {k: "Hosting", v: S.hosting, c: "s2"}, {k: "Maintenance", v: S.maint, c: "s3"}, {k: "Licenses, re-testing, phone", v: S.other, c: "s4"}];
+  const sum = gr => S.ledger.filter(x => x.g === gr).reduce((s, x) => s + x.v, 0);
+  const parts = [{k: pl.billing === "tokens+seat" ? "AI (seats + usage)" : "AI usage", v: sum("ai"), c: "s1"}, {k: "Hosting", v: sum("host"), c: "s2"}, {k: "Maintenance and operations", v: sum("maint"), c: "s3"}, {k: "Licenses, tools, phone, re-testing", v: sum("other"), c: "s4"}];
   const acts = S.rows.filter(r => r.a.on && r.u !== null).map(r => ({k: r.a.name, v: r.u * r.vol}));
   return {parts, acts};
 }
 // Expected cumulative net allowing for the chance the agent never launches (then only the build cost is lost)
-const riskSeries = (S, p) => p.prodChance < 1 ? {chance: p.prodChance, s: S.series.map(v => p.prodChance * v + (1 - p.prodChance) * S.series[0])} : null;
+const riskSeries = (S, p) => p.prodChance < 1 ? {chance: p.prodChance, s: S.series.map((v, m) => p.prodChance * v + (1 - p.prodChance) * S.failSeries[m])} : null;
 const cashExt = (S, p, pid, pk) => { const c = cases(pid, p, pk); return {dur: S.dur, band: S.missing.length ? null : {lo: c[0][1].series, hi: c[2][1].series}}; };
 function drawCharts(S, p, pid, pk){
   const P_ = PAL_SCREEN, d = chartData(S, p, pid, pk), parts = d.parts.map(x => ({...x, c: P_[x.c]}));
   $("mini-h").textContent = p.horizon;
   const risk = riskSeries(S, p), ext = cashExt(S, p, pid, pk);
+  if (S.missing.length) {
+    // Incomplete scope: no cash flow, value or payback is drawn
+    const msg = `<p class="hint" style="padding:16px 0">Not calculable: ${esc(plat(pid).name)} can't do ${esc(S.missing.join(", "))}.</p>`;
+    $("ch-mini").innerHTML = msg; $("ch-cash").innerHTML = msg; $("ch-mini").setAttribute("aria-label", "Not calculable"); $("ch-cash").setAttribute("aria-label", "Not calculable");
+    $("lg-cv").innerHTML = legendHTML(parts); $("ch-cv").innerHTML = costValueSVG(parts, 0, widthOf($("ch-cv")), P_);
+    $("ch-act").innerHTML = barsSVG(d.acts, widthOf($("ch-act")), P_, P_.s1);
+    return;
+  }
   const mini = cashSVG(S.series, S.payback, widthOf($("ch-mini")), 84, P_, true, risk, ext);
   $("ch-mini").innerHTML = mini.svg; $("ch-mini").setAttribute("aria-label", `Cumulative net: ${fmt$(S.series[0])} at start, ${fmt$(S.series[S.series.length - 1])} after ${p.horizon} months; payback ${fmtPay(S.payback)}`);
   const cash = cashSVG(S.series, S.payback, widthOf($("ch-cash")), 240, P_, false, risk, ext);
@@ -1399,14 +1478,17 @@ $("complex").addEventListener("change", render);
 BUILD_IDS.forEach(id => $(id).addEventListener("input", () => { sumBuild(); renderResults(); }));
 CASE_IDS.forEach(id => $(id).addEventListener("input", renderResults));
 $("cases-reset").onclick = () => { resetCases(); renderResults(); };
-["cache","rate","success","capture","ramp","platformMonthly","maint","licenses","retest","phone","prodChance","overhead","discount","horizon","disc","ghseats","outLabel","outCount","outCost","outResolved","outResidual","outFail","duration","review","remediate"].forEach(id => $(id).addEventListener("input", renderResults));
+["cache","rate","success","capture","ramp","platformMonthly","maint","licenses","retest","phone","prodChance","overhead","discount","horizon","disc","ghseats","outLabel","outCount","outCost","outResolved","outResidual","outFail","duration","review","remediate","ops","extFixed","extVar","growVol","growRate","growCost"].forEach(id => $(id).addEventListener("input", renderResults));
+$("buildPhase").addEventListener("change", renderResults);
+$("platformMonthly").addEventListener("input", () => { state.hosting[state.platform] = num("platformMonthly"); hostSub(); });
+$("hosting-sub").addEventListener("click", e => { if (e.target.id === "host-reset") { delete state.hosting[state.platform]; render(); } });
 // ---- Share link: every input packed into the URL hash (never sent to a server) ----
-const INPUT_IDS = ["cache","rate","success","capture","ramp","build",...BUILD_IDS,"platformMonthly","maint","licenses","retest","phone","prodChance","overhead","discount","horizon","disc","ghseats","ghplan","outLabel","outCount","outCost","outResolved","outResidual","outFail","duration","review","remediate",...CASE_IDS];
+const INPUT_IDS = ["cache","rate","success","capture","ramp","build",...BUILD_IDS,"platformMonthly","maint","licenses","retest","phone","prodChance","overhead","discount","horizon","disc","ghseats","ghplan","outLabel","outCount","outCost","outResolved","outResidual","outFail","duration","review","remediate","ops","extFixed","extVar","buildPhase","growVol","growRate","growCost",...CASE_IDS];
 const ACT_KEYS = ["on","vol","saved","calls","tin","tout","pages","tinPage","toutPage","images","minutes","toolActions"];
 function snapshot(){
   const acts = {};
   ACTIONS.forEach(a => { const d = {}; ACT_KEYS.forEach(k => { if (a[k] !== undefined && a[k] !== a.base[k]) d[k] = a[k]; }); if (Object.keys(d).length) acts[a.id] = d; });
-  return {v:1, t:state.template, p:state.platform, m:state.model, i:state.img, vo:state.voice, mo:state.mode, l:$("m365lic").checked ? 1 : 0, x:$("complex").checked ? 1 : 0, ct:state.cacheTouched ? 1 : 0,
+  return {v:1, t:state.template, p:state.platform, m:state.model, i:state.img, vo:state.voice, h:state.hosting, mo:state.mode, l:$("m365lic").checked ? 1 : 0, x:$("complex").checked ? 1 : 0, ct:state.cacheTouched ? 1 : 0,
     f:Object.fromEntries(INPUT_IDS.map(id => [id, $(id).value])), a:acts};
 }
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -1428,6 +1510,9 @@ function restore(snap){
   if (TEMPLATES[snap.t]) { $("template").value = snap.t; applyTemplate(snap.t); }
   if (P.platforms.some(x => x.id === snap.p)) state.platform = snap.p;
   Object.assign(state.model, snap.m || {}); Object.assign(state.img, snap.i || {}); Object.assign(state.voice, snap.vo || {});
+  Object.entries(snap.h || {}).forEach(([k, v]) => { if (P.platforms.some(x => x.id === k) && isFinite(+v)) state.hosting[k] = +v; });
+  // Links from before per-platform hosting carry one hosting value: keep it for the platform they were made on
+  if (!snap.h && snap.f && snap.f.platformMonthly !== undefined && isFinite(+snap.f.platformMonthly)) state.hosting[state.platform] = +snap.f.platformMonthly;
   Object.entries(snap.f || {}).forEach(([id, v]) => { if ($(id) && INPUT_IDS.includes(id)) $(id).value = String(v).slice(0, 80); });
   $("m365lic").checked = !!snap.l; $("complex").checked = !!snap.x;
   state.cacheTouched = snap.ct === undefined ? true : !!snap.ct;
@@ -1453,7 +1538,7 @@ $("btn-link").onclick = async () => {
 // ---- Plain-text and PDF summaries ----
 function summaryData(){
   const p = inputs(), pid = state.platform, pl = plat(pid), pk = pickModels(pid), S = scenario(pid, p, pk);
-  const monthly = S.aiBilled + S.hosting + p.maint + S.other;
+  const monthly = S.monthly;
   const acts = S.rows.filter(r => r.a.on && r.u !== null);
   const models = pl.billing === "credits" ? [] : pk.tm.map(m => ({m, c: scenario(pid, p, {...pk, m}).ai})).sort((a, b) => a.c - b.c);
   const plats = P.platforms.map(x => { const k = pickModels(x.id); const same = pk.m && k.tm.find(t => t.id === pk.m.id); const sc = scenario(x.id, p, {...k, m: same || k.m}); return {x, used: x.billing === "credits" ? "Credits" : (same || k.m)?.name || "—", sc}; });
@@ -1470,8 +1555,8 @@ $("btn-text").onclick = () => {
 function perUnit(d){
   const {p, S} = d;
   return state.mode === "outcome"
-    ? ["Per " + p.outLabel, S.resolved ? fmtUnit(d.monthly / S.resolved + p.outResidual) : "—"]
-    : ["Per interaction", S.vol ? fmtUnit(S.ai / S.vol) : "—"];
+    ? ["Cost per " + p.outLabel + " (all, excl. build)", S.missing.length ? "Not calculable" : S.perOutcome !== null ? fmtUnit(S.perOutcome) : "—"]
+    : ["Per interaction (AI)", S.vol ? fmtUnit(S.ai / S.vol) : "—"];
 }
 // Three result groups: [{h, big:[k, v], rows:[[k, v], ...]}]
 function leadData(d){
@@ -1479,11 +1564,11 @@ function leadData(d){
   const dl = rows => rows, big = (k, v) => [k, v];
   let biz, bizBig;
   if (state.mode === "outcome") {
-    const after = S.resolved ? d.monthly / S.resolved + p.outResidual : null;
+    const after = S.missing.length ? null : S.perOutcome;
     const OL = p.outLabel.charAt(0).toUpperCase() + p.outLabel.slice(1);
     bizBig = big(`${OL}s resolved / mo`, Math.round(S.resolved).toLocaleString()); biz = dl([
       [`${OL}s per month`, Math.round(p.outCount).toLocaleString()], ["Resolved by the agent", Math.round(p.outResolved * 100) + "%"],
-      [`Cost per ${p.outLabel} today`, fmtUnit(p.outCost)], ["With the agent, all-in", after === null ? "—" : fmtUnit(after)],
+      [`Cost per ${p.outLabel} today`, fmtUnit(p.outCost)], ["With the agent, per outcome (running cost, excl. build)", after === null ? "Not calculable" : fmtUnit(after)],
       ["Extra cost of failed outcomes", fmt$(S.failCost) + " / mo"], ["Savings / month", fmt$(S.value)], ["Live after", (p.duration ? p.duration + " months" : "Immediately") + (p.ramp ? ", full use " + p.ramp + " months later" : ", at full use")]]);
   } else {
     const hrs = S.hrs;
@@ -1525,13 +1610,14 @@ function buildReport(){
   const d = summaryData(), {p, pl, pk, S} = d;
   const kp = (k, v) => `<div class="kpi"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
   const perK = state.mode === "outcome" ? "Per " + p.outLabel : "Per interaction";
-  const perV = state.mode === "outcome" ? (S.resolved ? fmtUnit(d.monthly / S.resolved + p.outResidual) : "—") : (S.vol ? fmtUnit(S.ai / S.vol) : "—");
+  const perV = perUnit(d)[1];
   const assumptions = state.mode === "outcome"
     ? [["Outcome", p.outLabel], ["Outcomes per month", p.outCount.toLocaleString()], ["Current cost per outcome", fmtUnit(p.outCost)], ["% resolved correctly by agent", Math.round(p.outResolved * 100) + "%"], ["Human cost left per outcome", fmtUnit(p.outResidual)], ["Extra cost when handed off or wrong", Math.round(p.outFail * 100) + "%"]]
     : [["Loaded labor cost", "$" + p.rate + "/hr"], ["Success rate", Math.round(p.success * 100) + "%"], ["Manual Time Spent Validating Results", p.review + " min per success"], ["Manual Time Remediating Errors", p.remediate + " min per failure"], ["Value capture", Math.round(p.capture * 100) + "%"]];
-  assumptions.push(["Build cost", fmt$(p.build)], ["Project duration", p.duration + " months to go-live"], ["Build split", BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name.split(/[ ,]/)[0] + " " + fmt$(num(c.id))).join(" · ")], ["Hosting and platform", pl.billing === "tokens" ? fmt$(p.platformMonthly) + "/mo" : "Included"], ["Maintenance", fmt$(p.maint) + "/mo"], ...(p.licenses ? [["Required licenses", fmt$(p.licenses) + "/mo"]] : []), ["Model upgrade re-testing", fmt$(p.retest) + "/yr"], ...(S.phoneFull ? [["Phone charges", "$" + p.phone + "/min"]] : []), ["Chance it reaches production", Math.round(p.prodChance * 100) + "%"],
+  assumptions.push(["Build cost", fmt$(p.build)], ["Project duration", p.duration + " months to go-live; build paid " + (p.buildPhase === "even" && p.duration ? "evenly over the project" : "up front")], ["Build split", BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name.split(/[ ,]/)[0] + " " + fmt$(num(c.id))).join(" · ")], ["Hosting and platform", pl.billing === "tokens" ? fmt$(p.platformMonthly) + "/mo" : "Included"], ["Technical maintenance", fmt$(p.maint) + "/mo"], ...(p.ops ? [["Business operations and oversight", fmt$(p.ops) + "/mo"]] : []), ...(p.extFixed || p.extVar ? [["External tools and APIs", fmt$(p.extFixed) + "/mo fixed + " + fmt$(p.extVar) + "/mo usage-based"]] : []), ...(p.licenses ? [["Required licenses", fmt$(p.licenses) + "/mo"]] : []), ["Model upgrade re-testing", fmt$(p.retest) + "/yr"], ...(S.phoneFull ? [["Phone charges", "$" + p.phone + "/min"]] : []), ["Chance it reaches production", Math.round(p.prodChance * 100) + "%"],
     ["Ramp-up", p.ramp + " months after go-live"], ["Model", pk.m && pk.rec.m && pk.m !== pk.rec.m ? "Changed from recommended " + pk.rec.m.name : "Recommended"], ["Retries and overhead", Math.round(p.overhead * 100) + "%"], ["Cached input", Math.round(p.cache * 100) + "%"], ["Vendor price discount", Math.round(p.discount * 100) + "%"], ["Horizon / cost of capital", p.horizon + " months / " + (p.disc * 100).toFixed(1) + "%"]);
   if (pl.billing === "tokens+seat") assumptions.push(["GitHub seats", p.ghseats + " × " + p.ghplan]);
+  if (p.growVol || p.growRate || p.growCost) assumptions.push(["Growth / escalation a year", `volume ${Math.round(p.growVol * 100)}%, labor ${(p.growRate * 100).toFixed(1)}%, costs ${(p.growCost * 100).toFixed(1)}%`]);
   assumptions.push(["Case ranges (conservative / optimistic)", CASE_DRIVERS.map(x => `${x.name.split(/[ ,(]/)[0].toLowerCase()} ${num("cv_" + x.k)}/${num("op_" + x.k)}%`).join(", ")]);
   $("report").innerHTML = `
     <p class="by">AI Agent ROI Calculator · built and maintained by Joel Hill · independent, not affiliated with any vendor</p>
