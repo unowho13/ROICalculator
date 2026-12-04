@@ -1,0 +1,131 @@
+{
+"rows": [
+{
+"row_idx": 0,
+"row": {
+"model_name": "Claude Fable 5.2 (Max)",
+"score": 0.330915,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 1,
+"row": {
+"model_name": "Claude Opus 5.5 (Max)",
+"score": 0.2482,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 2,
+"row": {
+"model_name": "Claude Opus 5.5 (High)",
+"score": 0.175839,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 3,
+"row": {
+"model_name": "Claude Sonnet 5.5 (Max)",
+"score": 0.182109,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 4,
+"row": {
+"model_name": "Claude Sonnet 5.5 (High)",
+"score": 0.090632,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 5,
+"row": {
+"model_name": "Claude Haiku 5.5 (High)",
+"score": -0.004324,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 6,
+"row": {
+"model_name": "GPT-6 Astra (Max)",
+"score": 0.184686,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 7,
+"row": {
+"model_name": "GPT-6.2 Astra (Max)",
+"score": 0.145257,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 8,
+"row": {
+"model_name": "GPT-6.2 Sol (Max)",
+"score": 0.114263,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 9,
+"row": {
+"model_name": "GPT-6.1 Terra (Max)",
+"score": 0.129322,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 10,
+"row": {
+"model_name": "GPT-6 Luna (Max)",
+"score": -0.003547,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 11,
+"row": {
+"model_name": "GPT-5.6 Sol (xHigh)",
+"score": 0.046378,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 12,
+"row": {
+"model_name": "GPT-5.6 Terra (xHigh)",
+"score": -0.040144,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+},
+{
+"row_idx": 13,
+"row": {
+"model_name": "Gemini 3.1 Pro Preview",
+"score": -0.061543,
+"category": "overall",
+"leaderboard_publish_date": "2026-12-02"
+}
+}
+],
+"num_rows_total": 14
+}

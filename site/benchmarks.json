@@ -1,0 +1,373 @@
+{
+ "schema": 1,
+ "lastChecked": "2026-12-04",
+ "lastUpdated": "2026-12-04",
+ "aliases": {
+  "llama4mav": [
+   "Llama 4 Maverick 17B 128E Instruct"
+  ],
+  "novapro": [
+   "Amazon Nova Pro 1.0",
+   "Nova Pro"
+  ],
+  "nova2lite": [
+   "Nova 2 Lite"
+  ],
+  "novamicro": [
+   "Amazon Nova Micro 1.0",
+   "Nova Micro"
+  ]
+ },
+ "sources": {
+  "eci": {
+   "name": "Epoch Capabilities Index",
+   "by": "Epoch AI",
+   "unit": "Capability index",
+   "license": "CC BY 4.0",
+   "url": "https://epoch.ai/benchmarks/eci",
+   "published": null
+  },
+  "text": {
+   "name": "LMArena Text",
+   "by": "LMArena",
+   "unit": "Arena rating",
+   "license": "CC BY 4.0",
+   "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+   "published": "2026-11-22"
+  },
+  "doc": {
+   "name": "LMArena Document",
+   "by": "LMArena",
+   "unit": "Arena rating",
+   "license": "CC BY 4.0",
+   "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+   "published": "2026-11-30"
+  },
+  "agent": {
+   "name": "LMArena Agent Arena",
+   "by": "LMArena",
+   "unit": "Agent score",
+   "license": "CC BY 4.0",
+   "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+   "published": "2026-12-02"
+  },
+  "vision": {
+   "name": "LMArena Vision",
+   "by": "LMArena",
+   "unit": "Arena rating",
+   "license": "CC BY 4.0",
+   "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+   "published": "2026-10-19"
+  },
+  "webdev": {
+   "name": "LMArena WebDev",
+   "by": "LMArena",
+   "unit": "Arena rating",
+   "license": "CC BY 4.0",
+   "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
+   "published": "2026-10-28"
+  }
+ },
+ "scores": {
+  "eci": {
+   "fable52": {
+    "s": 172.87,
+    "listed": "Claude Fable 5.2"
+   },
+   "opus55": {
+    "s": 168.27,
+    "listed": "Claude Opus 5.5"
+   },
+   "sonnet55": {
+    "s": 166.15,
+    "listed": "Claude Sonnet 5.5"
+   },
+   "haiku55": {
+    "s": 160.08,
+    "listed": "Claude Haiku 5.5"
+   },
+   "gpt6-astra": {
+    "s": 168.87,
+    "listed": "GPT-6 Astra"
+   },
+   "gpt-56-sol": {
+    "s": 162.79,
+    "listed": "GPT-5.6 Sol"
+   },
+   "gpt-56-terra": {
+    "s": 160.62,
+    "listed": "GPT-5.6 Terra"
+   },
+   "gpt-54-mini": {
+    "s": 149.36,
+    "listed": "GPT-5.4 Mini"
+   },
+   "gpro31": {
+    "s": 156.11,
+    "listed": "Gemini 3.1 Pro"
+   },
+   "gflash35": {
+    "s": 155.32,
+    "listed": "Gemini 3.5 Flash"
+   },
+   "gflashlite31": {
+    "s": 145.01,
+    "listed": "Gemini 3.1 Flash-Lite"
+   },
+   "gpt62-astra": {
+    "s": 171.38,
+    "listed": "GPT-6.2 Astra"
+   },
+   "gpt62-sol": {
+    "s": 168.08,
+    "listed": "GPT-6.2 Sol"
+   },
+   "gpt61-terra": {
+    "s": 167.13,
+    "listed": "GPT-6.1 Terra"
+   },
+   "gpt6-luna": {
+    "s": 156.36,
+    "listed": "GPT-6 Luna"
+   },
+   "llama4mav": {
+    "s": 132.2,
+    "listed": "Llama 4 Maverick"
+   }
+  },
+  "text": {
+   "fable52": {
+    "s": 1502.18,
+    "listed": "Claude Fable 5.2 (Max)"
+   },
+   "opus55": {
+    "s": 1507.03,
+    "listed": "Claude Opus 5.5 (High)"
+   },
+   "sonnet55": {
+    "s": 1472.97,
+    "listed": "Claude Sonnet 5.5 (xHigh)"
+   },
+   "haiku55": {
+    "s": 1421.17,
+    "listed": "Claude Haiku 5.5 (High)"
+   },
+   "gpt6-astra": {
+    "s": 1475.43,
+    "listed": "GPT-6 Astra (Max)"
+   },
+   "gpt-56-sol": {
+    "s": 1485.18,
+    "listed": "GPT-5.6 Sol (xHigh)"
+   },
+   "gpt-56-terra": {
+    "s": 1468.07,
+    "listed": "GPT-5.6 Terra (xHigh)"
+   },
+   "gpt-54-mini": {
+    "s": 1447.13,
+    "listed": "GPT-5.4 mini (High)"
+   },
+   "gpro31": {
+    "s": 1486.7,
+    "listed": "Gemini 3.1 Pro Preview"
+   },
+   "gflash35": {
+    "s": 1478.24,
+    "listed": "Gemini 3.5 Flash (High)"
+   },
+   "gflashlite31": {
+    "s": 1433.02,
+    "listed": "Gemini 3.1 Flash-Lite Preview"
+   },
+   "gpt62-astra": {
+    "s": 1466.66,
+    "listed": "GPT-6.2 Astra (Max)"
+   },
+   "gpt62-sol": {
+    "s": 1463.68,
+    "listed": "GPT-6.2 Sol (Max)"
+   },
+   "gpt61-terra": {
+    "s": 1473.86,
+    "listed": "GPT-6.1 Terra (Max)"
+   },
+   "gpt6-luna": {
+    "s": 1442.99,
+    "listed": "GPT-6 Luna (Max)"
+   },
+   "nova2lite": {
+    "s": 1334.69,
+    "listed": "Amazon Nova 2 Lite"
+   },
+   "llama4mav": {
+    "s": 1327.03,
+    "listed": "Llama 4 Maverick 17B 128E Instruct"
+   }
+  },
+  "doc": {
+   "gpt6-astra": {
+    "s": 1466.64,
+    "listed": "GPT-6 Astra (Max)"
+   },
+   "gpt-56-sol": {
+    "s": 1479.79,
+    "listed": "GPT-5.6 Sol (xHigh)"
+   },
+   "gpt-56-terra": {
+    "s": 1467.7,
+    "listed": "GPT-5.6 Terra (xHigh)"
+   },
+   "gpro31": {
+    "s": 1443.11,
+    "listed": "Gemini 3.1 Pro Preview"
+   },
+   "gflash35": {
+    "s": 1460.84,
+    "listed": "Gemini 3.5 Flash (High)"
+   }
+  },
+  "agent": {
+   "fable52": {
+    "s": 0.3309,
+    "listed": "Claude Fable 5.2 (Max)"
+   },
+   "opus55": {
+    "s": 0.2482,
+    "listed": "Claude Opus 5.5 (Max)"
+   },
+   "sonnet55": {
+    "s": 0.1821,
+    "listed": "Claude Sonnet 5.5 (Max)"
+   },
+   "haiku55": {
+    "s": -0.0043,
+    "listed": "Claude Haiku 5.5 (High)"
+   },
+   "gpt6-astra": {
+    "s": 0.1847,
+    "listed": "GPT-6 Astra (Max)"
+   },
+   "gpt-56-sol": {
+    "s": 0.0464,
+    "listed": "GPT-5.6 Sol (xHigh)"
+   },
+   "gpt-56-terra": {
+    "s": -0.0401,
+    "listed": "GPT-5.6 Terra (xHigh)"
+   },
+   "gpro31": {
+    "s": -0.0615,
+    "listed": "Gemini 3.1 Pro Preview"
+   },
+   "gpt62-astra": {
+    "s": 0.1453,
+    "listed": "GPT-6.2 Astra (Max)"
+   },
+   "gpt62-sol": {
+    "s": 0.1143,
+    "listed": "GPT-6.2 Sol (Max)"
+   },
+   "gpt61-terra": {
+    "s": 0.1293,
+    "listed": "GPT-6.1 Terra (Max)"
+   },
+   "gpt6-luna": {
+    "s": -0.0035,
+    "listed": "GPT-6 Luna (Max)"
+   }
+  },
+  "vision": {
+   "opus55": {
+    "s": 1320.82,
+    "listed": "Claude Opus 5.5 (High)"
+   },
+   "sonnet55": {
+    "s": 1287.22,
+    "listed": "Claude Sonnet 5.5 (xHigh)"
+   },
+   "gpt6-astra": {
+    "s": 1279.9,
+    "listed": "GPT-6 Astra (Max)"
+   },
+   "gpt-56-sol": {
+    "s": 1280.62,
+    "listed": "GPT-5.6 Sol (xHigh)"
+   },
+   "gpt-56-terra": {
+    "s": 1270.97,
+    "listed": "GPT-5.6 Terra (xHigh)"
+   },
+   "gpt-54-mini": {
+    "s": 1244.82,
+    "listed": "GPT-5.4 mini (High)"
+   },
+   "gpro31": {
+    "s": 1295.78,
+    "listed": "Gemini 3.1 Pro Preview"
+   },
+   "gflash35": {
+    "s": 1308.33,
+    "listed": "Gemini 3.5 Flash (High)"
+   },
+   "gflashlite31": {
+    "s": 1240.18,
+    "listed": "Gemini 3.1 Flash-Lite Preview"
+   },
+   "gpt6-luna": {
+    "s": 1216.1,
+    "listed": "GPT-6 Luna (Max)"
+   },
+   "novapro": {
+    "s": 980.46,
+    "listed": "Amazon Nova Pro 1.0"
+   },
+   "llama4mav": {
+    "s": 1141.71,
+    "listed": "Llama 4 Maverick 17B 128E Instruct"
+   }
+  },
+  "webdev": {
+   "opus55": {
+    "s": 1809.84,
+    "listed": "Claude Opus 5.5 (Max)"
+   },
+   "sonnet55": {
+    "s": 1769.73,
+    "listed": "Claude Sonnet 5.5 (xHigh)"
+   },
+   "haiku55": {
+    "s": 1588.83,
+    "listed": "Claude Haiku 5.5 (High)"
+   },
+   "gpt6-astra": {
+    "s": 1773.35,
+    "listed": "GPT-6 Astra (Max)"
+   },
+   "gpt-56-sol": {
+    "s": 1615.78,
+    "listed": "GPT-5.6 Sol (xHigh, Codex Harness)"
+   },
+   "gpt-56-terra": {
+    "s": 1520.13,
+    "listed": "GPT-5.6 Terra (xHigh, Codex Harness)"
+   },
+   "gpro31": {
+    "s": 1446.65,
+    "listed": "Gemini 3.1 Pro Preview"
+   },
+   "gflash35": {
+    "s": 1499.27,
+    "listed": "Gemini 3.5 Flash (High)"
+   },
+   "gpt61-terra": {
+    "s": 1672.65,
+    "listed": "GPT-6.1 Terra (Max)"
+   },
+   "gpt6-luna": {
+    "s": 1579.4,
+    "listed": "GPT-6 Luna (Max)"
+   }
+  }
+ }
+}

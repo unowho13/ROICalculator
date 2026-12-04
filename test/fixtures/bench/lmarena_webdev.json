@@ -1,0 +1,104 @@
+{
+"rows": [
+{
+"row_idx": 0,
+"row": {
+"model_name": "Claude Opus 5.5 (Max)",
+"rating": 1809.839161,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+},
+{
+"row_idx": 1,
+"row": {
+"model_name": "Claude Sonnet 5.5 (xHigh)",
+"rating": 1769.728397,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+},
+{
+"row_idx": 2,
+"row": {
+"model_name": "Claude Sonnet 5.5 (High)",
+"rating": 1710.586435,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+},
+{
+"row_idx": 3,
+"row": {
+"model_name": "Claude Haiku 5.5 (High)",
+"rating": 1588.833062,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+},
+{
+"row_idx": 4,
+"row": {
+"model_name": "GPT-6 Astra (Max)",
+"rating": 1773.354561,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+},
+{
+"row_idx": 5,
+"row": {
+"model_name": "GPT-6.1 Terra (Max)",
+"rating": 1672.654706,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+},
+{
+"row_idx": 6,
+"row": {
+"model_name": "GPT-6 Luna (Max)",
+"rating": 1579.404158,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+},
+{
+"row_idx": 7,
+"row": {
+"model_name": "GPT-5.6 Sol (xHigh, Codex Harness)",
+"rating": 1615.784973,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+},
+{
+"row_idx": 8,
+"row": {
+"model_name": "GPT-5.6 Terra (xHigh, Codex Harness)",
+"rating": 1520.127967,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+},
+{
+"row_idx": 9,
+"row": {
+"model_name": "Gemini 3.5 Flash (High)",
+"rating": 1499.274185,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+},
+{
+"row_idx": 10,
+"row": {
+"model_name": "Gemini 3.1 Pro Preview",
+"rating": 1446.649848,
+"category": "overall",
+"leaderboard_publish_date": "2026-10-28"
+}
+}
+],
+"num_rows_total": 11
+}

@@ -13,6 +13,12 @@
       "headers": {
         "Cache-Control": "no-cache"
       }
+    },
+    {
+      "route": "/benchmarks.json",
+      "headers": {
+        "Cache-Control": "no-cache"
+      }
     }
   ]
 }

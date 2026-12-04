@@ -4,7 +4,9 @@
   "type": "module",
   "scripts": {
     "update-pricing": "node scripts/update-pricing.mjs",
-    "test": "node scripts/update-pricing.mjs --dry-run --fixtures test/fixtures"
+    "test": "node scripts/update-pricing.mjs --dry-run --fixtures test/fixtures",
+    "update-benchmarks": "node scripts/update-benchmarks.mjs",
+    "test-benchmarks": "node scripts/update-benchmarks.mjs --dry-run --fixtures test/fixtures/bench"
   },
   "dependencies": {
     "@anthropic-ai/sdk": "^0.70.0"
