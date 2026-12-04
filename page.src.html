@@ -400,7 +400,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
         <div class="step-h"><span class="step-n">5</span><h2 id="s5">Project costs</h2><span class="role">Analyst or manager</span></div>
         <fieldset class="buildset">
           <legend>Build cost, one-time</legend>
-          <p class="hint">What it takes to get the agent live, including your people's time and any partner fees. The template splits a typical total for that kind of agent across these categories, with testing as the largest share. Replace them with your own quotes or estimates.</p>
+          <p class="hint">What it takes to get the agent live, including your people's time and any partner fees. The template splits a typical total for that kind of agent across these categories, with testing as the largest share. Replace them with your own quotes or estimates. No figures yet? The project cost calculator gives a starting point from your team and hours, not a quote.</p>
           <div class="build-actions"><button type="button" class="btn" id="build-reset">Reset to the template's typical split</button><a class="btn to-project" href="project.html">Estimate it from your team and hours</a></div>
           <p class="hint" id="build-from-project" hidden></p>
           <div class="two" id="build-cats"></div>
@@ -601,6 +601,7 @@ cases          = the same model with volume, savings per result (before validati
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
+        <li><b>1.6 · December 2026.</b> AI Project Cost Calculator 1.1: clearer wording that its results are a starting point, not a quote; "Estimated duration" label; the transfer note says duration goes across too; a note on how duration is worked out; the PDF shows the cost range under the build cost; the ROI PDF marks build cost as a starting point, not a quote.</li>
         <li><b>1.5 · December 2026.</b> Losses now count: time or outcomes that cost more than they save lower the value instead of stopping at $0. Cost per outcome compares all outcomes before and after. Hosting is set per platform. New fields for external tools and APIs, business operations, build cost paid evenly over the project, and optional growth and escalation. One cost list feeds every total, chart and export. Clearer wording on benchmarks and scenario ranges. Later fixes: value capture applies to each action separately, so an action that adds work is always charged in full; a loss shows as a red bar left of zero; conservative and optimistic cost per outcome reconcile with their savings; the platform table says "NPV if launched" when there is a risk it won't launch.</li>
         <li><b>1.4 · December 2026.</b> Step 4 split into four steps (value, project costs, operating costs and timing, risk adjustments). Project duration delays value until go-live; time spent validating results and fixing errors is subtracted from time saved; failed outcomes cost extra; conservative and optimistic cases; ROI and payback labeled "if launched" when there's a risk it won't launch; no financial results when a platform can't do every action.</li>
         <li><b>1.3 · December 2026.</b> New AI Project Cost Calculator page: build a team, get suggested build hours, cost and duration, and send the build cost back into the ROI calculator.</li>
@@ -611,7 +612,7 @@ cases          = the same model with volume, savings per result (before validati
     </details>
   </section>
 
-  <footer>AI Agent ROI Calculator 1.5 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
+  <footer>AI Agent ROI Calculator 1.6 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
 </div>
 <div id="report" aria-hidden="true"></div>
 
@@ -1637,7 +1638,7 @@ function buildReport(){
   const assumptions = state.mode === "outcome"
     ? [["Outcome", p.outLabel], ["Outcomes per month", p.outCount.toLocaleString()], ["Current cost per outcome", fmtUnit(p.outCost)], ["% resolved correctly by agent", Math.round(p.outResolved * 100) + "%"], ["Human cost left per outcome", fmtUnit(p.outResidual)], ["Extra cost when handed off or wrong", Math.round(p.outFail * 100) + "%"]]
     : [["Loaded labor cost", "$" + p.rate + "/hr"], ["Success rate", Math.round(p.success * 100) + "%"], ["Manual Time Spent Validating Results", p.review + " min per success"], ["Manual Time Remediating Errors", p.remediate + " min per failure"], ["Value capture", Math.round(p.capture * 100) + "%"]];
-  assumptions.push(["Build cost", fmt$(p.build)], ["Project duration", p.duration + " months to go-live; build paid " + (p.buildPhase === "even" && p.duration ? "evenly over the project" : "up front")], ["Build split", BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name.split(/[ ,]/)[0] + " " + fmt$(num(c.id))).join(" · ")], ["Hosting and platform", pl.billing === "tokens" ? fmt$(p.platformMonthly) + "/mo" : "Included"], ["Technical maintenance", fmt$(p.maint) + "/mo"], ...(p.ops ? [["Business operations and oversight", fmt$(p.ops) + "/mo"]] : []), ...(p.extFixed || p.extVar ? [["External tools and APIs", fmt$(p.extFixed) + "/mo fixed + " + fmt$(p.extVar) + "/mo usage-based"]] : []), ...(p.licenses ? [["Required licenses", fmt$(p.licenses) + "/mo"]] : []), ["Model upgrade re-testing", fmt$(p.retest) + "/yr"], ...(S.phoneFull ? [["Phone charges", "$" + p.phone + "/min"]] : []), ["Chance it reaches production", Math.round(p.prodChance * 100) + "%"],
+  assumptions.push(["Build cost", fmt$(p.build) + " (a starting point, not a quote; refine as requirements become clearer)"], ["Project duration", p.duration + " months to go-live; build paid " + (p.buildPhase === "even" && p.duration ? "evenly over the project" : "up front")], ["Build split", BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name.split(/[ ,]/)[0] + " " + fmt$(num(c.id))).join(" · ")], ["Hosting and platform", pl.billing === "tokens" ? fmt$(p.platformMonthly) + "/mo" : "Included"], ["Technical maintenance", fmt$(p.maint) + "/mo"], ...(p.ops ? [["Business operations and oversight", fmt$(p.ops) + "/mo"]] : []), ...(p.extFixed || p.extVar ? [["External tools and APIs", fmt$(p.extFixed) + "/mo fixed + " + fmt$(p.extVar) + "/mo usage-based"]] : []), ...(p.licenses ? [["Required licenses", fmt$(p.licenses) + "/mo"]] : []), ["Model upgrade re-testing", fmt$(p.retest) + "/yr"], ...(S.phoneFull ? [["Phone charges", "$" + p.phone + "/min"]] : []), ["Chance it reaches production", Math.round(p.prodChance * 100) + "%"],
     ["Ramp-up", p.ramp + " months after go-live"], ["Model", pk.m && pk.rec.m && pk.m !== pk.rec.m ? "Changed from recommended " + pk.rec.m.name : "Recommended"], ["Retries and overhead", Math.round(p.overhead * 100) + "%"], ["Cached input", Math.round(p.cache * 100) + "%"], ["Vendor price discount", Math.round(p.discount * 100) + "%"], ["Horizon / cost of capital", p.horizon + " months / " + (p.disc * 100).toFixed(1) + "%"]);
   if (pl.billing === "tokens+seat") assumptions.push(["GitHub seats", p.ghseats + " × " + p.ghplan]);
   if (p.growVol || p.growRate || p.growCost) assumptions.push(["Growth / escalation a year", `volume ${Math.round(p.growVol * 100)}%, labor ${(p.growRate * 100).toFixed(1)}%, costs ${(p.growCost * 100).toFixed(1)}%`]);
@@ -1704,7 +1705,7 @@ function applyProjectBuild(){
   const mo = +d.weeks > 0 ? Math.max(1, Math.ceil(+d.weeks / 4.33)) : 0;
   if (mo) $("duration").value = mo;
   const n = $("build-from-project"); n.hidden = false;
-  n.textContent = `From the AI Project Cost Calculator: ${Math.round(+d.hours || 0).toLocaleString("en-US")} hours at a blended $${Math.round(+d.rate || 0)}/hr${mo ? `, about ${Math.ceil(+d.weeks)} weeks, so project duration is set to ${mo} month${mo > 1 ? "s" : ""}` : ""}. Adjust any of it below.`;
+  n.textContent = `From the AI Project Cost Calculator: ${Math.round(+d.hours || 0).toLocaleString("en-US")} hours at a blended $${Math.round(+d.rate || 0)}/hr${mo ? `, about ${Math.ceil(+d.weeks)} weeks, so project duration is set to ${mo} month${mo > 1 ? "s" : ""}` : ""}. It is a starting point, not a quote; adjust any of it below.`;
   return d.weeks > 0 ? "dur" : true;
 }
 document.querySelector('a[href="#how-calculated"]').addEventListener("click", () => { $("how-calculated").open = true; });
