@@ -129,6 +129,10 @@ td input.bh{width:76px}
 details{border-top:1px solid var(--line);padding-top:12px}
 summary{cursor:pointer;font:600 14px var(--f-display)}
 .formula{font:12.5px/1.7 var(--f-mono);background:var(--bg);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.help{display:inline-grid;place-items:center;width:18px;height:18px;margin-left:6px;border-radius:50%;border:1px solid var(--line);background:var(--panel);color:var(--accent);font:600 11px var(--f-mono);cursor:pointer;vertical-align:1px;padding:0;text-transform:none;letter-spacing:0}
+.help[aria-expanded="true"]{background:var(--accent);color:var(--panel);border-color:var(--accent)}
+.helptip{font-size:12.5px;line-height:1.5;color:var(--ink);background:var(--accent-soft);border-radius:8px;padding:10px 12px;display:flex;flex-direction:column;gap:4px}
+.helptip p{margin:0}.helptip .fx{color:var(--ink-2)}
 .ovr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:13.5px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;cursor:pointer}
 .ovr input[type=number]{width:110px}
 .ovr .unit{color:var(--ink-2)}
@@ -158,15 +162,20 @@ summary{cursor:pointer;font:600 14px var(--f-display)}
     <div class="col">
       <section class="panel" aria-labelledby="s1">
         <div class="step-h"><span class="step-n">1</span><h2 id="s1">What will you build?</h2><span class="role">Business owner</span></div>
-        <p class="hint">Turn on each kind of output the agent produces and how complex it is. Changing complexity resets that row's base hours; you can then adjust them in steps of 20. The same 8 types as the ROI calculator.</p>
+        <p class="hint">Turn on each kind of output the agent produces and how complex it is. The same 8 types as the ROI calculator. Changing complexity resets that row's base hours; you can then adjust them in steps of 20.</p>
+        <div class="helptip" id="tip-base" hidden>
+          <p><b>Base hours</b> is the effort to build that one capability on its own, from discovery to launch, at the complexity you picked, by a team that has done it before, with clean data and nothing to connect.</p>
+          <p class="fx">Leave out integrations, data cleanup, compliance, a first-time team and contingency: step 2 adds those once for the whole project. When several types are on, the largest counts in full and each other one at 60%, because they share setup, hosting and testing.</p>
+        </div>
         <div class="tablewrap"><table>
-          <thead><tr><th>Build type</th><th>On</th><th>Complexity</th><th>Base hours</th></tr></thead>
+          <thead><tr><th>Build type</th><th>On</th><th>Complexity</th><th>Base hours<button type="button" class="help" data-tip="tip-base" aria-expanded="false" aria-label="What base hours means">?</button></th></tr></thead>
           <tbody id="types"></tbody>
         </table></div>
       </section>
 
       <section class="panel" aria-labelledby="s2">
         <div class="step-h"><span class="step-n">2</span><h2 id="s2">What shapes the effort?</h2><span class="role">Technical lead</span></div>
+        <p class="hint">These apply to the whole project, on top of the base hours in step 1. Answer for the project as a whole. If one build type differs a lot from the rest, such as only the document answers relying on messy data, raise that row's base hours instead of changing a factor for everything.</p>
         <div class="two">
           <div class="row"><label for="systems">Systems it connects to<small>CRM, ticketing, ERP, databases</small></label><input type="number" id="systems" min="0" max="20" value="2"></div>
           <div class="row"><label for="approach">Build approach</label><select id="approach"><option value="0.7">Low-code (e.g. Copilot Studio)</option><option value="1" selected>Pro-code (SDK, Foundry, API)</option><option value="0.85">Mix of both</option></select></div>
@@ -200,6 +209,7 @@ summary{cursor:pointer;font:600 14px var(--f-display)}
           <div class="tile"><span class="k">Team weekly cost</span><span class="v" id="o-week"></span><span class="sub" id="o-week-sub"></span></div>
         </div>
         <label class="ovr" id="ovr"><input type="checkbox" id="useown"><span>Use my own total hours instead</span><input type="number" id="ownhours" min="0" step="10" value="600" disabled aria-label="Your total hours"><span class="unit">hours</span></label>
+        <p class="hint">Use your own total when you have a partner quote, a delivery plan, or a past project to compare with, or when the factors above don't fit how your project differs. The phase split, cost and duration then use your figure.</p>
         <h3>Hours by phase</h3>
         <p class="hint">Same split as the ROI calculator's build cost, with testing as the largest share.</p>
         <div class="bars" id="phases"></div>
@@ -219,6 +229,7 @@ type      = base hours × complexity (Simple 0.6 · Standard 1 · Complex 1.6),
             rounded to 20; you can adjust each in steps of 20
 systems   = 40 hours per connected system
 hours     = (base + systems) × approach × data × risk × experience × (1 + contingency)
+            step 2 factors apply once to the whole project, not per build type
 range     = hours × 0.7 to hours × 1.4
 cost      = hours × blended rate
 duration  = hours ÷ (40 × sum of % time across the team)</div>
@@ -404,6 +415,7 @@ async function copyText(text, okMsg, showBox){
   try { await navigator.clipboard.writeText(text); toast(okMsg); $("share-box").hidden = true; }
   catch { if (showBox) { $("share-box").value = text; $("share-box").hidden = false; $("share-box").select(); toast("Select and copy the link below."); } else toast("Copy isn't allowed here."); }
 }
+document.querySelectorAll(".help").forEach(b => b.onclick = () => { const t = $(b.dataset.tip), open = t.hidden; t.hidden = !open; b.setAttribute("aria-expanded", open); });
 const track = (name, data) => { try { window.umami && window.umami.track(name, data); } catch {} };
 $("btn-send").onclick = () => {
   const L = last;
@@ -425,6 +437,7 @@ $("btn-link").onclick = async () => {
   copyText(location.origin + location.pathname + "#s=" + code, "Share link copied. Anyone who opens it sees this estimate.", true);
   track("Project share link");
 };
+const NOTE_FX = "Base hours are each capability on its own; the effort factors apply once to the whole project.";
 const onTypes = () => TYPES.filter(t => t.on);
 const disclaimer = "A rough, suggestive estimate, not a quote. Hours and rates are starting points; replace them with your own. AI Project Cost Calculator by Joel Hill.";
 $("btn-text").onclick = () => {
@@ -432,8 +445,8 @@ $("btn-text").onclick = () => {
   lines.push(`Estimated build cost: ${L.fte ? fmt$(L.cost) : "n/a"}${L.own || !L.fte ? "" : ` (range ${fmt$(L.cost * .7)} to ${fmt$(L.cost * 1.4)})`}`,
     `Hours: ${fmtH(L.hours)}${L.own ? " (own figure)" : ` (range ${fmtH(L.sugg * .7)} to ${fmtH(L.sugg * 1.4)})`}`,
     `Duration: ${L.fte ? Math.ceil(L.weeks) + " weeks" : "n/a"} · Team weekly cost: ${fmt$(L.wk)} · Blended rate: ${fmt$(L.blended)}/hr`, "",
-    "BUILD", ...onTypes().map(t => `- ${t.name}: ${CX.find(c => c[0] === t.cx)[1]}, ${t.h} base hours`),
-    `- Systems connected: ${label("systems")} · ${label("approach")} · ${label("data")} · ${label("risk")} · ${label("exp")} · Contingency ${label("cont")}%`, "",
+    "BUILD (" + NOTE_FX + ")", ...onTypes().map(t => `- ${t.name}: ${CX.find(c => c[0] === t.cx)[1]}, ${t.h} base hours`),
+    `- Project-wide factors: systems connected ${label("systems")} · ${label("approach")} · ${label("data")} · ${label("risk")} · ${label("exp")} · Contingency ${label("cont")}%`, "",
     "TEAM", ...team.map(m => `- ${roleName(m)}${m.name ? " (" + m.name + ")" : ""}, ${locName(m.loc)}: $${m.rate}/hr × ${m.pct}% = ${fmt$(m.rate * 40 * m.pct / 100)}/week`), "",
     "HOURS BY PHASE", ...PHASES.map(p => `- ${p.name}: ${fmtH(L.hours * p.share)} h, ${fmt$(L.hours * p.share * L.blended)}`), "", disclaimer);
   copyText(lines.join("\n"), "Summary copied.", false);
@@ -446,7 +459,7 @@ $("btn-pdf").onclick = async () => {
     <div class="kpis">${kpi("Build cost", L.fte ? fmt$(L.cost) : "—")}${kpi("Hours", fmtH(L.hours))}${kpi("Duration", L.fte ? Math.ceil(L.weeks) + " wks" : "—")}${kpi("Blended rate", fmt$(L.blended) + "/hr")}${kpi("Team weekly", fmt$(L.wk))}</div>
     <p class="small">${L.own ? "Hours entered by the user." : `Range: ${fmtH(L.sugg * .7)} to ${fmtH(L.sugg * 1.4)} hours, ${fmt$(L.cost * .7)} to ${fmt$(L.cost * 1.4)}.`}</p>
     <div class="cols"><div><h2>What will be built</h2><table><thead><tr><th>Build type</th><th>Complexity</th><th>Base hours</th></tr></thead><tbody>${onTypes().map(t => `<tr><td>${esc(t.name)}</td><td>${CX.find(c => c[0] === t.cx)[1]}</td><td>${t.h}</td></tr>`).join("")}</tbody></table>
-      <h2>Effort factors</h2><table><tbody>${[["Systems connected", label("systems")], ["Build approach", label("approach")], ["Data readiness", label("data")], ["Audience and risk", label("risk")], ["AI experience", label("exp")], ["Contingency", label("cont") + "%"]].map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
+      <h2>Effort factors (whole project)</h2><p class="small">${esc(NOTE_FX)}</p><table><tbody>${[["Systems connected", label("systems")], ["Build approach", label("approach")], ["Data readiness", label("data")], ["Audience and risk", label("risk")], ["AI experience", label("exp")], ["Contingency", label("cont") + "%"]].map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
     <div><h2>Hours by phase</h2><table><thead><tr><th>Phase</th><th>Hours</th><th>Cost</th></tr></thead><tbody>${PHASES.map(p => `<tr><td>${esc(p.name)}</td><td>${fmtH(L.hours * p.share)}</td><td>${fmt$(L.hours * p.share * L.blended)}</td></tr>`).join("")}</tbody></table></div></div>
     <h2>Team</h2><table class="tm"><thead><tr><th>Role</th><th>Name</th><th>Location</th><th>$/hr</th><th>% time</th><th>Weekly (40 h)</th></tr></thead><tbody>${team.map(m => `<tr><td>${esc(roleName(m))}</td><td>${esc(m.name || "TBD")}</td><td>${esc(locName(m.loc))}</td><td>$${m.rate}</td><td>${m.pct}%</td><td>${fmt$(m.rate * 40 * m.pct / 100)}</td></tr>`).join("")}<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td><b>${fmt$(L.wk)}</b></td></tr></tbody></table>
     ${L.gaps.length ? `<p class="small">Phases with no one assigned: ${esc(L.gaps.map(p => p.name).join(", "))}.</p>` : ""}
