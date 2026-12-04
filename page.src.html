@@ -357,7 +357,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
 
       <!-- STEP 4 -->
       <section class="panel" aria-labelledby="s4">
-        <div class="step-h"><span class="step-n">4</span><h2 id="s4">Value and project costs</h2><span class="role">Analyst or manager</span></div>
+        <div class="step-h"><span class="step-n">4</span><h2 id="s4">What is it worth?</h2><span class="role">Business owner</span></div>
         <div>
           <div class="seg" role="group" aria-label="How to measure value">
             <button type="button" id="mode-time" aria-pressed="true">Time saved</button>
@@ -372,29 +372,48 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <div class="row" data-help="outResolved"><label for="outResolved">% the agent resolves</label><input type="number" id="outResolved" min="0" max="100" value="45"></div>
           <div class="row" data-help="outResidual"><label for="outResidual">Human cost left per resolved outcome ($)</label><input type="number" id="outResidual" min="0" step="0.25" value="1.5"></div>
         </div>
+        <div class="two time-only">
+          <div class="row" data-help="rate"><label for="rate">Loaded labor cost ($/hr)</label><input type="number" id="rate" min="0" value="55"></div>
+          <div class="row" data-help="success"><label for="success">Success rate %<small>Results good enough to use</small></label><input type="number" id="success" min="0" max="100" value="80"></div>
+          <div class="row" data-help="capture"><label for="capture">Value capture %<small>Saved time turned into real output</small></label><input type="number" id="capture" min="0" max="100" value="75"></div>
+        </div>
+      </section>
+
+      <!-- STEP 5 -->
+      <section class="panel" aria-labelledby="s5">
+        <div class="step-h"><span class="step-n">5</span><h2 id="s5">Project costs</h2><span class="role">Analyst or manager</span></div>
+        <fieldset class="buildset">
+          <legend>Build cost, one-time</legend>
+          <p class="hint">What it takes to get the agent live, including your people's time and any partner fees. The template splits a typical total for that kind of agent across these categories, with testing as the largest share. Replace them with your own quotes or estimates.</p>
+          <div class="build-actions"><button type="button" class="btn" id="build-reset">Reset to the template's typical split</button><a class="btn to-project" href="project.html">Estimate it from your team and hours</a></div>
+          <p class="hint" id="build-from-project" hidden></p>
+          <div class="two" id="build-cats"></div>
+          <div class="row total" data-help="build"><label for="build">Total build cost ($)</label><input type="number" id="build" readonly tabindex="-1" value="40000" style="max-width:160px;border-style:dashed"></div>
+        </fieldset>
+      </section>
+
+      <!-- STEP 6 -->
+      <section class="panel" aria-labelledby="s6">
+        <div class="step-h"><span class="step-n">6</span><h2 id="s6">Operating costs and timing</h2><span class="role">Analyst or manager</span></div>
         <div class="two">
-          <div class="row time-only" data-help="rate"><label for="rate">Loaded labor cost ($/hr)</label><input type="number" id="rate" min="0" value="55"></div>
-          <div class="row time-only" data-help="success"><label for="success">Success rate %<small>Results good enough to use</small></label><input type="number" id="success" min="0" max="100" value="80"></div>
-          <div class="row time-only" data-help="capture"><label for="capture">Value capture %<small>Saved time turned into real output</small></label><input type="number" id="capture" min="0" max="100" value="75"></div>
-          <div class="row" data-help="ramp"><label for="ramp">Ramp-up months</label><input type="number" id="ramp" min="0" max="24" value="3"></div>
           <div class="row" data-help="platformMonthly"><label for="platformMonthly">Hosting and platform ($/mo)<small id="hosting-sub">Search index, storage, monitoring</small></label><input type="number" id="platformMonthly" min="0" step="100" value="1000"></div>
           <div class="row" data-help="maint"><label for="maint">Maintenance ($/mo)<small>Prompt updates, evals, support</small></label><input type="number" id="maint" min="0" step="100" value="1500"></div>
           <div class="row" data-help="licenses"><label for="licenses">Required licenses ($/mo)<small>Base licenses the agent needs</small></label><input type="number" id="licenses" min="0" step="100" value="0"></div>
           <div class="row" data-help="retest"><label for="retest">Model upgrade re-testing ($/yr)<small>When a model is retired</small></label><input type="number" id="retest" min="0" step="1000" value="5000"></div>
           <div class="row" data-help="phone"><label for="phone">Phone charges ($/min)<small>Voice calls only</small></label><input type="number" id="phone" min="0" step="0.001" value="0.01"></div>
-          <div class="row" data-help="prodChance"><label for="prodChance">Chance it reaches production %<small>Risk-adjusts NPV</small></label><input type="number" id="prodChance" min="0" max="100" value="100"></div>
           <div class="row" data-help="overhead"><label for="overhead">Retries and overhead %<small>Failed calls, evals, testing</small></label><input type="number" id="overhead" min="0" max="200" value="15"></div>
-          <div class="row" data-help="discount"><label for="discount">Your discount %<small>Enterprise, nonprofit, government</small></label><input type="number" id="discount" min="0" max="100" value="0"></div>
-          <div class="row" data-help="horizon"><label for="horizon">Horizon (months)</label><input type="number" id="horizon" min="6" max="60" value="24"></div>
-          <div class="row" data-help="disc"><label for="disc">Discount rate % / year</label><input type="number" id="disc" min="0" max="50" step="0.5" value="8"></div>
-          <fieldset class="buildset">
-            <legend>Build cost, one-time</legend>
-            <p class="hint">What it takes to get the agent live, including your people's time and any partner fees. The template splits a typical total for that kind of agent across these categories, with testing as the largest share. Replace them with your own quotes or estimates.</p>
-            <div class="build-actions"><button type="button" class="btn" id="build-reset">Reset to the template's typical split</button><a class="btn to-project" href="project.html">Estimate it from your team and hours</a></div>
-            <p class="hint" id="build-from-project" hidden></p>
-            <div class="two" id="build-cats"></div>
-            <div class="row total" data-help="build"><label for="build">Total build cost ($)</label><input type="number" id="build" readonly tabindex="-1" value="40000" style="max-width:160px;border-style:dashed"></div>
-          </fieldset>
+          <div class="row" data-help="discount"><label for="discount">Vendor price discount %<small>Enterprise, nonprofit, government</small></label><input type="number" id="discount" min="0" max="100" value="0"></div>
+          <div class="row" data-help="ramp"><label for="ramp">Ramp-up months<small>After go-live, to full volume</small></label><input type="number" id="ramp" min="0" max="24" value="3"></div>
+          <div class="row" data-help="horizon"><label for="horizon">Horizon (months)<small>From project start</small></label><input type="number" id="horizon" min="6" max="60" value="24"></div>
+          <div class="row" data-help="disc"><label for="disc">Cost of capital % / year<small>Only used for NPV</small></label><input type="number" id="disc" min="0" max="50" step="0.5" value="8"></div>
+        </div>
+      </section>
+
+      <!-- STEP 7 -->
+      <section class="panel" aria-labelledby="s7">
+        <div class="step-h"><span class="step-n">7</span><h2 id="s7">Risk adjustments</h2><span class="role">Analyst or manager</span></div>
+        <div class="two">
+          <div class="row" data-help="prodChance"><label for="prodChance">Chance it reaches production %<small>Risk-adjusts NPV</small></label><input type="number" id="prodChance" min="0" max="100" value="100"></div>
         </div>
       </section>
     </div>
@@ -414,10 +433,10 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
         <div class="tiles">
           <div class="tile"><span class="k">AI run cost</span><span class="v" id="t-run"></span><span class="sub">per month at full volume</span></div>
           <div class="tile"><span class="k" id="t-unit-k">Per interaction</span><span class="v" id="t-unit"></span><span class="sub" id="t-unit-sub">blended, all actions</span></div>
-          <div class="tile"><span class="k">Value</span><span class="v" id="t-value"></span><span class="sub">per month at full volume</span></div>
-          <div class="tile"><span class="k">ROI</span><span class="v" id="t-roi"></span><span class="sub" id="t-roi-sub"></span></div>
+          <div class="tile"><span class="k">Value</span><span class="v" id="t-value"></span><span class="sub" id="t-value-sub">per month at full volume</span></div>
+          <div class="tile"><span class="k" id="t-roi-k">ROI</span><span class="v" id="t-roi"></span><span class="sub" id="t-roi-sub"></span></div>
           <div class="tile"><span class="k" id="t-npv-k">NPV</span><span class="v" id="t-npv"></span><span class="sub" id="t-npv-sub"></span></div>
-          <div class="tile"><span class="k">Payback</span><span class="v" id="t-pay"></span><span class="sub">from start of build</span></div>
+          <div class="tile"><span class="k" id="t-pay-k">Payback</span><span class="v" id="t-pay"></span><span class="sub" id="t-pay-sub">from project start</span></div>
           <div class="tile biz"><span class="k" id="t-hrs-k">Hours saved</span><span class="v" id="t-hrs"></span><span class="sub" id="t-hrs-sub"></span></div>
           <div class="tile biz"><span class="k">Work items</span><span class="v" id="t-items"></span><span class="sub">per month at full volume</span></div>
           <div class="tile biz"><span class="k" id="t-cap-k">Value captured</span><span class="v" id="t-cap"></span><span class="sub" id="t-cap-sub"></span></div>
@@ -475,7 +494,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
   <section class="panel" aria-labelledby="cav">
     <h2 id="cav">What this calculator can't see</h2>
     <ul class="caveats">
-      <li><b>Negotiated and program pricing.</b> Enterprise agreements, committed spend, nonprofit, education and government deals (such as GSA OneGov) can lower prices a lot. Enter yours as a discount.</li>
+      <li><b>Negotiated and program pricing.</b> Enterprise agreements, committed spend, nonprofit, education and government deals (such as GSA OneGov) can lower prices a lot. Enter yours as a vendor price discount in step 6.</li>
       <li><b>Real token use.</b> Token profiles are typical starting points. Measure a pilot and replace them; agent loops and long documents vary widely.</li>
       <li><b>Real-time voice.</b> Voice models bill by audio tokens. Per-minute figures here are converted with an assumed tokens-per-minute rate, and phone or telephony charges aren't included.</li>
       <li><b>License prerequisites.</b> Copilot Studio credit waivers depend on Microsoft 365 Copilot licenses and fair-use limits. Enter any licenses you'd buy for the agent under "Required licenses".</li>
@@ -524,7 +543,8 @@ volume ramps linearly to full over the ramp-up months</div>
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
-        <li><b>1.3 · December 2026.</b> New AI Project Cost Calculator page: build a team, get suggested build hours, cost and duration, and send the build cost back into step 4.</li>
+        <li><b>1.4 · December 2026.</b> Step 4 split into four steps (value, project costs, operating costs and timing, risk adjustments). Project duration delays value until go-live; time spent validating results and fixing errors is subtracted from time saved; failed outcomes cost extra; conservative and optimistic cases; ROI and payback labeled "if launched" when there's a risk it won't launch; no financial results when a platform can't do every action.</li>
+        <li><b>1.3 · December 2026.</b> New AI Project Cost Calculator page: build a team, get suggested build hours, cost and duration, and send the build cost back into the ROI calculator.</li>
         <li><b>1.2 · December 2026.</b> Model comparison chart in step 3: capability against price, overall or by task, from independent public benchmarks (Epoch AI and LMArena) refreshed weekly. Model tiers for the recommendation now come from the same overall score.</li>
         <li><b>1.1 · December 2026.</b> Pinned results summary, cash-flow, cost and action charts, a redesigned PDF summary, and anonymous cookieless visit counts.</li>
         <li><b>1.0 · December 2026.</b> First public release: 7 platforms, model recommendations, 8 action types, 6 templates, time-saved and cost-per-outcome value, build cost by category, risk-adjusted NPV, share links, PDF summary and a fillable business checklist.</li>
@@ -532,7 +552,7 @@ volume ramps linearly to full over the ramp-up months</div>
     </details>
   </section>
 
-  <footer>AI Agent ROI Calculator 1.3 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
+  <footer>AI Agent ROI Calculator 1.4 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
 </div>
 <div id="report" aria-hidden="true"></div>
 
@@ -626,12 +646,12 @@ function applyTemplate(id){
 // Build cost categories, with a typical share of the total for a first agent project (assumption).
 const BUILD_CATS = [
   {id:"b_discovery", name:"Discovery and design", share:.10, help:["Workshops to agree scope, users and success measures; mapping today's process; designing the agent and choosing the platform and model.", "Small share, big effect: unclear scope causes expensive rework later. Typically 5 to 15% of the build."]},
-  {id:"b_develop", name:"Development and integration", share:.20, help:["Building the agent: instructions and prompts, connections to systems such as CRM, ticketing or ERP, sign-in and permissions, and the channel it runs in (Teams, web, phone). AI coding tools have made this part much faster than it used to be.", "Often a smaller share than people expect. Each system the agent updates, rather than only reads, still adds noticeable cost."]},
+  {id:"b_develop", name:"Development and integration", share:.15, help:["Building the agent: instructions and prompts, connections to systems such as CRM, ticketing or ERP, sign-in and permissions, and the channel it runs in (Teams, web, phone). AI coding tools have made this part much faster than it used to be.", "Often a smaller share than people expect. Each system the agent updates, rather than only reads, still adds noticeable cost."]},
   {id:"b_data", name:"Data and knowledge preparation", share:.15, help:["Finding, cleaning and organizing the documents and data the agent relies on, removing outdated or conflicting content, and setting up search indexes and access rules.", "Poor source content lowers the success rate, which cuts value. Budget more when knowledge is scattered or out of date."]},
   {id:"b_security", name:"Security, privacy and compliance", share:.10, help:["Privacy and data protection review, threats such as prompt injection, access controls, legal and compliance sign-off, accessibility and responsible AI review.", "Higher for customer-facing agents, personal or regulated data, and government work. Findings late in the project cost far more."]},
   {id:"b_testing", name:"Testing and evaluation", share:.30, help:["Proving the agent is good enough for production: a test set of real questions and documents, automated evaluations, red-teaming for wrong or unsafe answers, repeated rounds of prompt and data fixes, user acceptance testing and a pilot with real users.", "Usually the largest share for AI. AI output varies from run to run, so getting from a good demo to reliable production takes many test-and-fix cycles. Underfunding it is a common reason agents stall before launch. It also sets the success rate you can trust."]},
   {id:"b_change", name:"Training and change management", share:.10, help:["Training users and support staff, updating processes and documents, communications, and feedback and escalation paths.", "Drives adoption. Underfunding it lengthens ramp-up and delays payback."]},
-  {id:"b_pm", name:"Project management and contingency", share:.05, help:["Project management, governance and steering meetings, and a buffer for unknowns.", "Adds directly to cost. A 10 to 20% buffer is common for a first agent project; raise this line if you have no contingency elsewhere."]}
+  {id:"b_pm", name:"Project management and contingency", share:.10, help:["Project management, governance and steering meetings, and a buffer for unknowns. The typical 10% here is about half project management and half contingency.", "Adds directly to cost. For a first agent project with many unknowns, raise this to 15 to 20% unless you hold contingency elsewhere."]}
 ];
 const BUILD_IDS = BUILD_CATS.map(c => c.id);
 $("build-cats").innerHTML = BUILD_CATS.map(c => `<div class="row" data-help="${c.id}"><label for="${c.id}">${esc(c.name)} ($)<small id="${c.id}-pct"></small></label><input type="number" id="${c.id}" min="0" step="500" value="0"></div>`).join("");
@@ -653,7 +673,7 @@ const HELP = {
   rate: ["The full hourly cost of the people whose work the agent takes on: salary plus benefits (often 25 to 40% on top) plus overhead such as office and equipment.", "Value rises in step with it. Double the rate and the monthly value doubles."],
   success: ["Share of interactions where the agent's output is used as-is or with a quick check, without being redone by a person.", "Failed interactions still cost AI money but add no value. Measure it in a pilot; 70 to 90% is typical for a well-scoped agent."],
   capture: ["How much of the time saved turns into useful work, rather than slack. Finance teams often use 50 to 75%.", "Value rises in step with it. Use a lower figure if saved time won't be redeployed."],
-  ramp: ["Months until the agent reaches full volume, as people adopt it and it's rolled out.", "Hosting and maintenance are paid from month 1 but value builds slowly, so a longer ramp delays payback."],
+  ramp: ["Months after go-live until the agent reaches full volume, as people adopt it and it's rolled out.", "Hosting and maintenance are paid in full from go-live but value builds slowly, so a longer ramp delays payback."],
   build: ["The sum of the build categories above. Change any category and the total updates.", "Paid up front. It's usually the biggest factor in payback for small or low-volume agents."],
   ...Object.fromEntries(BUILD_CATS.map(c => [c.id, c.help])),
   platformMonthly: ["Monthly infrastructure besides the model: search index, storage, logging, gateways. Applies to pay-per-token platforms; Copilot Studio and GitHub Copilot include it.", "Raises running cost every month whatever the volume, so it matters most for low-volume agents."],
@@ -663,11 +683,11 @@ const HELP = {
   prodChance: ["How likely this agent is to make it into production at all. Many AI pilots stall in testing, security review or adoption.", "If it doesn't launch, you lose the build cost and get no value. NPV is shown risk-adjusted when this is below 100%. 50 to 80% is realistic for a first agent; 90%+ for a proven pattern."],
   maint: ["People time to keep the agent working: prompt and knowledge updates, quality checks, monitoring and support.", "Raises running cost every month. Budget for it; agents drift as data and policies change."],
   overhead: ["Extra AI usage beyond the normal path: retries, safety checks, evaluation runs and test traffic.", "Multiplies AI cost. 10 to 25% is typical; more for complex multi-step agents."],
-  discount: ["Your negotiated discount off list prices from an enterprise agreement, committed spend, nonprofit, education or government program.", "Lowers AI and seat costs by that share. It doesn't change build, hosting or maintenance."],
-  horizon: ["How many months to include in ROI and NPV. Match it to the expected life of the agent before a major rebuild.", "Longer horizons favor agents with high build costs and steady monthly value."],
-  disc: ["Your organization's annual cost of capital, used to value future money in today's terms.", "Only changes NPV. ROI and payback ignore it. 8 to 12% is common."],
+  discount: ["Your negotiated discount off the vendor's list prices from an enterprise agreement, committed spend, nonprofit, education or government program.", "Lowers AI and seat costs by that share. It doesn't change build cost, hosting or maintenance."],
+  horizon: ["How many months to include in ROI and NPV, counted from the start of the project. Match it to the expected life of the agent before a major rebuild.", "Longer horizons favor agents with high build costs and steady monthly value."],
+  disc: ["Your organization's annual cost of capital (finance teams may call it the discount rate), used to value future money in today's terms.", "Only changes NPV. ROI and payback ignore it. 8 to 12% is common."],
   outLabel: ["The unit of work the agent completes, such as a ticket, invoice, call or email.", "Only used for labels."],
-  outCount: ["How many of these happen each month today, handled by people or the current process.", "Value rises in step with it. AI cost depends on the action volumes in step 3, so keep the two consistent."],
+  outCount: ["How many of these happen each month today, handled by people or the current process.", "Value rises in step with it. AI cost depends on the action volumes in step 1, so keep the two consistent."],
   outCost: ["What one outcome costs today: people time multiplied by their loaded rate, plus any outsourcing or per-unit tool fees.", "The gap between this and the cost with the agent is the value."],
   outResolved: ["Share of outcomes the agent completes without a person taking over.", "Value rises in step with it. Start conservative (30 to 50%) for customer-facing agents until a pilot proves more."],
   outResidual: ["People cost still needed for each outcome the agent resolves, such as a quick review or approval.", "Lowers the value of each resolved outcome. Leave room for review in regulated work."]
@@ -908,14 +928,21 @@ function renderResults(){
     $("t-unit").textContent = S.vol ? fmtUnit(S.ai / S.vol) : "—";
     $("t-unit-sub").textContent = "AI cost, blended across actions";
   }
-  $("t-value").textContent = fmt$(S.value);
-  $("t-roi").textContent = fmtPct(S.roi); $("t-roi").className = "v " + (S.roi >= 0 ? "pos" : "neg");
-  $("t-roi-sub").textContent = `over ${p.horizon} months`;
-  const risk = p.prodChance < 1, nv = risk ? S.npvRisk : S.npv;
-  $("t-npv").textContent = fmt$(nv); $("t-npv").className = "v " + (nv >= 0 ? "pos" : "neg");
+  const risk = p.prodChance < 1, nv = risk ? S.npvRisk : S.npv, inc = S.missing.length > 0;
+  $("t-roi-k").textContent = risk ? "ROI if launched" : "ROI"; $("t-pay-k").textContent = risk ? "Payback if launched" : "Payback";
   $("t-npv-k").textContent = risk ? "Risk-adjusted NPV" : "NPV";
-  $("t-npv-sub").textContent = risk ? `${Math.round(p.prodChance*100)}% chance; ${fmt$(S.npv)} if it launches` : `at ${(p.disc*100).toFixed(1)}% a year`;
-  $("t-pay").textContent = fmtPay(S.payback);
+  if (inc) {
+    // An action this platform can't do isn't costed, so financial results would look better than they are
+    ["t-value", "t-roi", "t-npv", "t-pay"].forEach(id => { $(id).textContent = "—"; $(id).className = "v"; });
+    ["t-value-sub", "t-roi-sub", "t-npv-sub", "t-pay-sub"].forEach(id => $(id).textContent = "Not calculable: incomplete");
+  } else {
+    $("t-value").textContent = fmt$(S.value); $("t-value-sub").textContent = "per month at full volume";
+    $("t-roi").textContent = fmtPct(S.roi); $("t-roi").className = "v " + (S.roi >= 0 ? "pos" : "neg");
+    $("t-roi-sub").textContent = `over ${p.horizon} months`;
+    $("t-npv").textContent = fmt$(nv); $("t-npv").className = "v " + (nv >= 0 ? "pos" : "neg");
+    $("t-npv-sub").textContent = risk ? `${Math.round(p.prodChance*100)}% chance; ${fmt$(S.npv)} if it launches` : `at ${(p.disc*100).toFixed(1)}% a year`;
+    $("t-pay").textContent = fmtPay(S.payback); $("t-pay-sub").textContent = "from project start";
+  }
   // Business value at a glance (same figures as the PDF summary)
   $("t-items").textContent = Math.round(S.vol).toLocaleString();
   if (state.mode === "outcome") {
@@ -934,7 +961,7 @@ function renderResults(){
   const aiShare = monthlyCost ? S.aiBilled / monthlyCost : 0;
   let v;
   if (!S.vol && !S.missing.length) v = `<span class="chip c-Medium">No actions</span><span>Turn on at least one action this platform supports.</span>`;
-  else if (S.missing.length) v = `<span class="chip c-Medium">Incomplete</span><span>${esc(pl.name)} can't do: ${esc(S.missing.join(", "))}. Those actions aren't costed${state.mode === "outcome" ? ", but the outcome value assumes the whole agent works" : " or valued"}. Pick another platform or turn them off.</span>`;
+  else if (S.missing.length) v = `<span class="chip c-Medium">Incomplete</span><span>${esc(pl.name)} can't do: ${esc(S.missing.join(", "))}. Those actions can't be costed, so value, ROI, NPV and payback aren't shown. Pick another platform or turn them off.</span>`;
   else if (S.npv < 0) v = `<span class="chip c-Low">Not viable</span><span>Running costs of ${fmt$(monthlyCost)} a month are more than the ${fmt$(S.value)} of value. Raise volume, cut build cost, or pick a cheaper model.</span>`;
   else if (S.payback !== null && S.payback > p.horizon * 0.6) v = `<span class="chip c-Medium">Slow payback</span><span>Pays back in ${S.payback} months. Run a pilot to confirm minutes saved before committing.</span>`;
   else if (state.mode === "outcome") v = `<span class="chip c-High">Strong case</span><span>Each ${esc(p.outLabel)} the agent resolves costs about ${fmtUnit(monthlyCost / Math.max(1, S.resolved) + p.outResidual)} all-in, against ${fmtUnit(p.outCost)} today. Pays back in ${fmtPay(S.payback).toLowerCase()}.</span>`;
@@ -1331,11 +1358,11 @@ function leadData(d){
       ["Full-time equivalent", (hrs / 160).toFixed(1) + " people"], ["Value captured", Math.round(p.capture * 100) + "% of time saved"],
       ["Value / month", fmt$(S.value)], ["Full use after", p.ramp ? p.ramp + " months" : "Immediately"]]);
   }
-  const risk = p.prodChance < 1;
-  const finBig = big(`ROI over ${p.horizon} mo`, fmtPct(S.roi)), fin = dl([
-    [risk ? "Risk-adjusted NPV" : "NPV", fmt$(risk ? S.npvRisk : S.npv)], ["Payback", fmtPay(S.payback)],
+  const risk = p.prodChance < 1, inc = S.missing.length > 0, NC = "Not calculable";
+  const finBig = big(`ROI${risk ? " if launched" : ""} over ${p.horizon} mo`, inc ? NC : fmtPct(S.roi)), fin = dl([
+    [risk ? "Risk-adjusted NPV" : "NPV", inc ? NC : fmt$(risk ? S.npvRisk : S.npv)], [risk ? "Payback if launched" : "Payback", inc ? NC : fmtPay(S.payback) + (S.payback ? " from project start" : "")],
     ["Build cost (one-time)", fmt$(p.build)], ["Running cost / month", fmt$(d.monthly)],
-    ["Net benefit / month", fmt$(S.value - d.monthly)], ["Discount rate", (p.disc * 100).toFixed(1) + "% a year"]]);
+    ["Net benefit / month", inc ? NC : fmt$(S.value - d.monthly)], ["Cost of capital", (p.disc * 100).toFixed(1) + "% a year"]]);
   const on = id => S.rows.some(r => r.a.id === id && r.a.on);
   const modelTxt = pl.billing === "credits" ? "Billed in Copilot Credits" : (pk.m?.name || "—") + (pk.m && pk.rec.m && pk.m !== pk.rec.m ? " (changed)" : " (recommended)");
   const techBig = big("Platform", pl.name), tech = dl([
@@ -1366,7 +1393,7 @@ function buildReport(){
     ? [["Outcome", p.outLabel], ["Outcomes per month", p.outCount.toLocaleString()], ["Current cost per outcome", fmtUnit(p.outCost)], ["% resolved by agent", Math.round(p.outResolved * 100) + "%"], ["Human cost left per outcome", fmtUnit(p.outResidual)]]
     : [["Loaded labor cost", "$" + p.rate + "/hr"], ["Success rate", Math.round(p.success * 100) + "%"], ["Value capture", Math.round(p.capture * 100) + "%"]];
   assumptions.push(["Build cost", fmt$(p.build)], ["Build split", BUILD_CATS.filter(c => num(c.id) > 0).map(c => c.name.split(/[ ,]/)[0] + " " + fmt$(num(c.id))).join(" · ")], ["Hosting and platform", pl.billing === "tokens" ? fmt$(p.platformMonthly) + "/mo" : "Included"], ["Maintenance", fmt$(p.maint) + "/mo"], ...(p.licenses ? [["Required licenses", fmt$(p.licenses) + "/mo"]] : []), ["Model upgrade re-testing", fmt$(p.retest) + "/yr"], ...(S.phoneFull ? [["Phone charges", "$" + p.phone + "/min"]] : []), ["Chance it reaches production", Math.round(p.prodChance * 100) + "%"],
-    ["Ramp-up", p.ramp + " months"], ["Model", pk.m && pk.rec.m && pk.m !== pk.rec.m ? "Changed from recommended " + pk.rec.m.name : "Recommended"], ["Retries and overhead", Math.round(p.overhead * 100) + "%"], ["Cached input", Math.round(p.cache * 100) + "%"], ["Your discount", Math.round(p.discount * 100) + "%"], ["Horizon / discount rate", p.horizon + " months / " + (p.disc * 100).toFixed(1) + "%"]);
+    ["Ramp-up", p.ramp + " months"], ["Model", pk.m && pk.rec.m && pk.m !== pk.rec.m ? "Changed from recommended " + pk.rec.m.name : "Recommended"], ["Retries and overhead", Math.round(p.overhead * 100) + "%"], ["Cached input", Math.round(p.cache * 100) + "%"], ["Vendor price discount", Math.round(p.discount * 100) + "%"], ["Horizon / cost of capital", p.horizon + " months / " + (p.disc * 100).toFixed(1) + "%"]);
   if (pl.billing === "tokens+seat") assumptions.push(["GitHub seats", p.ghseats + " × " + p.ghplan]);
   $("report").innerHTML = `
     <p class="by">AI Agent ROI Calculator · built and maintained by Joel Hill · independent, not affiliated with any vendor</p>
