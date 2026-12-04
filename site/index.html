@@ -1167,7 +1167,7 @@ function renderResults(){
   br.push(["Total running cost / month", monthlyCost], ["Value / month", inc ? null : S.value], ["Net / month", inc ? null : S.value - monthlyCost]);
   drawCharts(S, p, pid, pk);
   renderCompare(pid, pk);
-  $("breakdown").innerHTML = br.map(([k, val], i) => `<tr${i >= br.length - 3 ? ' style="font-weight:600"' : ""}><td>${esc(k)}</td><td class="${i === br.length - 1 && val !== null ? (val >= 0 ? "pos" : "neg") : ""}">${val === null ? "Not calculable" : fmt$(val)}</td></tr>`).join("") + (note ? `<tr><td colspan="2" style="white-space:normal;color:var(--ink-2);font-size:12px">${esc(note)}</td></tr>` : "");
+  $("breakdown").innerHTML = br.map(([k, val], i) => `<tr${i >= br.length - 3 ? ' style="font-weight:600"' : ""}><td>${esc(k)}</td><td class="${val === null ? "" : i === br.length - 1 ? (val >= 0 ? "pos" : "neg") : i === br.length - 2 && val < 0 ? "neg" : ""}">${val === null ? "Not calculable" : fmt$(val)}</td></tr>`).join("") + (note ? `<tr><td colspan="2" style="white-space:normal;color:var(--ink-2);font-size:12px">${esc(note)}</td></tr>` : "");
 
   // model comparison
   if (pl.billing === "credits") {
