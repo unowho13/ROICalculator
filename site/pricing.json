@@ -518,7 +518,8 @@
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "note": "1024×1024. 4K images $0.151.",
-      "altKey": "gemini/gemini-3.1-flash-image"
+      "check": "manual",
+      "checkWhy": "Google's pages differ by image size and route ($0.067 standard 1024x1024 on the Gemini API page and Vertex; LiteLLM's Gemini API entry shows $0.045). Checked by hand."
     },
     {
       "id": "imagen4",
@@ -532,7 +533,9 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "note": "Fast $0.02, Ultra $0.06."
+      "note": "Fast $0.02, Ultra $0.06.",
+      "check": "manual",
+      "checkWhy": "Not shown in a form the weekly check can read. Checked by hand."
     },
     {
       "id": "gptimage",
@@ -566,7 +569,9 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "note": "Native audio, per minute of audio."
+      "note": "Native audio, per minute of audio.",
+      "check": "manual",
+      "checkWhy": "Per-minute figure is converted from audio-token prices."
     },
     {
       "id": "gptrt",
