@@ -1,7 +1,7 @@
 # AI Agent ROI Calculator
 
 Vendor-neutral, static calculator for the run cost and ROI of a **custom AI agent** (not a broad seat rollout).
-Flow: 1) platform → 2) model → 3) what the agent produces (start from a template) → 4) value, measured as time saved or cost per outcome. Every input in step 4 has a ? help tip.
+Flow: 1) what the agent produces (start from a template) → 2) platform → 3) model → 4) value (time saved or cost per outcome) → 5) project costs → 6) operating costs and timing → 7) risk adjustments. Every input has a ? help tip.
 
 ```
 site/index.html                 calculator (reads pricing.json; has a built-in fallback copy)
