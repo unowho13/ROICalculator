@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AI Project Cost Calculator</title>
+<meta name="description" content="Rough, vendor-neutral estimate of the team, hours, cost and duration to build a custom AI agent.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f5f78">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="AI Agent ROI Calculator">
+<meta property="og:title" content="AI Project Cost Calculator">
+<meta property="og:description" content="Build a team, get suggested build hours, and see a rough fixed price, weekly cost and duration for a custom AI agent. Free and vendor-neutral, by Joel Hill.">
+<meta property="og:url" content="https://proud-sand-0d8d5250f.5.azurestaticapps.net/project.html">
+<meta property="og:image" content="https://proud-sand-0d8d5250f.5.azurestaticapps.net/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://proud-sand-0d8d5250f.5.azurestaticapps.net/og-image.png">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" data-domains="proud-sand-0d8d5250f.5.azurestaticapps.net"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Mockup: matches the AI Agent ROI Calculator's look. Left: what you build, project factors, team. Right: live hours, cost and duration. */
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#15202b; --ink-2:#56636f; --line:#dde3e9; --accent:#0f5f78; --accent-soft:#e1eff3;
+  --good:#0a7d22; --bad:#c0392b; --warn:#a86a00; --bar:#257de0; --bar-2:#9fb3c4;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){
+  --bg:#0e1419; --panel:#161e25; --ink:#e8edf1; --ink-2:#97a4af; --line:#27323c; --accent:#5fb6d1; --accent-soft:#16303a;
+  --good:#3fbf5a; --bad:#ef6f62; --warn:#e0a63a; --bar:#338ced; --bar-2:#3d4c59; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0e1419; --panel:#161e25; --ink:#e8edf1; --ink-2:#97a4af; --line:#27323c; --accent:#5fb6d1; --accent-soft:#16303a;
+  --good:#3fbf5a; --bad:#ef6f62; --warn:#e0a63a; --bar:#338ced; --bar-2:#3d4c59; color-scheme:dark}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding:28px 16px 48px}
+.wrap{max-width:1280px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0}
+h1{font-size:clamp(26px,4vw,36px);letter-spacing:-.02em} h2{font-size:17px} h3{font-size:14px}
+.lede{color:var(--ink-2);max-width:72ch;margin:6px 0 0}
+.eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+a{color:var(--accent)}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.nav a{font:600 13px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink-2);background:var(--panel)}
+.nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.about{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--panel);font-size:13px;color:var(--ink-2)}
+.about b{color:var(--ink);font-weight:600}
+.nav a:hover{border-color:var(--accent);color:var(--accent)}
+footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
+.grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
+@media (max-width:980px){.grid{grid-template-columns:1fr}}
+.col{display:flex;flex-direction:column;gap:20px;min-width:0}
+.sticky{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;border-radius:10px}
+@media (max-width:980px){.sticky{position:static;max-height:none}}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
+.step-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.step-n{font:600 12px var(--f-mono);color:var(--accent);border:1px solid var(--accent);border-radius:50%;width:24px;height:24px;display:inline-grid;place-items:center;flex:none}
+.role{margin-left:auto;font:500 10.5px/1 var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);border:1px solid var(--line);border-radius:999px;padding:5px 9px;white-space:nowrap;align-self:center}
+.hint{font-size:12.5px;color:var(--ink-2);margin:0}
+.row{display:grid;grid-template-columns:minmax(0,1fr) 180px;gap:10px;align-items:center}
+.row label{font-size:13.5px;color:var(--ink-2)} .row small{display:block;font-size:11.5px;opacity:.85}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
+@media (max-width:640px){.two{grid-template-columns:1fr}}
+input[type=number],input[type=text],select{width:100%;font:500 14px var(--f-mono);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px;text-align:right}
+input[type=text],select{text-align:left;font-family:var(--f-body)}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
+th,td{padding:7px 6px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
+th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+th:first-child,td:first-child{text-align:left}
+td input,td select{padding:5px 6px;font-size:13px}
+.act-name{white-space:normal;min-width:190px} .act-name small{display:block;color:var(--ink-2);font-size:12px}
+tr.off td:not(:first-child){opacity:.4}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.tile{display:flex;flex-direction:column;gap:2px;padding:12px;border-radius:8px;background:var(--bg)}
+.tile.big{grid-column:1/-1;background:var(--accent-soft)}
+.tile .k{font:500 10.5px var(--f-mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2)}
+.tile .v{font:700 22px var(--f-display);font-variant-numeric:tabular-nums}
+.tile.big .v{font-size:30px}
+.tile .sub{font-size:11.5px;color:var(--ink-2)}
+.chip{display:inline-block;font:500 10.5px var(--f-mono);padding:2px 6px;border-radius:4px;border:1px solid currentColor;white-space:nowrap}
+.c-Low{color:var(--bad)} .c-Medium{color:var(--warn)}
+.btn{font:600 13px var(--f-body);padding:8px 12px;border-radius:7px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer}
+.btn:disabled{opacity:.5;cursor:not-allowed}
+.x{border:0;background:none;color:var(--ink-2);font-size:18px;cursor:pointer;padding:2px 6px}
+.x:hover{color:var(--bad)}
+.team th:nth-child(-n+3){text-align:left}.team td{padding:6px 4px}
+.team td:nth-child(1){min-width:160px}.team td:nth-child(2){min-width:110px}.team td:nth-child(3){min-width:125px}
+.team td:nth-child(4) input{width:66px}.team td:nth-child(5) input{width:64px}
+.rolecell{display:grid;gap:4px}
+.share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.btn.primary{background:var(--accent);color:var(--panel)}
+.toast{font-size:12.5px;color:var(--good)}
+#share-box{width:100%;font:12px var(--f-mono)}
+td input.bh{width:76px}
+#report{display:none}
+@media print{
+  @page{size:letter;margin:12mm}
+  body{background:#fff!important;color:#111!important;padding:0!important;font-size:10.5px}
+  .wrap{display:none!important}
+  #report{display:block!important;color:#111;font:10.5px/1.45 "IBM Plex Sans",Arial,sans-serif}
+  #report h1{font:800 19px "Manrope",Arial,sans-serif;margin:0 0 2px}
+  #report h2{font:700 12px "Manrope",Arial,sans-serif;margin:12px 0 4px;border-bottom:1px solid #ccc;padding-bottom:2px}
+  #report .meta,#report .small{color:#555;font-size:9px}
+  #report .kpis{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:8px 0}
+  #report .kpi{border:1px solid #ccc;border-top:3px solid #0f5f78;border-radius:4px;padding:5px 6px}
+  #report .kpi span{display:block;font:500 8px "IBM Plex Mono",monospace;text-transform:uppercase;color:#555}
+  #report .kpi b{font:700 14px "Manrope",Arial,sans-serif}
+  #report table{width:100%;border-collapse:collapse;font-size:9.5px}
+  #report th,#report td{padding:2px 4px;border-bottom:1px solid #e3e3e3;text-align:right;white-space:normal}
+  #report th:first-child,#report td:first-child{text-align:left}
+  #report th{font:500 8px "IBM Plex Mono",monospace;text-transform:uppercase;color:#555}
+  #report table.tm th:nth-child(-n+3),#report table.tm td:nth-child(-n+3){text-align:left}
+  #report .cols{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+  #report{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+}
+.bars{display:flex;flex-direction:column;gap:6px}
+.bar-row{display:grid;grid-template-columns:150px minmax(0,1fr) 64px 78px;gap:8px;align-items:center;font-size:12.5px}
+.bar-row .track{height:10px;background:var(--bg);border-radius:0 4px 4px 0}
+.bar-row .fill{height:100%;background:var(--bar);border-radius:0 4px 4px 0}
+.bar-row .v{text-align:right;font:12px var(--f-mono)}
+@media (max-width:520px){.bar-row{grid-template-columns:100px minmax(0,1fr) 54px 70px}}
+.warns{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:6px}
+.warns li{font-size:13px;padding:8px 10px;border-radius:6px;background:var(--bg);border-left:3px solid var(--warn)}
+.warns li.ok{border-left-color:var(--good)}
+details{border-top:1px solid var(--line);padding-top:12px}
+summary{cursor:pointer;font:600 14px var(--f-display)}
+.formula{font:12.5px/1.7 var(--f-mono);background:var(--bg);border-radius:8px;padding:12px 14px;overflow-x:auto;white-space:pre}
+.ovr{display:flex;flex-wrap:wrap;align-items:center;gap:8px 10px;font-size:13.5px;padding:10px 12px;border:1px dashed var(--line);border-radius:8px;cursor:pointer}
+.ovr input[type=number]{width:110px}
+.ovr .unit{color:var(--ink-2)}
+.ovr.on{border:1px solid var(--accent);background:var(--accent-soft)}
+.ovr.on span:first-of-type{font-weight:600}
+.tile.mine{box-shadow:inset 0 0 0 2px var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <nav class="nav" aria-label="Calculators"><a href="index.html" class="to-roi">AI Agent ROI Calculator</a><a href="project.html" aria-current="page">AI Project Cost Calculator</a></nav>
+    <div class="eyebrow">Vendor-neutral · Build team · Hours · Budget</div>
+    <h1>AI Project Cost Calculator</h1>
+    <p class="lede">Estimate the people, hours and budget to build a custom AI agent. Pick what it produces, describe the project, then build your team. It is a rough, suggestive estimate to show what a fixed price or weekly rate could look like, not a quote. Replace the hours and rates with your own as soon as you have them.</p>
+  </header>
+  <div class="share">
+    <button type="button" class="btn primary" id="btn-pdf">Download PDF summary</button>
+    <button type="button" class="btn" id="btn-link">Copy share link</button>
+    <button type="button" class="btn" id="btn-text">Copy summary text</button>
+    <span class="toast" id="toast" role="status"></span>
+    <input type="text" id="share-box" readonly hidden aria-label="Share link">
+  </div>
+  <div class="about" role="note"><span><b>An independent tool, built and maintained by Joel Hill</b> with AI assistance (Claude). Not affiliated with, endorsed by or sponsored by any vendor. The suggested hours and rates are rough starting-point judgments, not measured benchmarks or market data, so replace them with your own. Provided as is, for estimates only; its author accepts no responsibility for decisions made with it.</span></div>
+
+  <div class="grid">
+    <div class="col">
+      <section class="panel" aria-labelledby="s1">
+        <div class="step-h"><span class="step-n">1</span><h2 id="s1">What will you build?</h2><span class="role">Business owner</span></div>
+        <p class="hint">Turn on each kind of output the agent produces and how complex it is. Changing complexity resets that row's base hours; you can then adjust them in steps of 20. The same 8 types as the ROI calculator.</p>
+        <div class="tablewrap"><table>
+          <thead><tr><th>Build type</th><th>On</th><th>Complexity</th><th>Base hours</th></tr></thead>
+          <tbody id="types"></tbody>
+        </table></div>
+      </section>
+
+      <section class="panel" aria-labelledby="s2">
+        <div class="step-h"><span class="step-n">2</span><h2 id="s2">What shapes the effort?</h2><span class="role">Technical lead</span></div>
+        <div class="two">
+          <div class="row"><label for="systems">Systems it connects to<small>CRM, ticketing, ERP, databases</small></label><input type="number" id="systems" min="0" max="20" value="2"></div>
+          <div class="row"><label for="approach">Build approach</label><select id="approach"><option value="0.7">Low-code (e.g. Copilot Studio)</option><option value="1" selected>Pro-code (SDK, Foundry, API)</option><option value="0.85">Mix of both</option></select></div>
+          <div class="row"><label for="data">Data readiness<small>For documents and knowledge</small></label><select id="data"><option value="1">Clean and in one place</option><option value="1.15" selected>Some cleanup needed</option><option value="1.35">Scattered or out of date</option></select></div>
+          <div class="row"><label for="risk">Audience and risk</label><select id="risk"><option value="1">Internal staff</option><option value="1.2" selected>Customer-facing</option><option value="1.4">Regulated or government</option></select></div>
+          <div class="row"><label for="exp">Team's AI experience</label><select id="exp"><option value="1.25">First AI agent</option><option value="1" selected>Built one or two</option><option value="0.85">Experienced</option></select></div>
+          <div class="row"><label for="cont">Contingency %</label><input type="number" id="cont" min="0" max="100" value="15"></div>
+        </div>
+      </section>
+
+      <section class="panel" aria-labelledby="s3">
+        <div class="step-h"><span class="step-n">3</span><h2 id="s3">Who is on the team?</h2><span class="role">Project manager</span></div>
+        <p class="hint">Add common roles or your own. Picking a role and location suggests an hourly rate; type over it with your real rate. Weekly cost is at 40 hours, scaled by the share of time each person spends on this project.</p>
+        <div class="tablewrap"><table class="team">
+          <thead><tr><th>Role</th><th>Name</th><th>Location</th><th>$/hr</th><th>% time</th><th>Weekly (40 h)</th><th></th></tr></thead>
+          <tbody id="team"></tbody>
+          <tfoot><tr><td colspan="5"><b>Team weekly cost</b> <span class="hint" id="t-fte"></span></td><td id="t-week"><b></b></td><td></td></tr></tfoot>
+        </table></div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button type="button" class="btn" id="add">+ Add role</button><button type="button" class="btn" id="preset">Suggest a team for this build</button></div>
+      </section>
+    </div>
+
+    <div class="col sticky">
+      <section class="panel" aria-labelledby="r1">
+        <h2 id="r1">Estimate</h2>
+        <div class="tiles">
+          <div class="tile big"><span class="k">Estimated build cost</span><span class="v" id="o-cost"></span><span class="sub" id="o-cost-sub"></span></div>
+          <div class="tile" id="t-hours"><span class="k" id="o-hours-k">Suggested hours</span><span class="v" id="o-hours"></span><span class="sub" id="o-range"></span></div>
+          <div class="tile"><span class="k">Duration</span><span class="v" id="o-weeks"></span><span class="sub" id="o-weeks-sub"></span></div>
+          <div class="tile"><span class="k">Blended rate</span><span class="v" id="o-rate"></span><span class="sub">weighted by % time</span></div>
+          <div class="tile"><span class="k">Team weekly cost</span><span class="v" id="o-week"></span><span class="sub" id="o-week-sub"></span></div>
+        </div>
+        <label class="ovr" id="ovr"><input type="checkbox" id="useown"><span>Use my own total hours instead</span><input type="number" id="ownhours" min="0" step="10" value="600" disabled aria-label="Your total hours"><span class="unit">hours</span></label>
+        <h3>Hours by phase</h3>
+        <p class="hint">Same split as the ROI calculator's build cost, with testing as the largest share.</p>
+        <div class="bars" id="phases"></div>
+        <h3>Team coverage</h3>
+        <ul class="warns" id="warns"></ul>
+        <button type="button" class="btn primary" id="btn-send">Send build cost to the ROI calculator</button>
+        <p class="hint">Fills the ROI calculator's seven build cost categories with these phase costs. If you came from the ROI calculator, your scenario there is kept.</p>
+      </section>
+    </div>
+  </div>
+
+  <section class="panel">
+    <details>
+      <summary>How the hours are estimated</summary>
+      <div class="formula">base      = largest build type + 60% of each other type (they share a foundation)
+type      = base hours × complexity (Simple 0.6 · Standard 1 · Complex 1.6),
+            rounded to 20; you can adjust each in steps of 20
+systems   = 40 hours per connected system
+hours     = (base + systems) × approach × data × risk × experience × (1 + contingency)
+range     = hours × 0.7 to hours × 1.4
+cost      = hours × blended rate
+duration  = hours ÷ (40 × sum of % time across the team)</div>
+      <p class="hint" style="margin-top:8px">Base hours assume AI-assisted development and cover discovery through launch. They are rough starting-point judgments, not measured benchmarks; adjust them to your own experience.</p>
+    </details>
+  </section>
+  <footer>AI Project Cost Calculator 1.0 · part of the AI Agent ROI Calculator 1.3 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page</footer>
+</div>
+<div id="report"></div>
+
+<script>
+{
+const $ = id => document.getElementById(id);
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const fmt$ = v => "$" + Math.round(v).toLocaleString("en-US");
+const fmtH = v => Math.round(v).toLocaleString("en-US");
+
+const TYPES = [
+  {id:"qa", name:"Basic Q&A", desc:"Short answer to a question", hrs:80, on:true},
+  {id:"rag", name:"Answer from company documents", desc:"Searches your files, cites sources", hrs:160, on:true},
+  {id:"agent", name:"Multi-step task with tools", desc:"Looks up and updates other systems", hrs:200, on:true},
+  {id:"doc", name:"Generate a file", desc:"Report, proposal or slide outline", hrs:120},
+  {id:"extract", name:"Read and extract from documents", desc:"Invoices, forms, contracts", hrs:180},
+  {id:"image", name:"Generate an image", desc:"Marketing or product visual", hrs:100},
+  {id:"voice", name:"Real-time voice conversation", desc:"Phone or voice assistant", hrs:260},
+  {id:"code", name:"Coding agent task", desc:"Reviews, fixes or writes code", hrs:200}
+];
+const r20 = v => Math.max(0, Math.round(v / 20) * 20);
+TYPES.forEach(t => { t.cx = "1"; t.on = !!t.on; t.h = t.hrs; });
+const CX = [["0.6","Simple"],["1","Standard"],["1.6","Complex"]];
+
+const PHASES = [
+  {id:"discovery", name:"Discovery and design", share:.10},
+  {id:"develop", name:"Development and integration", share:.20},
+  {id:"data", name:"Data and knowledge prep", share:.15},
+  {id:"security", name:"Security and compliance", share:.10},
+  {id:"testing", name:"Testing and evaluation", share:.30},
+  {id:"change", name:"Training and change", share:.10},
+  {id:"pm", name:"Project management", share:.05}
+];
+// US baseline $/hr (placeholder) and phases each role covers
+const ROLES = [
+  {id:"aieng", name:"AI engineer", rate:150, covers:["develop","testing"]},
+  {id:"prompt", name:"Prompt engineer", rate:120, covers:["develop","testing"]},
+  {id:"dataeng", name:"Data engineer", rate:130, covers:["data"]},
+  {id:"arch", name:"Solution architect", rate:165, covers:["discovery","security"]},
+  {id:"pm", name:"Project manager", rate:120, covers:["pm","change"]},
+  {id:"po", name:"Product owner / BA", rate:110, covers:["discovery","change"]},
+  {id:"qa", name:"QA / evaluation engineer", rate:95, covers:["testing"]},
+  {id:"sec", name:"Security and compliance", rate:140, covers:["security"]},
+  {id:"ux", name:"UX / conversation designer", rate:110, covers:["discovery"]},
+  {id:"change", name:"Change and training lead", rate:90, covers:["change"]},
+  {id:"custom", name:"Custom role…", rate:100, covers:[]}
+];
+const LOCS = [["us","United States",1],["ca","Canada",.8],["uk","United Kingdom",.85],["weu","Western Europe",.8],["au","Australia / NZ",.85],["eeu","Eastern Europe",.45],["latam","Latin America",.4],["in","India",.25],["sea","Southeast Asia",.3]];
+const roleOf = id => ROLES.find(r => r.id === id);
+const locMult = id => (LOCS.find(l => l[0] === id) || LOCS[0])[2];
+const suggest = (role, loc) => Math.round(roleOf(role).rate * locMult(loc) / 5) * 5;
+
+let team = [], last = {};
+const addRow = (role = "aieng", loc = "us", pct = 100) => team.push({role, loc, pct, name:"", custom:"", rate:suggest(role, loc), edited:false});
+
+$("types").innerHTML = TYPES.map((t, i) => `<tr id="tr-${t.id}"><td class="act-name"><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></td>
+  <td><input type="checkbox" data-i="${i}" class="t-on" aria-label="${esc(t.name)}"></td>
+  <td><select data-i="${i}" class="t-cx" aria-label="Complexity" style="width:110px">${CX.map(([v,l]) => `<option value="${v}">${l}</option>`).join("")}</select></td>
+  <td><input type="number" class="bh" data-i="${i}" min="0" step="20" aria-label="Base hours for ${esc(t.name)}"></td></tr>`).join("");
+document.querySelectorAll(".t-on").forEach(el => { el.checked = TYPES[el.dataset.i].on; el.onchange = () => { TYPES[el.dataset.i].on = el.checked; calc(); }; });
+const syncTypes = () => {
+  document.querySelectorAll(".t-on").forEach(el => el.checked = TYPES[el.dataset.i].on);
+  document.querySelectorAll(".t-cx").forEach(el => el.value = TYPES[el.dataset.i].cx);
+  document.querySelectorAll(".bh").forEach(el => el.value = TYPES[el.dataset.i].h);
+};
+document.querySelectorAll(".t-cx").forEach(el => el.onchange = () => { const t = TYPES[el.dataset.i]; t.cx = el.value; t.h = r20(t.hrs * +t.cx); syncTypes(); calc(); });
+document.querySelectorAll(".bh").forEach(el => {
+  el.oninput = () => { TYPES[el.dataset.i].h = Math.max(0, +el.value || 0); calc(); };
+  el.onchange = () => { const t = TYPES[el.dataset.i]; t.h = r20(+el.value || 0); el.value = t.h; calc(); };
+});
+syncTypes();
+
+function renderTeam(){
+  $("team").innerHTML = team.map((m, i) => `<tr>
+    <td><div class="rolecell"><select data-i="${i}" data-k="role" aria-label="Role">${ROLES.map(r => `<option value="${r.id}"${r.id === m.role ? " selected" : ""}>${esc(r.name)}</option>`).join("")}</select>
+      ${m.role === "custom" ? `<input type="text" data-i="${i}" data-k="custom" placeholder="Role title" value="${esc(m.custom)}" aria-label="Custom role title">` : ""}</div></td>
+    <td><input type="text" data-i="${i}" data-k="name" placeholder="Name or TBD" value="${esc(m.name)}" aria-label="Name"></td>
+    <td><select data-i="${i}" data-k="loc" aria-label="Location">${LOCS.map(l => `<option value="${l[0]}"${l[0] === m.loc ? " selected" : ""}>${l[1]}</option>`).join("")}</select></td>
+    <td><input type="number" data-i="${i}" data-k="rate" min="0" step="5" value="${m.rate}" aria-label="Hourly rate"></td>
+    <td><input type="number" data-i="${i}" data-k="pct" min="0" max="100" step="5" value="${m.pct}" aria-label="Percent of time"></td>
+    <td id="wk-${i}"></td>
+    <td><button type="button" class="x" data-del="${i}" aria-label="Remove row">×</button></td></tr>`).join("");
+  calc();
+}
+$("team").addEventListener("input", e => {
+  const i = e.target.dataset.i, k = e.target.dataset.k; if (i === undefined) return;
+  const m = team[i];
+  if (k === "rate") { m.rate = +e.target.value || 0; m.edited = true; }
+  else if (k === "pct") m.pct = Math.min(100, Math.max(0, +e.target.value || 0));
+  else if (k === "name" || k === "custom") m[k] = e.target.value;
+  else { m[k] = e.target.value; if (!m.edited) m.rate = suggest(m.role, m.loc); renderTeam(); return; }
+  calc();
+});
+$("team").addEventListener("click", e => { if (e.target.dataset.del !== undefined) { team.splice(+e.target.dataset.del, 1); renderTeam(); } });
+$("add").onclick = () => { addRow("custom"); renderTeam(); };
+$("preset").onclick = () => {
+  const on = id => TYPES.some(t => t.on && t.id === id);
+  team = []; addRow("arch", "us", 25); addRow("aieng", "us", 100);
+  if (on("rag") || on("extract")) addRow("dataeng", "us", 50);
+  if (on("voice") || on("qa") || on("rag")) addRow("ux", "us", 25);
+  addRow("qa", "us", 100); addRow("pm", "us", 50);
+  if (+$("risk").value > 1) addRow("sec", "us", 25);
+  renderTeam();
+};
+["systems","approach","data","risk","exp","cont","ownhours"].forEach(id => $(id).addEventListener("input", calc));
+$("useown").onchange = () => { $("ownhours").disabled = !$("useown").checked; if ($("useown").checked) $("ownhours").focus(); calc(); };
+
+function calc(){
+  const on = TYPES.filter(t => t.on).map(t => ({t, h: t.h}));
+  TYPES.forEach(t => $("tr-" + t.id).classList.toggle("off", !t.on));
+  on.sort((a, b) => b.h - a.h);
+  const base = on.length ? on[0].h + on.slice(1).reduce((s, x) => s + x.h * .6, 0) : 0;
+  const mult = +$("approach").value * +$("data").value * +$("risk").value * +$("exp").value * (1 + (+$("cont").value || 0) / 100);
+  const sugg = (base + (+$("systems").value || 0) * 40) * mult;
+  const own = $("useown").checked, hours = own ? +$("ownhours").value || 0 : sugg;
+  $("ovr").classList.toggle("on", own); $("t-hours").classList.toggle("mine", own);
+  $("o-hours-k").textContent = own ? "Your hours" : "Suggested hours";
+
+  let wk = 0, fte = 0;
+  team.forEach((m, i) => { const w = m.rate * 40 * m.pct / 100; wk += w; fte += m.pct / 100; const c = $("wk-" + i); if (c) c.textContent = fmt$(w); });
+  const blended = fte ? wk / 40 / fte : 0, cost = hours * blended, weeks = fte ? hours / (40 * fte) : 0;
+  $("t-week").firstChild.textContent = fmt$(wk);
+  $("t-fte").textContent = `· ${team.length} people, ${fte.toFixed(2).replace(/\.?0+$/, "")} full-time equivalent`;
+
+  $("o-hours").textContent = fmtH(hours);
+  $("o-range").textContent = own ? `Your figure · suggested ${fmtH(sugg)}` : on.length ? `Range ${fmtH(sugg * .7)} to ${fmtH(sugg * 1.4)}` : "Turn on a build type";
+  $("o-cost").textContent = fte ? fmt$(cost) : "—";
+  $("o-cost-sub").textContent = fte ? (own ? "your hours × blended rate" : `Range ${fmt$(cost * .7)} to ${fmt$(cost * 1.4)}`) : "Add at least one team member";
+  $("o-weeks").textContent = fte ? (weeks < 1 ? "<1" : Math.ceil(weeks)) + " wks" : "—";
+  $("o-weeks-sub").textContent = fte ? `about ${Math.max(1, Math.round(weeks / 4.33))} month${Math.round(weeks / 4.33) > 1 ? "s" : ""} at current staffing` : "";
+  $("o-rate").textContent = fte ? fmt$(blended) + "/hr" : "—";
+  $("o-week").textContent = fmt$(wk);
+  $("o-week-sub").textContent = fmt$(wk * 4.33) + " a month";
+
+  const max = Math.max(...PHASES.map(p => p.share));
+  $("phases").innerHTML = PHASES.map(p => `<div class="bar-row"><span>${esc(p.name)}</span><div class="track"><div class="fill" style="width:${p.share / max * 100}%"></div></div><span class="v">${fmtH(hours * p.share)} h</span><span class="v">${fmt$(hours * p.share * blended)}</span></div>`).join("");
+
+  const covered = new Set(team.filter(m => m.pct > 0).flatMap(m => roleOf(m.role).covers));
+  const gaps = PHASES.filter(p => !covered.has(p.id));
+  const w = gaps.map(p => `<li><b>No one covers ${esc(p.name.toLowerCase())}</b> (${Math.round(p.share * 100)}% of hours, ${fmtH(hours * p.share)} h). Add a role or assign it to someone.</li>`);
+  if (weeks > 26) w.push(`<li><b>Longer than 6 months.</b> Add people or raise % time, or split the build into phases.</li>`);
+  $("warns").innerHTML = w.length ? w.join("") : `<li class="ok">Every phase has at least one person on it.</li>`;
+  last = {sugg, own, hours, wk, fte, blended, cost, weeks, gaps};
+}
+
+// ---- Share: link, text, PDF (same three as the ROI calculator) ----
+const FIELDS = ["systems","approach","data","risk","exp","cont","ownhours"];
+const label = id => { const el = $(id); return el.tagName === "SELECT" ? el.options[el.selectedIndex].text : el.value; };
+const roleName = m => m.role === "custom" ? (m.custom || "Custom role") : roleOf(m.role).name;
+const locName = id => (LOCS.find(l => l[0] === id) || LOCS[0])[1];
+const snapshot = () => ({v:1, t:TYPES.map(t => [t.on ? 1 : 0, t.cx, t.h]), f:Object.fromEntries(FIELDS.map(id => [id, $(id).value])), o:$("useown").checked ? 1 : 0,
+  m:team.map(m => [m.role, m.loc, m.pct, m.rate, m.edited ? 1 : 0, m.name, m.custom])});
+const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
+const unb64u = str => Uint8Array.from(atob(str.replace(/-/g, "+").replace(/_/g, "/")), c => c.charCodeAt(0));
+async function encodeState(){
+  const raw = new TextEncoder().encode(JSON.stringify(snapshot()));
+  if (window.CompressionStream) { try { const buf = await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream("deflate-raw"))).arrayBuffer(); return "z" + b64u(new Uint8Array(buf)); } catch {} }
+  return "j" + b64u(raw);
+}
+async function decodeState(code){
+  const bytes = unb64u(code.slice(1));
+  if (code[0] === "z") { const buf = await new Response(new Blob([bytes]).stream().pipeThrough(new DecompressionStream("deflate-raw"))).arrayBuffer(); return JSON.parse(new TextDecoder().decode(buf)); }
+  return JSON.parse(new TextDecoder().decode(bytes));
+}
+function restore(snap){
+  if (!snap || snap.v !== 1) return false;
+  (snap.t || []).forEach((r, i) => { const t = TYPES[i]; if (!t || !Array.isArray(r)) return; t.on = !!r[0]; if (CX.some(c => c[0] === r[1])) t.cx = r[1]; t.h = r20(+r[2] || 0); });
+  Object.entries(snap.f || {}).forEach(([id, v]) => { if (FIELDS.includes(id)) $(id).value = String(v).slice(0, 20); });
+  $("useown").checked = !!snap.o; $("ownhours").disabled = !snap.o;
+  team = (snap.m || []).slice(0, 40).filter(r => roleOf(r[0])).map(r => ({role:r[0], loc:LOCS.some(l => l[0] === r[1]) ? r[1] : "us", pct:Math.min(100, Math.max(0, +r[2] || 0)), rate:Math.max(0, +r[3] || 0), edited:!!r[4], name:String(r[5] || "").slice(0, 80), custom:String(r[6] || "").slice(0, 80)}));
+  syncTypes();
+  return true;
+}
+function toast(msg){ $("toast").textContent = msg; clearTimeout(toast.t); toast.t = setTimeout(() => $("toast").textContent = "", 4000); }
+async function copyText(text, okMsg, showBox){
+  try { await navigator.clipboard.writeText(text); toast(okMsg); $("share-box").hidden = true; }
+  catch { if (showBox) { $("share-box").value = text; $("share-box").hidden = false; $("share-box").select(); toast("Select and copy the link below."); } else toast("Copy isn't allowed here."); }
+}
+const track = (name, data) => { try { window.umami && window.umami.track(name, data); } catch {} };
+$("btn-send").onclick = () => {
+  const L = last;
+  if (!L.fte) { toast("Add at least one team member first."); return; }
+  const cats = Object.fromEntries(PHASES.map(p => ["b_" + p.id, Math.round(L.hours * p.share * L.blended / 100) * 100]));
+  let ret = "";
+  try { sessionStorage.setItem("project-build", JSON.stringify({cats, hours:L.hours, rate:L.blended, ts:Date.now()})); ret = sessionStorage.getItem("roi-return") || ""; }
+  catch { toast("Your browser blocked passing the cost across. Copy the phase costs by hand."); return; }
+  track("Send build cost", {cost: Math.round(L.cost)});
+  location.href = "index.html" + (ret ? "#s=" + ret : "");
+};
+document.querySelector(".to-roi").addEventListener("click", e => {
+  let ret = ""; try { ret = sessionStorage.getItem("roi-return") || ""; } catch {}
+  if (ret) { e.preventDefault(); location.href = "index.html#s=" + ret; }
+});
+$("btn-link").onclick = async () => {
+  const code = await encodeState();
+  try { history.replaceState(null, "", "#s=" + code); } catch {}
+  copyText(location.origin + location.pathname + "#s=" + code, "Share link copied. Anyone who opens it sees this estimate.", true);
+  track("Project share link");
+};
+const onTypes = () => TYPES.filter(t => t.on);
+const disclaimer = "A rough, suggestive estimate, not a quote. Hours and rates are starting points; replace them with your own. AI Project Cost Calculator by Joel Hill.";
+$("btn-text").onclick = () => {
+  const L = last, lines = ["AI Project Cost estimate", ""];
+  lines.push(`Estimated build cost: ${L.fte ? fmt$(L.cost) : "n/a"}${L.own || !L.fte ? "" : ` (range ${fmt$(L.cost * .7)} to ${fmt$(L.cost * 1.4)})`}`,
+    `Hours: ${fmtH(L.hours)}${L.own ? " (own figure)" : ` (range ${fmtH(L.sugg * .7)} to ${fmtH(L.sugg * 1.4)})`}`,
+    `Duration: ${L.fte ? Math.ceil(L.weeks) + " weeks" : "n/a"} · Team weekly cost: ${fmt$(L.wk)} · Blended rate: ${fmt$(L.blended)}/hr`, "",
+    "BUILD", ...onTypes().map(t => `- ${t.name}: ${CX.find(c => c[0] === t.cx)[1]}, ${t.h} base hours`),
+    `- Systems connected: ${label("systems")} · ${label("approach")} · ${label("data")} · ${label("risk")} · ${label("exp")} · Contingency ${label("cont")}%`, "",
+    "TEAM", ...team.map(m => `- ${roleName(m)}${m.name ? " (" + m.name + ")" : ""}, ${locName(m.loc)}: $${m.rate}/hr × ${m.pct}% = ${fmt$(m.rate * 40 * m.pct / 100)}/week`), "",
+    "HOURS BY PHASE", ...PHASES.map(p => `- ${p.name}: ${fmtH(L.hours * p.share)} h, ${fmt$(L.hours * p.share * L.blended)}`), "", disclaimer);
+  copyText(lines.join("\n"), "Summary copied.", false);
+  track("Project summary text");
+};
+$("btn-pdf").onclick = async () => {
+  let code = ""; try { code = await encodeState(); } catch {}
+  const L = last, kpi = (k, v) => `<div class="kpi"><span>${esc(k)}</span><b>${esc(v)}</b></div>`;
+  $("report").innerHTML = `<h1>AI Project Cost estimate</h1><p class="meta">${esc(new Date().toLocaleDateString("en-US", {day:"numeric", month:"short", year:"numeric"}))} · ${esc(disclaimer)}</p>
+    <div class="kpis">${kpi("Build cost", L.fte ? fmt$(L.cost) : "—")}${kpi("Hours", fmtH(L.hours))}${kpi("Duration", L.fte ? Math.ceil(L.weeks) + " wks" : "—")}${kpi("Blended rate", fmt$(L.blended) + "/hr")}${kpi("Team weekly", fmt$(L.wk))}</div>
+    <p class="small">${L.own ? "Hours entered by the user." : `Range: ${fmtH(L.sugg * .7)} to ${fmtH(L.sugg * 1.4)} hours, ${fmt$(L.cost * .7)} to ${fmt$(L.cost * 1.4)}.`}</p>
+    <div class="cols"><div><h2>What will be built</h2><table><thead><tr><th>Build type</th><th>Complexity</th><th>Base hours</th></tr></thead><tbody>${onTypes().map(t => `<tr><td>${esc(t.name)}</td><td>${CX.find(c => c[0] === t.cx)[1]}</td><td>${t.h}</td></tr>`).join("")}</tbody></table>
+      <h2>Effort factors</h2><table><tbody>${[["Systems connected", label("systems")], ["Build approach", label("approach")], ["Data readiness", label("data")], ["Audience and risk", label("risk")], ["AI experience", label("exp")], ["Contingency", label("cont") + "%"]].map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
+    <div><h2>Hours by phase</h2><table><thead><tr><th>Phase</th><th>Hours</th><th>Cost</th></tr></thead><tbody>${PHASES.map(p => `<tr><td>${esc(p.name)}</td><td>${fmtH(L.hours * p.share)}</td><td>${fmt$(L.hours * p.share * L.blended)}</td></tr>`).join("")}</tbody></table></div></div>
+    <h2>Team</h2><table class="tm"><thead><tr><th>Role</th><th>Name</th><th>Location</th><th>$/hr</th><th>% time</th><th>Weekly (40 h)</th></tr></thead><tbody>${team.map(m => `<tr><td>${esc(roleName(m))}</td><td>${esc(m.name || "TBD")}</td><td>${esc(locName(m.loc))}</td><td>$${m.rate}</td><td>${m.pct}%</td><td>${fmt$(m.rate * 40 * m.pct / 100)}</td></tr>`).join("")}<tr><td><b>Total</b></td><td></td><td></td><td></td><td></td><td><b>${fmt$(L.wk)}</b></td></tr></tbody></table>
+    ${L.gaps.length ? `<p class="small">Phases with no one assigned: ${esc(L.gaps.map(p => p.name).join(", "))}.</p>` : ""}
+    <p class="small" style="word-break:break-all">Recreate or adjust this estimate: ${esc(location.origin + location.pathname)}${code ? "#s=" + code : ""}</p>`;
+  track("Project PDF summary");
+  window.print();
+  setTimeout(() => toast("If no print window opened, your browser or this preview blocked it. Try the published site."), 800);
+};
+
+(async function boot(){
+  let restored = false;
+  if (location.hash.startsWith("#s=")) { try { restored = restore(await decodeState(location.hash.slice(3))); } catch {} }
+  if (!restored) { addRow("arch", "us", 25); addRow("aieng", "us", 100); addRow("dataeng", "eeu", 50); addRow("qa", "in", 100); addRow("pm", "us", 50); }
+  renderTeam();
+  if (restored) toast("Loaded a shared estimate.");
+})();
+
+}
+</script>
+</body>
+</html>

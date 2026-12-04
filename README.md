@@ -5,6 +5,7 @@ Flow: 1) platform → 2) model → 3) what the agent produces (start from a temp
 
 ```
 site/index.html                 calculator (reads pricing.json; has a built-in fallback copy)
+site/project.html               AI Project Cost Calculator: team, suggested hours, cost, duration (edit directly; no build step)
 site/pricing.json               platforms, text/image/voice model prices, Copilot Studio credit rates, sources, dates
 site/benchmarks.json            capability scores for the step 3 comparison chart, by task (Epoch AI, LMArena)
 site/staticwebapp.config.json   Azure Static Web Apps headers
@@ -21,6 +22,9 @@ test/fixtures/                  offline test
 4. Value and project costs: analyst or manager. Build cost is the sum of seven categories, each with help text; the default split weights testing (30%) above development (20%).
 
 To edit the page, change `page.src.html` and run `python3 build.py`.
+
+## AI Project Cost Calculator (`site/project.html`)
+Rough, suggestive estimate of what building an agent takes. Pick the same 8 build types (Simple/Standard/Complex; base hours in steps of 20), set effort factors (systems, low-code vs pro-code, data readiness, risk, team experience, contingency), and add team rows (common or custom role, name, location, $/hr suggested from role × location, % time, weekly cost at 40 hrs). Shows cost, hours with a range, duration, blended rate and hours by phase. "Send build cost to the ROI calculator" fills step 4's seven build categories (same split) through sessionStorage, and returns to the ROI scenario the user came from. Hours and rates are starting-point judgments, not market data.
 
 ## Platforms and how each is billed
 | Platform | Billing model in the calculator | Price confidence |
