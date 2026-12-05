@@ -1,4 +1,4 @@
-// Calculation checks for the ROI calculator page (T01–T12 from the v1.4 review, T13–T19 from the v1.5 corrections).
+// Calculation checks for the ROI calculator page (T01–T12 from the v1.4 review, T13–T19 from the v1.5 corrections, T20–T24 input bounds in 1.8).
 // Runs the real page in a headless browser and checks its own scenario() results.
 // Needs Playwright with Chromium installed (not a project dependency):  npm run test-calc
 import { createRequire } from "module";
@@ -162,6 +162,21 @@ check("T18", "at 100% just NPV", "NPV", r.full);
 // T19 phased 4-month build: no benefit during the build (presentation changes leave cash flow alone)
 r = await pg.evaluate(() => T({build: 40000, duration: 4, buildPhase: "even", capture: 0.75}, {qa: {on: true, vol: 1000, saved: 10}}).series.slice(0, 5).map(Math.round).join(","));
 check("T19", "months 0–4 spend only", "0,-10000,-20000,-30000,-40000", r);
+
+// T20–T24 (v1.8 input bounds and labels): typed values outside a field's range are held to it
+r = await pg.evaluate(() => { applyTemplate("support"); state.platform = "foundry"; render(); setMode("time");
+  const set = (id, v) => { $(id).value = v; }; set("maint", -5000); set("capture", 150); set("cache", 150); set("overhead", -150); set("disc", -150); set("growVol", -150); set("horizon", 0);
+  const p = inputs(); set("maint", 1500); set("capture", 75); set("cache", 40); set("overhead", 15); set("disc", 8); set("growVol", 0); set("horizon", 24);
+  return [p.maint, p.capture, p.cache, p.overhead, p.disc, p.growVol, p.horizon].join(","); });
+check("T20", "maint, capture, cache, overhead, disc, growVol, horizon clamped", "0,1,0.95,0,0,-0.5,6", r);
+r = await pg.evaluate(() => { const S = T({}, {qa: {on: true, vol: 100, saved: 10}}); return isFinite(S.npv) && isFinite(S.roi); });
+check("T21", "no NaN results", true, r);
+r = await pg.evaluate(() => [plural("call"), plural("inquiry"), plural("pull request review"), plural("box"), plural("day")].join(","));
+check("T22", "plural outcome labels", "calls,inquiries,pull request reviews,boxes,days", r);
+r = await pg.evaluate(() => { applyTemplate("custom"); render(); const out = [$("t-roi").textContent, $("t-npv").textContent, $("t-roi-sub").textContent]; applyTemplate("support"); render(); return out.join("|"); });
+check("T23", "no actions: no financial results", "—|—|No actions turned on", r);
+r = await pg.evaluate(() => { applyTemplate("support"); $("rate").value = 0; render(); const v = $("verdict").innerText; $("rate").value = 45; render(); return /produces no value/.test(v); });
+check("T24", "zero value verdict", true, r);
 
 check("—", "page errors", 0, errors.filter(e => !/fetch|Failed to load/i.test(e)).length);
 await browser.close();
