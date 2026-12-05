@@ -241,8 +241,11 @@ hours     = (base + systems) × approach × data × risk × experience × (1 + c
             step 2 factors apply once to the whole project, not per build type
 range     = hours × 0.7 to hours × 1.4
 cost      = hours × blended rate
-duration  = hours ÷ (40 × sum of % time across the team)</div>
+duration  = hours ÷ (40 × sum of % time across the team)
+limits    = base hours up to 5,000 per build type; systems 0 to 20; contingency 0 to 100%
+warning   = total hours over 5,000 are flagged as larger than a single agent build</div>
       <p class="hint" style="margin-top:8px">Base hours assume AI-assisted development and cover discovery through launch. They are rough starting-point judgments, not measured benchmarks; adjust them to your own experience.</p>
+      <p class="hint">The limits and the 5,000-hour warning catch typing mistakes, such as 50,000 instead of 500, that would otherwise produce an unrealistic estimate. A single AI agent, even one that does several kinds of work, rarely needs more than 5,000 hours to build. A larger total usually means several agents or a wider program, which are better estimated one at a time.</p>
       <p class="hint">Estimated duration is based on overall team capacity and does not model detailed role dependencies, approval delays or phase-by-phase scheduling. Actual elapsed time may differ.</p>
     </details>
   </section>
@@ -295,7 +298,7 @@ duration  = hours ÷ (40 × sum of % time across the team)</div>
     </div>
     <p class="related"><b>Related calculator.</b> <a href="index.html">AI Agent ROI Calculator</a>: add running costs and value to the build cost to see ROI, payback and NPV.</p>
   </section>
-  <footer>AI Project Cost Calculator 1.2 · part of the AI Agent ROI Calculator 1.7 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page</footer>
+  <footer>AI Project Cost Calculator 1.3 · part of the AI Agent ROI Calculator 1.7 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page</footer>
 </div>
 <div id="report"></div>
 
@@ -316,7 +319,12 @@ const TYPES = [
   {id:"voice", name:"Real-time voice conversation", desc:"Phone or voice assistant", hrs:260},
   {id:"code", name:"Coding agent task", desc:"Reviews, fixes or writes code", hrs:200}
 ];
-const r20 = v => Math.max(0, Math.round(v / 20) * 20);
+const MAXH = 5000; // no single build type should need more than 5,000 base hours
+const r20 = v => Math.min(MAXH, Math.max(0, Math.round(v / 20) * 20));
+// Input limits: whole systems 0-20, contingency 0-100%, no negative hours or rates
+const clamp = (v, lo, hi) => Math.min(hi, Math.max(lo, v));
+const LIMITS = {systems: v => clamp(Math.round(v), 0, 20), cont: v => clamp(v, 0, 100), ownhours: v => Math.max(0, v)};
+const fieldVal = id => LIMITS[id] ? LIMITS[id](+$(id).value || 0) : +$(id).value || 0;
 TYPES.forEach(t => { t.cx = "1"; t.on = !!t.on; t.h = t.hrs; });
 const CX = [["0.6","Simple"],["1","Standard"],["1.6","Complex"]];
 
@@ -354,7 +362,7 @@ const addRow = (role = "aieng", loc = "us", pct = 100) => team.push({role, loc, 
 $("types").innerHTML = TYPES.map((t, i) => `<tr id="tr-${t.id}"><td class="act-name"><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></td>
   <td><input type="checkbox" data-i="${i}" class="t-on" aria-label="${esc(t.name)}"></td>
   <td><select data-i="${i}" class="t-cx" aria-label="Complexity" style="width:110px">${CX.map(([v,l]) => `<option value="${v}">${l}</option>`).join("")}</select></td>
-  <td><input type="number" class="bh" data-i="${i}" min="0" step="20" aria-label="Base hours for ${esc(t.name)}"></td></tr>`).join("");
+  <td><input type="number" class="bh" data-i="${i}" min="0" max="5000" step="20" aria-label="Base hours for ${esc(t.name)}"></td></tr>`).join("");
 document.querySelectorAll(".t-on").forEach(el => { el.checked = TYPES[el.dataset.i].on; el.onchange = () => { TYPES[el.dataset.i].on = el.checked; calc(); }; });
 const syncTypes = () => {
   document.querySelectorAll(".t-on").forEach(el => el.checked = TYPES[el.dataset.i].on);
@@ -363,7 +371,7 @@ const syncTypes = () => {
 };
 document.querySelectorAll(".t-cx").forEach(el => el.onchange = () => { const t = TYPES[el.dataset.i]; t.cx = el.value; t.h = r20(t.hrs * +t.cx); syncTypes(); calc(); });
 document.querySelectorAll(".bh").forEach(el => {
-  el.oninput = () => { TYPES[el.dataset.i].h = Math.max(0, +el.value || 0); calc(); };
+  el.oninput = () => { TYPES[el.dataset.i].h = clamp(+el.value || 0, 0, MAXH); calc(); };
   el.onchange = () => { const t = TYPES[el.dataset.i]; t.h = r20(+el.value || 0); el.value = t.h; calc(); };
 });
 syncTypes();
@@ -383,7 +391,7 @@ function renderTeam(){
 $("team").addEventListener("input", e => {
   const i = e.target.dataset.i, k = e.target.dataset.k; if (i === undefined) return;
   const m = team[i];
-  if (k === "rate") { m.rate = +e.target.value || 0; m.edited = true; }
+  if (k === "rate") { m.rate = Math.max(0, +e.target.value || 0); m.edited = true; }
   else if (k === "pct") m.pct = Math.min(100, Math.max(0, +e.target.value || 0));
   else if (k === "name" || k === "custom") m[k] = e.target.value;
   else { m[k] = e.target.value; if (!m.edited) m.rate = suggest(m.role, m.loc); renderTeam(); return; }
@@ -401,6 +409,9 @@ $("preset").onclick = () => {
   renderTeam();
 };
 ["systems","approach","data","risk","exp","cont","ownhours"].forEach(id => $(id).addEventListener("input", calc));
+// Show the limited value once the person leaves the field
+["systems","cont","ownhours"].forEach(id => $(id).addEventListener("change", () => { if ($(id).value !== "") $(id).value = fieldVal(id); calc(); }));
+$("team").addEventListener("change", e => { if (e.target.dataset.k === "rate" && +e.target.value < 0) { e.target.value = 0; } });
 $("useown").onchange = () => { $("ownhours").disabled = !$("useown").checked; if ($("useown").checked) $("ownhours").focus(); calc(); };
 
 function calc(){
@@ -408,9 +419,11 @@ function calc(){
   TYPES.forEach(t => $("tr-" + t.id).classList.toggle("off", !t.on));
   on.sort((a, b) => b.h - a.h);
   const base = on.length ? on[0].h + on.slice(1).reduce((s, x) => s + x.h * .6, 0) : 0;
-  const mult = +$("approach").value * +$("data").value * +$("risk").value * +$("exp").value * (1 + (+$("cont").value || 0) / 100);
-  const sugg = (base + (+$("systems").value || 0) * 40) * mult;
-  const own = $("useown").checked, hours = own ? +$("ownhours").value || 0 : sugg;
+  const mult = +$("approach").value * +$("data").value * +$("risk").value * +$("exp").value * (1 + fieldVal("cont") / 100);
+  // Nothing to build means no hours: systems and factors only scale build work
+  const sugg = on.length ? (base + fieldVal("systems") * 40) * mult : 0;
+  const own = $("useown").checked, hours = own ? fieldVal("ownhours") : sugg;
+  const ready = fte => fte && hours > 0, noHours = own ? "Enter your hours" : "Turn on a build type";
   $("ovr").classList.toggle("on", own); $("t-hours").classList.toggle("mine", own);
   $("o-hours-k").textContent = own ? "Your hours" : "Suggested hours";
 
@@ -420,12 +433,13 @@ function calc(){
   $("t-week").firstChild.textContent = fmt$(wk);
   $("t-fte").textContent = `· ${team.length} people, ${fte.toFixed(2).replace(/\.?0+$/, "")} full-time equivalent`;
 
-  $("o-hours").textContent = fmtH(hours);
+  $("o-hours").textContent = hours > 0 ? fmtH(hours) : "—";
   $("o-range").textContent = own ? `Your figure · suggested ${fmtH(sugg)}` : on.length ? `Range ${fmtH(sugg * .7)} to ${fmtH(sugg * 1.4)}` : "Turn on a build type";
-  $("o-cost").textContent = fte ? fmt$(cost) : "—";
-  $("o-cost-sub").textContent = fte ? (own ? "your hours × blended rate" : `Range ${fmt$(cost * .7)} to ${fmt$(cost * 1.4)}`) : "Add at least one team member";
-  $("o-weeks").textContent = fte ? (weeks < 1 ? "<1" : Math.ceil(weeks)) + " wks" : "—";
-  $("o-weeks-sub").textContent = fte ? `about ${Math.max(1, Math.round(weeks / 4.33))} month${Math.round(weeks / 4.33) > 1 ? "s" : ""} at current staffing` : "";
+  $("o-cost").textContent = ready(fte) ? fmt$(cost) : "—";
+  $("o-cost-sub").textContent = !fte ? "Add at least one team member" : !(hours > 0) ? noHours : own ? "your hours × blended rate" : `Range ${fmt$(cost * .7)} to ${fmt$(cost * 1.4)}`;
+  $("o-weeks").textContent = ready(fte) ? (weeks < 1 ? "<1" : Math.ceil(weeks)) + " wks" : "—";
+  const months = Math.ceil(weeks) / 4.33; // from the weeks shown, so "5 wks" never reads as "less than a month"
+  $("o-weeks-sub").textContent = !ready(fte) ? "" : months < 1 ? "less than a month at current staffing" : `about ${Math.round(months)} month${Math.round(months) > 1 ? "s" : ""} at current staffing`;
   $("o-rate").textContent = fte ? fmt$(blended) + "/hr" : "—";
   $("o-week").textContent = fmt$(wk);
   $("o-week-sub").textContent = fmt$(wk * 4.33) + " a month";
@@ -436,6 +450,8 @@ function calc(){
   const covered = new Set(team.filter(m => m.pct > 0).flatMap(m => roleOf(m.role).covers));
   const gaps = PHASES.filter(p => !covered.has(p.id));
   const w = gaps.map(p => `<li><b>No one covers ${esc(p.name.toLowerCase())}</b> (${Math.round(p.share * 100)}% of hours, ${fmtH(hours * p.share)} h). Add a role or assign it to someone.</li>`);
+  if (team.some(m => m.pct > 0 && !(m.rate > 0))) w.push(`<li><b>Some rates are $0.</b> Enter an hourly rate for each person, or the cost will be too low.</li>`);
+  if (hours > MAXH) w.push(`<li><b>Over 5,000 hours.</b> That is more than a single AI agent usually takes to build, even one that does several kinds of work. Check base hours, systems and factors for a typing mistake. If the figure is right, the project is probably several agents or a wider program: estimate each one separately.</li>`);
   if (weeks > 26) w.push(`<li><b>Longer than 6 months.</b> Add people or raise % time, or split the build into phases.</li>`);
   $("warns").innerHTML = w.length ? w.join("") : `<li class="ok">Every phase has at least one person on it.</li>`;
   last = {sugg, own, hours, wk, fte, blended, cost, weeks, gaps};
@@ -479,6 +495,7 @@ const track = (name, data) => { try { window.umami && window.umami.track(name, d
 $("btn-send").onclick = () => {
   const L = last;
   if (!L.fte) { toast("Add at least one team member first."); return; }
+  if (!(L.hours > 0)) { toast(L.own ? "Enter your total hours first." : "Turn on at least one build type first."); return; }
   const cats = Object.fromEntries(PHASES.map(p => ["b_" + p.id, Math.round(L.hours * p.share * L.blended / 100) * 100]));
   let ret = "";
   try { sessionStorage.setItem("project-build", JSON.stringify({cats, hours:L.hours, rate:L.blended, weeks:L.weeks, ts:Date.now()})); ret = sessionStorage.getItem("roi-return") || ""; }
