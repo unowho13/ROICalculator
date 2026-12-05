@@ -83,7 +83,7 @@ Dashboards change often, and an AI's instructions can be out of date or simply w
 
 ## How was the calculator math verified?
 
-AI-written code needs checking like any other code, and calculator math more than most. I ran the ROI calculator past a separate AI agent for an outside critique, in several rounds. For each round, Claude checked every item against the live code before anything was built and sorted the findings into real bugs, items already handled and items that only needed clearer wording. I decided which to build.
+AI-written code needs checking like any other code, and calculator math more than most. I ran the ROI calculator past a separate AI agent for an outside critique, in several rounds, because a different model catches things the one that wrote the code misses (more on that approach in [Using multiple AI models as reviewers](/insights/multiple-ai-models-as-reviewers/)). For each round, Claude checked every item against the live code before anything was built and sorted the findings into real bugs, items already handled and items that only needed clearer wording. I decided which to build.
 
 I also had Claude build an Excel workbook that recreates both calculators with live formulas, so I could run the numbers myself and compare them with the site. A [Playwright](https://playwright.dev/) test script loads the real page in a browser and checks a set of known scenarios. The calculators are still planning tools rather than finance-grade models, and the pages say so.
 

@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Using multiple AI models as reviewers: why a second model improves the first one&#x27;s work | Insights</title>
+<meta name="description" content="Why using a second AI model to review and challenge the first one&#x27;s output catches more mistakes than switching to a better model, and how to set it up with Claude Code sub-agents.">
+<link rel="canonical" href="https://applied-ai-center.com/insights/multiple-ai-models-as-reviewers/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f5f78">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Applied AI Center">
+<meta property="og:title" content="Using multiple AI models as reviewers: why a second model improves the first one&#x27;s work | Insights">
+<meta property="og:description" content="Why using a second AI model to review and challenge the first one&#x27;s output catches more mistakes than switching to a better model, and how to set it up with Claude Code sub-agents.">
+<meta property="og:url" content="https://applied-ai-center.com/insights/multiple-ai-models-as-reviewers/">
+<meta property="og:image" content="https://applied-ai-center.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://applied-ai-center.com/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Using multiple AI models as reviewers: why a second model improves the first one's work", "description": "Why using a second AI model to review and challenge the first one's output catches more mistakes than switching to a better model, and how to set it up with Claude Code sub-agents.", "abstract": "I get better results from AI when I treat models the way I treat engineers in a design review. One model drafts, a different model challenges its assumptions and gaps, and a third does a final pass. The biggest quality gain I've seen lately hasn't come from a better model. It has come from giving the first model someone to disagree with.", "url": "https://applied-ai-center.com/insights/multiple-ai-models-as-reviewers/", "mainEntityOfPage": "https://applied-ai-center.com/insights/multiple-ai-models-as-reviewers/", "image": "https://applied-ai-center.com/og-image.png", "inLanguage": "en", "author": {"@type": "Person", "name": "Joel Hill", "url": "https://applied-ai-center.com/"}, "publisher": {"@type": "Person", "name": "Joel Hill", "url": "https://applied-ai-center.com/"}, "articleSection": "Working with AI agents", "dateModified": "2026-12-05"}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://applied-ai-center.com/"}, {"@type": "ListItem", "position": 2, "name": "Insights", "item": "https://applied-ai-center.com/insights/"}, {"@type": "ListItem", "position": 3, "name": "Using multiple AI models as reviewers: why a second model improves the first one's work", "item": "https://applied-ai-center.com/insights/multiple-ai-models-as-reviewers/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "url": "https://applied-ai-center.com/insights/multiple-ai-models-as-reviewers/#faq", "mainEntity": [{"@type": "Question", "name": "Does using a second AI model to review the first improve quality?", "acceptedAnswer": {"@type": "Answer", "text": "In my experience, yes. A different model often catches gaps and wrong assumptions the first one missed, not because it is smarter but because it approaches the problem differently. A model reviewing its own output tends to agree with itself."}}, {"@type": "Question", "name": "What is a multi-agent review workflow?", "acceptedAnswer": {"@type": "Answer", "text": "It is a setup where one AI agent drafts, another challenges the draft, and a third does a final check, with an orchestrator agent routing the work and deciding when to loop back for a revision. It mirrors a human design review."}}, {"@type": "Question", "name": "How do you stop an AI reviewer from just agreeing with the draft?", "acceptedAnswer": {"@type": "Answer", "text": "Give it a specific skeptic role, ask for particular failure types such as wrong assumptions and edge cases, require evidence for each finding, and show it the output and original request without the drafter's reasoning. Using a different model from the drafter also helps."}}, {"@type": "Question", "name": "Can Claude Code sub-agents use different models?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. Each Claude Code sub-agent has its own instructions and can be configured with its own model, so a drafting agent and a reviewing agent can run on different models."}}, {"@type": "Question", "name": "Is it better to use a better AI model or add a reviewer model?", "acceptedAnswer": {"@type": "Answer", "text": "For catching mistakes, adding a reviewer has given me a bigger quality improvement lately than switching to a better model. A newer model raises the baseline, but a reviewer with different defaults adds a second point of view."}}, {"@type": "Question", "name": "What happens to a multi-agent workflow when new models are released?", "acceptedAnswer": {"@type": "Answer", "text": "The workflow stays the same. You swap the model behind each agent role and keep the roles, instructions and review loop intact, so you can adopt new models without rebuilding the process."}}, {"@type": "Question", "name": "Does adding reviewer models cost more?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, each extra model call adds token cost, so a review loop costs more per task than a single call. Whether it pays off depends on how costly a missed mistake is. The AI Agent ROI Calculator can help compare model costs for a workload."}}]}</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" data-domains="applied-ai-center.com,www.applied-ai-center.com,proud-sand-0d8d5250f.5.azurestaticapps.net"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f3f5f7;--panel:#fff;--ink:#15202b;--ink-2:#56636f;--line:#dde3e9;--accent:#0f5f78;--accent-soft:#e1eff3;
+--f-display:"Manrope",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1419;--panel:#161e25;--ink:#e8edf1;--ink-2:#97a4af;--line:#27323c;--accent:#5fb6d1;--accent-soft:#16303a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-body);padding:28px 16px 48px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25}
+h1{font-size:clamp(26px,4.4vw,36px);letter-spacing:-.02em;margin:4px 0 0}
+h2{font-size:21px;margin:34px 0 8px;scroll-margin-top:12px} h3{font-size:16.5px;margin:22px 0 4px;scroll-margin-top:12px}
+p{margin:10px 0} a{color:var(--accent)} li{margin:4px 0}
+.eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.byline{color:var(--ink-2);font-size:14px;margin:6px 0 0}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{font:600 13px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink-2);background:var(--panel)}
+.nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.nav a:hover{border-color:var(--accent);color:var(--accent)}
+.nav a[aria-current]:hover{color:var(--panel)}
+article,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px clamp(16px,4vw,34px)}
+.tldr{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:16px 0 6px}
+.tldr b{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
+.tldr p{margin:0}
+.toc{font-size:14px;color:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:14px 0}
+.toc ol{margin:6px 0 0;padding-left:20px} .toc li{margin:2px 0}
+.tablewrap{overflow-x:auto;margin:14px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+code{font:13.5px var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:4px}
+.note{font-size:14px;color:var(--ink-2)}
+#faq~h3{border-top:1px solid var(--line);padding-top:14px}
+.list h2{font-size:13px;font-family:var(--f-mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 6px}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item h3{margin:0 0 4px;font-size:18px} .item h3 a{text-decoration:none} .item h3 a:hover{text-decoration:underline}
+.item p{margin:0;color:var(--ink-2)}
+footer{font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav" aria-label="Site"><a href="/">AI Agent ROI Calculator</a><a href="/project.html">AI Project Cost Calculator</a><a href="/insights/" aria-current="page">Insights</a></nav>
+<article>
+<div class="eyebrow">Insights · Working with AI agents</div>
+<h1>Using multiple AI models as reviewers: why a second model improves the first one's work</h1>
+<p class="byline">By Joel Hill</p>
+<div class="tldr" role="note"><b>TL;DR</b><p>I get better results from AI when I treat models the way I treat engineers in a design review. One model drafts, a different model challenges its assumptions and gaps, and a third does a final pass. The biggest quality gain I've seen lately hasn't come from a better model. It has come from giving the first model someone to disagree with.</p></div>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#how-can-multiple-ai-models-work-together-like-a-design-revie">How can multiple AI models work together like a design review?</a></li><li><a href="#what-does-a-multi-model-review-workflow-look-like">What does a multi-model review workflow look like?</a></li><li><a href="#how-do-you-build-an-ai-review-team-with-claude-code-sub-agen">How do you build an AI review team with Claude Code sub-agents?</a></li><li><a href="#why-not-just-use-the-best-ai-model-for-everything">Why not just use the best AI model for everything?</a></li><li><a href="#how-do-you-write-a-good-prompt-for-an-ai-reviewer">How do you write a good prompt for an AI reviewer?</a></li><li><a href="#when-is-a-multi-model-review-worth-the-extra-cost">When is a multi-model review worth the extra cost?</a></li><li><a href="#where-has-a-second-ai-reviewer-caught-real-mistakes">Where has a second AI reviewer caught real mistakes?</a></li><li><a href="#is-ai-architecture-starting-to-look-like-a-human-team">Is AI architecture starting to look like a human team?</a></li><li><a href="#faq">Frequently asked questions</a></li></ol></nav>
+<h2 id="how-can-multiple-ai-models-work-together-like-a-design-revie">How can multiple AI models work together like a design review?</h2>
+<p>I've been using multiple AI models the same way I'd use multiple engineers in a design review. One model does the heavy lifting. I then hand its output to a different model and ask it to challenge assumptions, find gaps and suggest alternatives.</p>
+<p>The second model often catches things the first one missed. That isn't because it's smarter. It's because it approaches the problem differently, with different training, different defaults and different blind spots. A model reviewing its own work tends to agree with itself. A different model has no stake in the first draft.</p>
+<h2 id="what-does-a-multi-model-review-workflow-look-like">What does a multi-model review workflow look like?</h2>
+<p>The pattern I use has five roles, counting you:</p>
+<ul><li><strong>You</strong> ask the question and get the final answer.</li><li><strong>An orchestrator agent</strong> routes the work and owns the loop. It decides when a draft is good enough to move on.</li><li><strong>Model A drafts and revises.</strong> It does the heavy lifting and revises after each challenge.</li><li><strong>Model B challenges the draft.</strong> It looks for wrong assumptions, gaps and better alternatives, and sends them back to Model A. This challenge-and-revise loop can run more than once.</li><li><strong>Model C does a final pass</strong> before the answer comes back to you.</li></ul>
+<p>Anthropic describes a close cousin of this as the <a href="https://www.anthropic.com/engineering/building-effective-agents" rel="noopener">evaluator-optimizer pattern</a>: one model generates, another evaluates and gives feedback, in a loop. The difference here is that the evaluator is deliberately a different model, not the same model in a second role.</p>
+<h2 id="how-do-you-build-an-ai-review-team-with-claude-code-sub-agen">How do you build an AI review team with Claude Code sub-agents?</h2>
+<p>This led me down a rabbit hole with <a href="https://claude.com/product/claude-code" rel="noopener">Claude Code</a>. Instead of treating AI as a single assistant, I started treating it as a team. Claude Code supports <a href="https://code.claude.com/docs/en/sub-agents" rel="noopener">sub-agents</a>: separate agents, each with its own instructions, context and tool access, that the main agent hands work to.</p>
+<p>In practice, one sub-agent owns the analysis. Another reviews the findings. A third might focus on implementation risks, edge cases or checking the work against the requirements. Each sub-agent can be set to use a different model, so the reviewer doesn't share the drafter's habits.</p>
+<h2 id="why-not-just-use-the-best-ai-model-for-everything">Why not just use the best AI model for everything?</h2>
+<p>Because the best single model still has blind spots, and it can't see them in its own output. Swapping in a newer model raises the baseline, but it doesn't add a second point of view. A reviewer with different defaults does.</p>
+<p>There's also a practical benefit. The workflow outlives any one model. As new models are released, I swap out the models behind the agents and keep the roles, prompts and review loop intact. Choosing which model fills each role is a cost and capability decision, which is what the <a href="/">AI Agent ROI Calculator</a> helps estimate.</p>
+<h2 id="how-do-you-write-a-good-prompt-for-an-ai-reviewer">How do you write a good prompt for an AI reviewer?</h2>
+<p>A reviewer is only as useful as its brief. "Review this" tends to get polite agreement. What works better is giving the reviewer a specific job and permission to disagree:</p>
+<ul><li><strong>Name the role.</strong> "You are the skeptic in a design review. Your job is to find what's wrong, not to approve."</li><li><strong>Ask for specific failure types.</strong> Wrong assumptions, missing requirements, edge cases, security or cost risks, and simpler alternatives.</li><li><strong>Ask for evidence.</strong> Each finding should point to the line, number or claim it disputes, so the drafter can check it rather than take it on faith.</li><li><strong>Ask it to rank findings.</strong> Separate real defects from style preferences, so the drafter fixes what matters first.</li><li><strong>Don't show it the drafter's reasoning first.</strong> Give it the output and the original request. If it reads the drafter's justification, it tends to adopt it.</li></ul>
+<p>The drafter should also be told it can push back. Not every finding is right, and a reviewer that is wrong but confident is a new source of errors. Having the drafter verify each finding against the source, and say which ones it rejects and why, keeps the loop honest.</p>
+<h2 id="when-is-a-multi-model-review-worth-the-extra-cost">When is a multi-model review worth the extra cost?</h2>
+<p>Not for everything. A review loop adds model calls, time and token cost to every task, so it pays off when a missed mistake is expensive and not when the task is quick and easy to redo.</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Worth a second reviewer</th><th scope="col">Usually fine with one model</th></tr></thead><tbody><tr><td>Calculations, pricing and financial estimates</td><td>Short drafts you will edit anyway</td></tr><tr><td>Code that changes production systems</td><td>Brainstorming and first ideas</td></tr><tr><td>Requirements, specs and architecture decisions</td><td>Reformatting or summarizing text you already trust</td></tr><tr><td>Anything customer-facing or hard to undo</td><td>One-off questions you can check yourself</td></tr></tbody></table></div>
+<p>A simple rule: if you would ask a colleague to look it over before it ships, ask a second model too.</p>
+<h2 id="where-has-a-second-ai-reviewer-caught-real-mistakes">Where has a second AI reviewer caught real mistakes?</h2>
+<p>On this site. While building the ROI calculator, I had a separate AI agent critique the calculator math in several rounds, then had Claude check every finding against the live code and sort it into real bugs, items already handled and wording fixes. That process, and the Excel workbook and browser tests that backed it up, is described in <a href="/insights/building-a-website-with-claude/#how-was-the-calculator-math-verified">Building a website with Claude</a>.</p>
+<h2 id="is-ai-architecture-starting-to-look-like-a-human-team">Is AI architecture starting to look like a human team?</h2>
+<p>More and more, yes: specialized roles, peer reviews, and a healthy amount of constructive skepticism. The same things that make a human team produce better work, such as someone whose job is to ask "are we sure?", make an AI workflow produce better work too. The one rule I'd keep from human reviews is that a person still makes the final call on what the reviewers find.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<h3 id="does-using-a-second-ai-model-to-review-the-first-improve-qua">Does using a second AI model to review the first improve quality?</h3>
+<p>In my experience, yes. A different model often catches gaps and wrong assumptions the first one missed, not because it is smarter but because it approaches the problem differently. A model reviewing its own output tends to agree with itself.</p>
+<h3 id="what-is-a-multi-agent-review-workflow">What is a multi-agent review workflow?</h3>
+<p>It is a setup where one AI agent drafts, another challenges the draft, and a third does a final check, with an orchestrator agent routing the work and deciding when to loop back for a revision. It mirrors a human design review.</p>
+<h3 id="how-do-you-stop-an-ai-reviewer-from-just-agreeing-with-the-d">How do you stop an AI reviewer from just agreeing with the draft?</h3>
+<p>Give it a specific skeptic role, ask for particular failure types such as wrong assumptions and edge cases, require evidence for each finding, and show it the output and original request without the drafter's reasoning. Using a different model from the drafter also helps.</p>
+<h3 id="can-claude-code-sub-agents-use-different-models">Can Claude Code sub-agents use different models?</h3>
+<p>Yes. Each Claude Code sub-agent has its own instructions and can be configured with its own model, so a drafting agent and a reviewing agent can run on different models.</p>
+<h3 id="is-it-better-to-use-a-better-ai-model-or-add-a-reviewer-mode">Is it better to use a better AI model or add a reviewer model?</h3>
+<p>For catching mistakes, adding a reviewer has given me a bigger quality improvement lately than switching to a better model. A newer model raises the baseline, but a reviewer with different defaults adds a second point of view.</p>
+<h3 id="what-happens-to-a-multi-agent-workflow-when-new-models-are-r">What happens to a multi-agent workflow when new models are released?</h3>
+<p>The workflow stays the same. You swap the model behind each agent role and keep the roles, instructions and review loop intact, so you can adopt new models without rebuilding the process.</p>
+<h3 id="does-adding-reviewer-models-cost-more">Does adding reviewer models cost more?</h3>
+<p>Yes, each extra model call adds token cost, so a review loop costs more per task than a single call. Whether it pays off depends on how costly a missed mistake is. The <a href="/">AI Agent ROI Calculator</a> can help compare model costs for a workload.</p>
+</article>
+<footer>Insights from building the AI Agent ROI Calculator and AI Project Cost Calculator · Written and maintained by Joel Hill · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
+</div>
+</body>
+</html>
