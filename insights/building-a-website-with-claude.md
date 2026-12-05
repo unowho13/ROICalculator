@@ -3,7 +3,7 @@ title: Building a website with Claude: every tool, what it costs, and the setup 
 slug: building-a-website-with-claude
 topic: Building with AI
 order: 1
-tldr: I built applied-ai-center.com with Claude, which wrote the pages, calculator logic, tests and automation while I made the decisions and checked each step, often with screenshots. It costs about $113 to $121 a month to run, almost all of it the Claude subscription; the rest is a Microsoft 365 Business Basic license ($7 to $8.40 a month), an $11.17-a-year domain and a few dollars of API usage. Hosting, SSL, source control, automation and analytics all run on free tiers.
+tldr: I built applied-ai-center.com with Claude, which wrote the pages, calculator logic, tests and automation while I made the decisions and checked each step, often with screenshots. It costs about $30 a month to run: a $20 Claude Pro subscription, a Microsoft 365 Business Basic license ($7 to $8.40 a month) needed to set up Azure, an $11.17-a-year domain and about 10 cents of API usage per change. Hosting, SSL, source control, automation and analytics all run on free tiers.
 description: How applied-ai-center.com was built with Claude: every tool and its current price, the hosting, domain and DNS setup decisions, and how each step was checked.
 dateModified: 2026-12-05
 ---
@@ -12,26 +12,26 @@ dateModified: 2026-12-05
 
 This site has two calculators, the [AI Agent ROI Calculator](/) and the [AI Project Cost Calculator](/project.html), plus this Insights section. Claude wrote nearly all of it: the HTML, CSS and JavaScript, the calculator math, the test scripts, the weekly price-check automation, the structured data for search engines and most of the written copy. My part was deciding what to build, reviewing every result, and doing the steps that needed my own accounts, such as buying the domain and clicking through the Azure and Cloudflare screens.
 
-Around Claude sits a small set of tools, each picked because it is free or close to it. GitHub holds the code and runs scheduled jobs. Azure Static Web Apps hosts the site and issues the SSL certificate. Cloudflare Registrar sells the domain at cost and hosts its DNS. Umami counts visits without cookies. A Microsoft 365 Business Basic license is the one fixed business cost besides Claude itself. Two free, open-source pieces fill gaps: Playwright for testing the calculator math in a real browser, and LiteLLM's public model price list as a second source when checking AI model prices.
+Around Claude sits a small set of tools, each picked because it is free or close to it. GitHub holds the code and runs scheduled jobs. Azure Static Web Apps hosts the site and issues the SSL certificate. Cloudflare Registrar sells the domain at cost and hosts its DNS. Umami counts visits without cookies. A Microsoft 365 Business Basic license is the one fixed cost besides Claude itself; it is there only to provide the business Microsoft account I used to set up the Azure Static Web App. Two free, open-source pieces fill gaps: Playwright for testing the calculator math in a real browser, and LiteLLM's public model price list as a second source when checking AI model prices.
 
 ## How much does it cost to build and run a website with Claude?
 
-The fixed monthly cost is mostly the Claude subscription. Everything that serves the site to visitors is on a free tier, and the domain works out to under a dollar a month. Prices below are US list prices as checked for this post; follow each link for the current figure.
+The biggest monthly cost is the Claude subscription. Everything that serves the site to visitors is on a free tier, and the domain works out to under a dollar a month. Prices below are US list prices as checked for this post; follow each link for the current figure.
 
 | Tool | What it does here | Plan | Cost |
 |---|---|---|---|
-| [Claude](https://claude.com/pricing) | Writes and changes the code, content and tests, in Claude Code project threads | Max | $100 a month. Pro is $20 a month, or $17 a month billed annually |
-| [Claude API](https://claude.com/pricing#api) | Reads vendor pricing pages during the weekly price check | Pay as you go | About $5 to $12 a month (estimate) |
-| [Microsoft 365 Business Basic](https://www.microsoft.com/en-us/microsoft-365/business/microsoft-365-plans-and-pricing) | Business account and email, web versions of Excel and the other Office apps | 1 user | $7.00 a month on an annual plan paid yearly, $7.35 on an annual plan paid monthly, $8.40 month to month |
+| [Claude](https://claude.com/pricing) | Writes and changes the code, content and tests, in Claude Code project threads | Pro | $20 a month, or $17 a month billed annually |
+| [Claude API](https://claude.com/pricing#api) | Reads vendor pricing pages in the weekly price check | Pay as you go | About $1 so far across the first 10 pull requests, roughly 10 cents each |
+| [Microsoft 365 Business Basic](https://www.microsoft.com/en-us/microsoft-365/business/microsoft-365-plans-and-pricing) | The business Microsoft account used to set up Azure Static Web Apps | 1 user | $7.00 a month on an annual plan paid yearly, $7.35 on an annual plan paid monthly, $8.40 month to month |
 | [Azure Static Web Apps](https://azure.microsoft.com/en-us/pricing/details/app-service/static/) | Hosting, free SSL, preview sites for each change | Free | $0 |
 | [GitHub](https://github.com/pricing) | Public code repository, scheduled jobs (GitHub Actions) | Free | $0 |
 | [Cloudflare Registrar](https://www.cloudflare.com/products/registrar/) | The .com domain, WHOIS privacy and DNS | At-cost registration, free DNS | $11.17 a year (about $0.93 a month) |
 | [Umami Cloud](https://umami.is/pricing) | Cookieless visitor analytics | Hobby | $0 (up to 100,000 events a month, one site, six months of data) |
 | [Playwright](https://playwright.dev/) and the [LiteLLM price list](https://github.com/BerriAI/litellm) | Calculator tests and a second source for model prices | Open source | $0 |
 
-Added up, that is about $113 to $121 a month on Claude Max, or about $33 to $41 a month if the same work fits within Claude Pro's usage limits. Pro costs less but runs out of usage sooner during long build sessions, and this project had many of those.
+Added up, that is about $30 a month: $20 for Claude Pro, $7 to $8.40 for Microsoft 365, under $1 for the domain, and API usage that has come to about $1 so far. Claude Pro was enough for this whole project. Claude Max, at $100 a month, gives more usage for people who hit Pro's limits during long build sessions.
 
-The Microsoft 365 figure needs one note. Business Basic was $6 a user per month until Microsoft raised it to $7 on July 1, 2026. Existing subscriptions move to the new price at renewal. The $7 price is for an annual commitment paid up front; paying that same annual commitment monthly adds 5% ($7.35), and a true month-to-month subscription with no annual commitment adds 20% ($8.40). The API figure is my estimate, not a bill: each weekly run sends roughly ten vendor pricing pages to Claude Opus 5.5, which works out to about $1 to $3 a run depending on how long the pages are.
+The Microsoft 365 figure needs one note. Business Basic was $6 a user per month until Microsoft raised it to $7 on July 1, 2026. Existing subscriptions move to the new price at renewal. The $7 price is for an annual commitment paid up front; paying that same annual commitment monthly adds 5% ($7.35), and a true month-to-month subscription with no annual commitment adds 20% ($8.40). The API figure is what I have actually been billed: about $1 across the first ten pull requests, including some large ones, or roughly 10 cents each.
 
 ## How did Claude actually build the site?
 
@@ -89,7 +89,7 @@ Insights posts follow the same pattern. Each one opens with a short answer, uses
 
 ## What would I tell someone starting the same way?
 
-Start with the free tiers and add paid services only when something forces it; this whole site runs on one subscription and one license. Ask the AI to show you a mockup or preview before it changes anything you care about. Send screenshots when you are working in an unfamiliar dashboard, and push back when an answer does not match what you see. Have the math checked by something other than the tool that wrote it. And keep a short written record of decisions, such as why the DNS records are not proxied, because you will not remember the reason in six months.
+Start with the free tiers and add paid services only when something forces it; this whole site runs on one $20 subscription and one license. Ask the AI to show you a mockup or preview before it changes anything you care about. Send screenshots when you are working in an unfamiliar dashboard, and push back when an answer does not match what you see. Have the math checked by something other than the tool that wrote it. And keep a short written record of decisions, such as why the DNS records are not proxied, because you will not remember the reason in six months.
 
 ## Frequently asked questions
 
@@ -99,7 +99,7 @@ Yes, for a site like this one. Claude wrote the pages, calculator logic, tests, 
 
 ### How much does it cost to run a website built with Claude?
 
-This site costs about $113 to $121 a month, almost all of it a Claude Max subscription at $100 a month. The rest is Microsoft 365 Business Basic at $7 to $8.40 a month, an $11.17-a-year domain and a few dollars of API usage. Hosting, SSL, GitHub and analytics are free. On Claude Pro at $20 a month the total would be about $33 to $41.
+This site costs about $30 a month: Claude Pro at $20 a month, Microsoft 365 Business Basic at $7 to $8.40 a month (needed only to set up Azure), an $11.17-a-year domain, and about 10 cents of Claude API usage per change. Hosting, SSL, GitHub and analytics are free.
 
 ### How much is Microsoft 365 Business Basic on monthly billing?
 
