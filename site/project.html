@@ -95,6 +95,7 @@ tr.off td:not(:first-child){opacity:.4}
 .team td:nth-child(4) input{width:66px}.team td:nth-child(5) input{width:64px}
 .rolecell{display:grid;gap:4px}
 .share{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:12px 16px;border:1px solid var(--line);border-radius:10px;background:var(--panel)}
+.workbook h2{margin:0}.workbook p{margin:0}.workbook .btn{display:inline-block;text-decoration:none}
 .btn.primary{background:var(--accent);color:var(--panel)}
 .toast{font-size:12.5px;color:var(--good)}
 #share-box{width:100%;font:12px var(--f-mono)}
@@ -298,7 +299,12 @@ warning   = total hours over 5,000 are flagged as larger than a single agent bui
     </div>
     <p class="related"><b>Related calculator.</b> <a href="index.html">AI Agent ROI Calculator</a>: add running costs and value to the build cost to see ROI, payback and NPV.</p>
   </section>
-  <footer>AI Project Cost Calculator 1.3 · part of the AI Agent ROI Calculator 1.7 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page</footer>
+  <section class="panel workbook" aria-labelledby="xl-h">
+    <h2 id="xl-h">Want to test the math above?</h2>
+    <p>Here is the matching Excel workbook to validate all calculations. It has the same fields, labels and formulas as this page, as live Excel formulas, so you can enter your own numbers and check every result.</p>
+    <div><a class="btn primary" href="ai-project-cost-calculator.xlsx" download="AI-Project-Cost-Calculator.xlsx" data-umami-event="Project workbook download">Download the Excel workbook (.xlsx)</a></div>
+  </section>
+  <footer>AI Project Cost Calculator 1.4 · part of the AI Agent ROI Calculator 1.7 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page</footer>
 </div>
 <div id="report"></div>
 
