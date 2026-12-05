@@ -241,8 +241,11 @@ hours     = (base + systems) × approach × data × risk × experience × (1 + c
             step 2 factors apply once to the whole project, not per build type
 range     = hours × 0.7 to hours × 1.4
 cost      = hours × blended rate
-duration  = hours ÷ (40 × sum of % time across the team)</div>
+duration  = hours ÷ (40 × sum of % time across the team)
+limits    = base hours up to 5,000 per build type; systems 0 to 20; contingency 0 to 100%
+warning   = total hours over 5,000 are flagged as larger than a single agent build</div>
       <p class="hint" style="margin-top:8px">Base hours assume AI-assisted development and cover discovery through launch. They are rough starting-point judgments, not measured benchmarks; adjust them to your own experience.</p>
+      <p class="hint">The limits and the 5,000-hour warning catch typing mistakes, such as 50,000 instead of 500, that would otherwise produce an unrealistic estimate. A single AI agent, even one that does several kinds of work, rarely needs more than 5,000 hours to build. A larger total usually means several agents or a wider program, which are better estimated one at a time.</p>
       <p class="hint">Estimated duration is based on overall team capacity and does not model detailed role dependencies, approval delays or phase-by-phase scheduling. Actual elapsed time may differ.</p>
     </details>
   </section>
@@ -448,6 +451,7 @@ function calc(){
   const gaps = PHASES.filter(p => !covered.has(p.id));
   const w = gaps.map(p => `<li><b>No one covers ${esc(p.name.toLowerCase())}</b> (${Math.round(p.share * 100)}% of hours, ${fmtH(hours * p.share)} h). Add a role or assign it to someone.</li>`);
   if (team.some(m => m.pct > 0 && !(m.rate > 0))) w.push(`<li><b>Some rates are $0.</b> Enter an hourly rate for each person, or the cost will be too low.</li>`);
+  if (hours > MAXH) w.push(`<li><b>Over 5,000 hours.</b> That is more than a single AI agent usually takes to build, even one that does several kinds of work. Check base hours, systems and factors for a typing mistake. If the figure is right, the project is probably several agents or a wider program: estimate each one separately.</li>`);
   if (weeks > 26) w.push(`<li><b>Longer than 6 months.</b> Add people or raise % time, or split the build into phases.</li>`);
   $("warns").innerHTML = w.length ? w.join("") : `<li class="ok">Every phase has at least one person on it.</li>`;
   last = {sugg, own, hours, wk, fte, blended, cost, weeks, gaps};
