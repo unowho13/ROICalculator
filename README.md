@@ -80,3 +80,7 @@ Test offline: `node scripts/update-pricing.mjs --dry-run --fixtures test/fixture
 ## Calculation checks
 
 `npm run test-calc` loads `site/index.html` in headless Chromium and checks the calculation engine against 12 scenarios (signed time and outcome value, comparable cost per outcome, per-platform hosting, cost ledger reconciliation, external tools with ramp-up, phased build, growth, incomplete platforms, negative conservative case, share-link round trip). It needs Playwright with Chromium installed; it isn't a project dependency or part of CI.
+
+## Insights posts
+
+Posts are Markdown files in `insights/` with front matter (`title`, `slug`, `topic`, `order`, `tldr`, optional `description`, `dateModified`). Run `python3 build.py` (or `python3 build_insights.py`) to generate `site/insights/` and refresh the Insights entries in `site/sitemap.xml` and `site/llms.txt`. A `## Frequently asked questions` section with `###` questions becomes FAQPage JSON-LD automatically. Dates are never shown on the page; `dateModified` is used only in the Article schema and the sitemap. The index groups posts by topic, then `order`.

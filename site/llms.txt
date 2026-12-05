@@ -14,6 +14,11 @@ The tools are for custom agents (for example a support agent, invoice processor 
 - [AI Agent ROI Calculator FAQ](https://applied-ai-center.com/#faq): how AI agent ROI is calculated, which costs to include, estimating business value and time savings, payback, ROI vs total cost of ownership, how model and platform prices affect ROI, and how accurate the estimates are.
 - [AI Project Cost Calculator FAQ](https://applied-ai-center.com/project.html#faq): what it costs and how long it takes to build an AI agent, the factors that drive effort, roles, project phases, low-code vs custom development, and how accurate early estimates are.
 
+## Insights
+
+- [Insights index](https://applied-ai-center.com/insights/): Practical write-ups on building, costing and running AI agents and AI-built tools, from the builder of the AI Agent ROI Calculator.
+- [Building a website with Claude: every tool, what it costs, and the setup decisions](https://applied-ai-center.com/insights/building-a-website-with-claude/): I built applied-ai-center.com with Claude, which wrote the pages, calculator logic, tests and automation while I made the decisions and checked each step, often with screenshots. It costs about $113 to $121 a month to run, almost all of it the Claude subscription; the rest is a Microsoft 365 Business Basic license ($7 to $8.40 a month), an $11.17-a-year domain and a few dollars of API usage. Hosting, SSL, source control, automation and analytics all run on free tiers.
+
 ## Resources
 
 - [Business checklist (PDF)](https://applied-ai-center.com/business-checklist.pdf): what a business owner should decide before estimating an AI agent.
