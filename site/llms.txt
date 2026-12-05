@@ -17,7 +17,7 @@ The tools are for custom agents (for example a support agent, invoice processor 
 ## Insights
 
 - [Insights index](https://applied-ai-center.com/insights/): Practical write-ups on building, costing and running AI agents and AI-built tools, from the builder of the AI Agent ROI Calculator.
-- [Building a website with Claude: every tool, what it costs, and the setup decisions](https://applied-ai-center.com/insights/building-a-website-with-claude/): I built applied-ai-center.com with Claude, which wrote the pages, calculator logic, tests and automation while I made the decisions and checked each step, often with screenshots. It costs about $30 a month to run: a $20 Claude Pro subscription, a Microsoft 365 Business Basic license ($7 to $8.40 a month) needed to set up Azure, an $11.17-a-year domain and about 10 cents of API usage per change. Hosting, SSL, source control, automation and analytics all run on free tiers.
+- [Building a website with Claude: every tool, what it costs, and the setup decisions](https://applied-ai-center.com/insights/building-a-website-with-claude/): I built applied-ai-center.com with Claude, which wrote the pages, calculator logic, tests and automation while I made the decisions and checked each step. It costs about $30 a month to run: a $20 Claude Pro subscription, a Microsoft 365 Business Basic license ($7 to $8.40 a month) needed to set up Azure, an $11.17-a-year domain and about 10 cents of API usage per change. Hosting, SSL, source control, automation and analytics all run on free tiers.
 
 ## Resources
 
