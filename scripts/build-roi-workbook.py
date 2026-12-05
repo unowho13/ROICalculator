@@ -130,7 +130,7 @@ def fmtD(x):
     return (f'IF(ABS({x})>=1000000,{s}&TEXT({a}/1000000,"0.00")&"M",IF({a}>=10000,{s}&ROUND({a}/1000,0)&"K",'
             f'IF({a}>=100,{s}&TEXT(ROUND({a},0),"#,##0"),{s}&TEXT({a},"0.00"))))')
 def fmtU(x): return f'IF({x}>=1,"$"&TEXT({x},"0.00"),IF({x}>=0.01,"$"&TEXT({x},"0.000"),IF({x}>0,"$"&TEXT({x},"0.0000"),"$0")))'
-def fmtP(x): return f'IF({x}<0,"−","")&TEXT(ABS(ROUND({x}*100,0)),"#,##0")&"%"'
+def fmtP(x): return f'IF({x}>10,">1,000%",IF({x}<-10,"<−1,000%",IF({x}<0,"−","")&TEXT(ABS(ROUND({x}*100,0)),"#,##0")&"%"))'
 def fmtPay(x): return f'IF(ISNUMBER({x}),IF({x}=0,"Immediate",{x}&" mo"),"Not in horizon")'
 
 # ================= CALCULATION AREA (columns Q onward) =================
@@ -734,7 +734,7 @@ for j, nm in enumerate(["Conservative", "Base (your inputs)", "Optimistic"]):
 put("I23", "Verdict", f_bold)
 ws.merge_cells("J23:M23")
 put("J23", f'=IF(AND({B("vol")}=0,p_inc=0),"No actions",IF(p_inc=1,"Incomplete: can\'t do "&p_missing,IF({B("value")}=0,"Not viable (the agent produces no value with these inputs)",IF({B("value")}<0,"Not viable (value is negative before running costs)",'
-           f'IF({B("npv")}<0,"Not viable (doesn\'t recover the build cost within the horizon)",IF(AND(ISNUMBER({B("payback")}),{B("payback")}>p_horizon*0.6),"Slow payback","Strong case"))))))'
+           f'IF(AND(p_prodChance<1,{B("npv")}>=0,{B("npvRisk")}<0),"Too risky (pays back if launched, but the risk-adjusted NPV is negative)",IF({B("npv")}<0,"Not viable (doesn\'t recover the build cost within the horizon)",IF(AND(ISNUMBER({B("payback")}),{B("payback")}>p_horizon*0.6),"Slow payback","Strong case")))))))'
            f'&IF(AND(p_inc=0,{B("vol")}>0,NOT(ISNUMBER({SA("payback",0)}))),". In the conservative case it doesn\'t pay back within "&p_horizon&" months.","")', f_bold, fill=fill_res)
 
 # breakdown

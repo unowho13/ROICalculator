@@ -1,4 +1,4 @@
-// Calculation checks for the ROI calculator page (T01–T12 from the v1.4 review, T13–T19 from the v1.5 corrections, T20–T24 input bounds in 1.8).
+// Calculation checks for the ROI calculator page (T01–T12 from the v1.4 review, T13–T19 from the v1.5 corrections, T20–T26 input bounds and display caps in 1.8).
 // Runs the real page in a headless browser and checks its own scenario() results.
 // Needs Playwright with Chromium installed (not a project dependency):  npm run test-calc
 import { createRequire } from "module";
@@ -177,6 +177,11 @@ r = await pg.evaluate(() => { applyTemplate("custom"); render(); const out = [$(
 check("T23", "no actions: no financial results", "—|—|No actions turned on", r);
 r = await pg.evaluate(() => { applyTemplate("support"); $("rate").value = 0; render(); const v = $("verdict").innerText; $("rate").value = 45; render(); return /produces no value/.test(v); });
 check("T24", "zero value verdict", true, r);
+
+r = await pg.evaluate(() => [fmtPct(11.4), fmtPct(-12), fmtPct(1.88)].join("|"));
+check("T25", "ROI display cap", ">1,000%|<−1,000%|188%", r);
+r = await pg.evaluate(() => { applyTemplate("support"); state.platform = "foundry"; setMode("time"); $("prodChance").value = 10; render(); const v = $("verdict").innerText; $("prodChance").value = 100; render(); return v.startsWith("Too risky"); });
+check("T26", "verdict uses risk-adjusted NPV", true, r);
 
 check("—", "page errors", 0, errors.filter(e => !/fetch|Failed to load/i.test(e)).length);
 await browser.close();
