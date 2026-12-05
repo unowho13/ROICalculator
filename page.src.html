@@ -264,6 +264,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
 .faq .qa p{font-size:13.5px;line-height:1.55;margin:8px 0 0;max-width:90ch}
 .faq code{font:12.5px var(--f-mono);background:var(--bg);padding:2px 6px;border-radius:4px}
 .faq .related{font-size:13.5px;margin:4px 0 0;border-top:1px solid var(--line);padding-top:12px}
+.workbook h2{margin:0}.workbook p{margin:0}.workbook .btn{display:inline-block;text-decoration:none}
 </style>
 
 <div class="wrap">
@@ -413,7 +414,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <div class="row total" data-help="build"><label for="build">Total build cost ($)</label><input type="number" id="build" readonly tabindex="-1" value="40000" style="max-width:160px;border-style:dashed"></div>
         </fieldset>
         <div class="two">
-          <div class="row" data-help="duration"><label for="duration">Project duration (months)<small>Start to go-live, including testing and rollout</small></label><input type="number" id="duration" min="0" max="36" value="4"></div>
+          <div class="row" data-help="duration"><label for="duration">Project duration (months)<small>Start to go-live, including testing and rollout</small></label><input type="number" id="duration" min="0" max="60" value="4"></div>
           <div class="row" data-help="buildPhase"><label for="buildPhase">Build cost is paid<small>Timing only; the total doesn't change</small></label><select id="buildPhase"><option value="upfront">Up front</option><option value="even">Evenly over the project</option></select></div>
         </div>
         <p class="note warnnote" id="dur-warn" role="status" hidden style="margin:0"></p>
@@ -663,6 +664,7 @@ cases          = the same model with volume, savings per result (before validati
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
+        <li><b>1.8 · December 2026.</b> A matching Excel workbook to check the math, downloadable at the bottom of the page. Input checks: every number is held to its allowed range (no negative costs, volumes or rates; percentages within 0 to 100 where that applies), so out-of-range typing can no longer produce impossible results. With no actions turned on, value, ROI, NPV and payback show as not calculable. Outcome labels read naturally in the plural, negative hours show a minus sign, and the verdict explains a zero value correctly.</li>
         <li><b>1.7 · December 2026.</b> Frequently asked questions on both calculator pages, below the results, with links between the two calculators. The template build split now matches the project cost calculator: development and integration 20%, project management 5% (add contingency yourself).</li>
         <li><b>1.6 · December 2026.</b> AI Project Cost Calculator 1.1: clearer wording that its results are a starting point, not a quote; "Estimated duration" label; the transfer note says duration goes across too; a note on how duration is worked out; the PDF shows the cost range under the build cost; the ROI PDF marks build cost as a starting point, not a quote.</li>
         <li><b>1.5 · December 2026.</b> Losses now count: time or outcomes that cost more than they save lower the value instead of stopping at $0. Cost per outcome compares all outcomes before and after. Hosting is set per platform. New fields for external tools and APIs, business operations, build cost paid evenly over the project, and optional growth and escalation. One cost list feeds every total, chart and export. Clearer wording on benchmarks and scenario ranges. Later fixes: value capture applies to each action separately, so an action that adds work is always charged in full; a loss shows as a red bar left of zero; conservative and optimistic cost per outcome reconcile with their savings; the platform table says "NPV if launched" when there is a risk it won't launch.</li>
@@ -675,7 +677,12 @@ cases          = the same model with volume, savings per result (before validati
     </details>
   </section>
 
-  <footer>AI Agent ROI Calculator 1.7 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
+  <section class="panel workbook" aria-labelledby="wb-h">
+    <h2 id="wb-h">Want to test the math above?</h2>
+    <p>Here is the matching Excel workbook to validate all calculations. It has the same fields and charts on one sheet, with live formulas you can follow from any result back to the inputs.</p>
+    <a class="btn primary" href="ai-roi-calculator.xlsx" download="AI-Agent-ROI-Calculator.xlsx" data-umami-event="Download ROI workbook">Download the Excel workbook (.xlsx)</a>
+  </section>
+  <footer>AI Agent ROI Calculator 1.8 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
 </div>
 <div id="report" aria-hidden="true"></div>
 
@@ -688,7 +695,11 @@ const $ = id => document.getElementById(id);
 const track = (name, data) => { try { window.umami && window.umami.track(name, data); } catch {} };
 const resultProps = () => { const pk = pickModels(state.platform), pl = plat(); return {platform: pl.name, model: pl.billing === "credits" ? "Copilot Credits" : (pk.m?.name || "—"), template: TEMPLATES[state.template]?.name || state.template, value: state.mode}; };
 const esc = t => String(t ?? "").replace(/[&<>"]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c]);
-const num = id => { const v = parseFloat($(id).value); return isFinite(v) ? v : 0; };
+// Number fields are held to their own min and max, so a typed value outside the range can't produce impossible results
+const clampTo = (el, v) => { const lo = parseFloat(el.min), hi = parseFloat(el.max); if (isFinite(lo)) v = Math.max(lo, v); if (isFinite(hi)) v = Math.min(hi, v); return v; };
+const num = id => { const el = $(id), v = parseFloat(el.value), x = isFinite(v) ? v : 0; return el.type === "number" ? clampTo(el, x) : x; };
+const plural = w => /[^aeiou]y$/i.test(w) ? w.slice(0, -1) + "ies" : /(s|x|z|ch|sh)$/i.test(w) ? w + "es" : w + "s";
+const fmtN = v => (Math.round(v) < 0 ? "−" : "") + Math.abs(Math.round(v)).toLocaleString();
 const fmt$ = v => { const a = Math.abs(v), s = v < 0 ? "−$" : "$"; return s + (a >= 1e6 ? (a/1e6).toFixed(2)+"M" : a >= 1e4 ? Math.round(a/1e3)+"K" : a >= 100 ? Math.round(a).toLocaleString() : a.toFixed(2)); };
 const fmtUnit = v => v >= 1 ? "$" + v.toFixed(2) : v >= 0.01 ? "$" + v.toFixed(3) : v > 0 ? "$" + v.toFixed(4) : "$0";
 const fmtPct = v => isFinite(v) ? (v < 0 ? "−" : "") + Math.abs(Math.round(v*100)).toLocaleString() + "%" : "—";
@@ -748,10 +759,10 @@ const TEMPLATES = {
     outcome:{label:"invoice", count:4000, cost:5, resolved:80, residual:0.5},
     actions:{extract:{on:true, vol:4000, saved:6, pages:2}, agent:{on:true, vol:4000, saved:3, calls:3, tin:4000, tout:300, toolActions:2}}},
   voice: {dur:5, name:"Voice receptionist", bestOn:"Gemini, OpenAI API, Azure AI Foundry", rate:35, build:50000,
-    outcome:{label:"call handled", count:3000, cost:4.5, resolved:60, residual:1}, 
+    outcome:{label:"call", count:3000, cost:4.5, resolved:60, residual:1}, 
     actions:{voice:{on:true, vol:3000, saved:5, minutes:3}, agent:{on:true, vol:1200, saved:3, calls:3, toolActions:2}}},
   code: {dur:2, name:"Code review agent", bestOn:"GitHub Copilot, Claude API, Azure AI Foundry", rate:90, build:20000,
-    outcome:{label:"pull request reviewed", count:800, cost:40, resolved:70, residual:12},
+    outcome:{label:"pull request review", count:800, cost:40, resolved:70, residual:12},
     actions:{code:{on:true, vol:800, saved:30, calls:12, tin:30000, tout:2000}, qa:{on:true, vol:2000, saved:5}}},
   custom: {name:"Blank (build your own)", bestOn:"", actions:{}}
 };
@@ -1101,7 +1112,7 @@ function render(){
       : `<b>On ${esc(pl.name)}</b>, you pay per token, so every field here changes the cost.`;
   document.querySelectorAll("[data-a]").forEach(el => el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
     const a = ACTIONS.find(x => x.id === el.dataset.a);
-    a[el.dataset.k] = el.type === "checkbox" ? el.checked : (isFinite(parseFloat(el.value)) ? parseFloat(el.value) : 0);
+    a[el.dataset.k] = el.type === "checkbox" ? el.checked : (isFinite(parseFloat(el.value)) ? clampTo(el, parseFloat(el.value)) : 0);
     renderResults();
   }));
   renderResults();
@@ -1133,9 +1144,10 @@ ${S.negHrs < 0 ? `  Actions that add work   ${h(S.negHrs * 60)} hrs, in full
     (low.length ? `<p style="margin:6px 0 0"><b>Check:</b> validating and fixing use up most of the time saved on ${esc(low.join(", "))}. Raise its minutes saved or success rate, or turn it off if that's realistic.</p>` : "");
   // Cost per outcome: outcomes and step 1 interactions should describe the same work
   const ow = [], act = ACTIONS.filter(a => a.on).reduce((s, a) => s + a.vol, 0);
-  if (act && p.outCount > act * 1.25) ow.push(`You have ${Math.round(p.outCount).toLocaleString()} ${esc(p.outLabel)}s a month but only ${act.toLocaleString()} agent interactions in step 1. Each one the agent handles needs at least one interaction, so AI cost is probably understated. Raise the volumes in step 1, or lower outcomes per month.`);
+  if (act && p.outCount > act * 1.25) ow.push(`You have ${Math.round(p.outCount).toLocaleString()} ${esc(plural(p.outLabel))} a month but only ${act.toLocaleString()} agent interactions in step 1. Each one the agent handles needs at least one interaction, so AI cost is probably understated. Raise the volumes in step 1, or lower outcomes per month.`);
   else if (act && act > p.outCount * 4) ow.push(`Step 1 has ${act.toLocaleString()} agent interactions a month, about ${Math.round(act / Math.max(1, p.outCount))} per ${esc(p.outLabel)}. Check that the volumes in step 1 and outcomes per month describe the same work.`);
-  if (state.mode === "outcome" && S.value < 0) ow.push(`The extra cost of outcomes the agent doesn't resolve (${fmt$(S.failCost)} a month) is more than the savings on the ones it does (${fmt$(S.saveResolved)}), so the agent loses money before any AI cost.`);
+  if (p.outResidual > p.outCost) ow.push(`The human cost left per resolved ${esc(p.outLabel)} (${fmtUnit(p.outResidual)}) is more than today's cost (${fmtUnit(p.outCost)}), so each one the agent resolves costs more than it does now. Check both figures.`);
+  else if (state.mode === "outcome" && S.value < 0) ow.push(`The extra cost of outcomes the agent doesn't resolve (${fmt$(S.failCost)} a month) is more than the savings on the ones it does (${fmt$(S.saveResolved)}), so the agent loses money before any AI cost.`);
   $("out-warn").hidden = !ow.length; $("out-warn").innerHTML = ow.join(" ");
   const dw = p.duration >= p.horizon ? `The project takes ${p.duration} months, the whole ${p.horizon}-month horizon, so there's no live period to earn value. Lengthen the horizon in step 6.`
     : p.horizon - p.duration <= p.ramp ? `Only ${p.horizon - p.duration} live months fit in the ${p.horizon}-month horizon, and ramp-up takes ${p.ramp}. Consider a longer horizon in step 6.` : "";
@@ -1165,19 +1177,19 @@ function renderResults(){
   if (state.mode === "outcome") {
     $("t-unit-k").textContent = "Cost per " + p.outLabel;
     $("t-unit").textContent = !inc0 && S.perOutcome !== null ? fmtUnit(S.perOutcome) : "—";
-    $("t-unit-sub").textContent = inc0 ? "Not calculable: incomplete" : `all ${p.outLabel}s, with the agent, vs ${fmtUnit(p.outCost)} today; running cost, excl. build`;
+    $("t-unit-sub").textContent = inc0 ? "Not calculable: incomplete" : `all ${plural(p.outLabel)}, with the agent, vs ${fmtUnit(p.outCost)} today; running cost, excl. build`;
   } else {
     $("t-unit-k").textContent = "Per interaction";
     $("t-unit").textContent = S.vol ? fmtUnit(S.ai / S.vol) : "—";
     $("t-unit-sub").textContent = "AI cost, blended across actions";
   }
-  const risk = p.prodChance < 1, nv = risk ? S.npvRisk : S.npv, inc = S.missing.length > 0;
+  const risk = p.prodChance < 1, nv = risk ? S.npvRisk : S.npv, none = !S.vol && !S.missing.length, inc = S.missing.length > 0 || none;
   $("t-roi-k").textContent = risk ? "ROI if launched" : "ROI"; $("t-pay-k").textContent = risk ? "Payback if launched" : "Payback";
   $("t-npv-k").textContent = risk ? "Risk-adjusted NPV" : "NPV";
   if (inc) {
     // An action this platform can't do isn't costed, so financial results would look better than they are
     ["t-value", "t-roi", "t-npv", "t-pay"].forEach(id => { $(id).textContent = "—"; $(id).className = "v"; });
-    ["t-value-sub", "t-roi-sub", "t-npv-sub", "t-pay-sub"].forEach(id => $(id).textContent = "Not calculable: incomplete");
+    ["t-value-sub", "t-roi-sub", "t-npv-sub", "t-pay-sub"].forEach(id => $(id).textContent = none ? "No actions turned on" : "Not calculable: incomplete");
   } else {
     $("t-value").textContent = fmt$(S.value); $("t-value-sub").textContent = "per month at full volume";
     $("t-roi").textContent = fmtPct(S.roi); $("t-roi").className = "v " + (S.roi >= 0 ? "pos" : "neg");
@@ -1190,14 +1202,14 @@ function renderResults(){
   $("t-items").textContent = Math.round(S.vol).toLocaleString();
   if (state.mode === "outcome") {
     $("t-hrs-k").textContent = "Resolved"; $("t-hrs").textContent = Math.round(S.resolved).toLocaleString();
-    $("t-hrs-sub").textContent = `${p.outLabel}s per month by the agent`;
+    $("t-hrs-sub").textContent = `${plural(p.outLabel)} per month by the agent`;
     $("t-cap-k").textContent = "Resolution rate"; $("t-cap").textContent = Math.round(p.outResolved * 100) + "%";
-    $("t-cap-sub").textContent = `of ${Math.round(p.outCount).toLocaleString()} ${p.outLabel}s a month`;
+    $("t-cap-sub").textContent = `of ${Math.round(p.outCount).toLocaleString()} ${plural(p.outLabel)} a month`;
   } else {
     const hrs = S.hrs;
-    $("t-hrs-k").textContent = "Net hours saved"; $("t-hrs").textContent = Math.round(hrs).toLocaleString();
+    $("t-hrs-k").textContent = "Net hours saved"; $("t-hrs").textContent = fmtN(hrs);
     $("t-hrs-sub").textContent = hrs >= 0 ? `per month after validating and fixing, about ${(hrs / 160).toFixed(1)} full-time staff` : "per month: validating and fixing take more time than the agent saves";
-    $("t-cap-k").textContent = "Value captured"; $("t-cap").textContent = Math.round(S.capHrs).toLocaleString() + " hrs";
+    $("t-cap-k").textContent = "Value captured"; $("t-cap").textContent = fmtN(S.capHrs) + " hrs";
     $("t-cap-sub").textContent = S.negHrs < 0 ? `${Math.round(p.capture * 100)}% of time saved, minus added work in full` : `${Math.round(p.capture * 100)}% of saved time turned into real output`;
   }
   renderNotes(S, p);
@@ -1206,11 +1218,12 @@ function renderResults(){
   let v;
   if (!S.vol && !S.missing.length) v = `<span class="chip c-Medium">No actions</span><span>Turn on at least one action this platform supports.</span>`;
   else if (S.missing.length) v = `<span class="chip c-Medium">Incomplete</span><span>${esc(pl.name)} can't do: ${esc(S.missing.join(", "))}. Those actions can't be costed, so value, ROI, NPV and payback aren't shown. Pick another platform or turn them off.</span>`;
-  else if (S.value <= 0) v = `<span class="chip c-Low">Not viable</span><span>${state.mode === "outcome" ? "Handing off or fixing the outcomes it doesn't resolve costs more than it saves on the ones it does" : "Validating and fixing results take more people time than the agent saves"}, before any running cost. Improve the success rate, or narrow the agent to work it does well.</span>`;
+  else if (S.value === 0) v = `<span class="chip c-Low">Not viable</span><span>The agent produces no value with these inputs. Check ${state.mode === "outcome" ? "outcomes per month, today's cost per outcome and the % it resolves" : "the labor cost, minutes saved and success rate"}.</span>`;
+  else if (S.value < 0) v = `<span class="chip c-Low">Not viable</span><span>${state.mode === "outcome" ? "Handing off or fixing the outcomes it doesn't resolve costs more than it saves on the ones it does" : "Validating and fixing results take more people time than the agent saves"}, before any running cost. Improve the success rate, or narrow the agent to work it does well.</span>`;
   else if (S.npv < 0) v = `<span class="chip c-Low">Not viable</span><span>Running costs of ${fmt$(monthlyCost)} a month against ${fmt$(S.value)} of value don't recover the build cost within ${p.horizon} months. Raise volume, cut build cost, or pick a cheaper model.</span>`;
   else if (S.payback !== null && S.payback > p.horizon * 0.6) v = `<span class="chip c-Medium">Slow payback</span><span>Pays back in ${S.payback} months. Run a pilot to confirm minutes saved before committing.</span>`;
-  else if (state.mode === "outcome") v = `<span class="chip c-High">Strong case</span><span>Across all ${esc(p.outLabel)}s, each costs about ${fmtUnit(S.perOutcome ?? 0)} to run with the agent, against ${fmtUnit(p.outCost)} today. Pays back in ${fmtPay(S.payback).toLowerCase()}.</span>`;
-  else v = `<span class="chip c-High">Strong case</span><span>Pays back in ${fmtPay(S.payback).toLowerCase()}. AI usage is ${Math.round(aiShare*100)}% of running cost${aiShare < 0.3 ? ", so model choice matters less than volume and build cost" : ", so model choice has a big effect on cost"}.</span>`;
+  else if (state.mode === "outcome") v = `<span class="chip c-High">Strong case</span><span>Across all ${esc(plural(p.outLabel))}, each costs about ${fmtUnit(S.perOutcome ?? 0)} to run with the agent, against ${fmtUnit(p.outCost)} today. Pays back in ${fmtPay(S.payback).toLowerCase()}.</span>`;
+  else v = `<span class="chip c-High">Strong case</span><span>Pays back in ${fmtPay(S.payback).toLowerCase()}. AI usage is ${aiShare > 0 && aiShare < 0.005 ? "under 1" : Math.round(aiShare*100)}% of running cost${aiShare < 0.3 ? ", so model choice matters less than volume and build cost" : ", so model choice has a big effect on cost"}.</span>`;
   if (p.prodChance < 1 && S.vol && !S.missing.length) v = v.replace(/<\/span>$/, ` Allowing for a ${Math.round(p.prodChance*100)}% chance of reaching production, expected NPV is ${fmt$(S.npvRisk)}.</span>`);
   const CS = cases(pid, p, pk); CS[1][1] = S;
   const cons = CS[0][1];
@@ -1567,6 +1580,7 @@ CASE_IDS.forEach(id => $(id).addEventListener("input", renderResults));
 $("cases-reset").onclick = () => { resetCases(); renderResults(); };
 ["cache","rate","success","capture","ramp","platformMonthly","maint","licenses","retest","phone","prodChance","overhead","discount","horizon","disc","ghseats","outLabel","outCount","outCost","outResolved","outResidual","outFail","duration","review","remediate","ops","extFixed","extVar","growVol","growRate","growCost"].forEach(id => $(id).addEventListener("input", renderResults));
 $("buildPhase").addEventListener("change", renderResults);
+document.addEventListener("change", e => { const el = e.target; if (el.type !== "number" || el.value === "") return; const v = parseFloat(el.value); if (!isFinite(v)) return; const c = clampTo(el, v); if (c !== v) { el.value = c; el.dispatchEvent(new Event("input", {bubbles: true})); } });
 $("platformMonthly").addEventListener("input", () => { state.hosting[state.platform] = num("platformMonthly"); hostSub(); });
 $("hosting-sub").addEventListener("click", e => { if (e.target.id === "host-reset") { delete state.hosting[state.platform]; render(); } });
 // ---- Share link: every input packed into the URL hash (never sent to a server) ----
@@ -1597,15 +1611,15 @@ function restore(snap){
   if (TEMPLATES[snap.t]) { $("template").value = snap.t; applyTemplate(snap.t); }
   if (P.platforms.some(x => x.id === snap.p)) state.platform = snap.p;
   Object.assign(state.model, snap.m || {}); Object.assign(state.img, snap.i || {}); Object.assign(state.voice, snap.vo || {});
-  Object.entries(snap.h || {}).forEach(([k, v]) => { if (P.platforms.some(x => x.id === k) && isFinite(+v)) state.hosting[k] = +v; });
+  Object.entries(snap.h || {}).forEach(([k, v]) => { if (P.platforms.some(x => x.id === k) && isFinite(+v)) state.hosting[k] = Math.max(0, +v); });
   // Links from before per-platform hosting carry one hosting value: keep it for the platform they were made on
-  if (!snap.h && snap.f && snap.f.platformMonthly !== undefined && isFinite(+snap.f.platformMonthly)) state.hosting[state.platform] = +snap.f.platformMonthly;
+  if (!snap.h && snap.f && snap.f.platformMonthly !== undefined && isFinite(+snap.f.platformMonthly)) state.hosting[state.platform] = Math.max(0, +snap.f.platformMonthly);
   Object.entries(snap.f || {}).forEach(([id, v]) => { if ($(id) && INPUT_IDS.includes(id)) $(id).value = String(v).slice(0, 80); });
   $("m365lic").checked = !!snap.l; $("complex").checked = !!snap.x;
   state.cacheTouched = snap.ct === undefined ? true : !!snap.ct;
   if (BUILD_IDS.some(id => snap.f && id in snap.f)) sumBuild(); else splitBuild(num("build"));
   Object.entries(snap.a || {}).forEach(([id, d]) => { const a = ACTIONS.find(x => x.id === id); if (!a) return;
-    ACT_KEYS.forEach(k => { if (k in d) a[k] = k === "on" ? !!d[k] : (isFinite(+d[k]) ? +d[k] : a[k]); }); });
+    ACT_KEYS.forEach(k => { if (k in d) a[k] = k === "on" ? !!d[k] : (isFinite(+d[k]) ? Math.max(0, +d[k]) : a[k]); }); });
   state.mode = snap.mo === "outcome" ? "outcome" : "time";
   return true;
 }
@@ -1653,16 +1667,16 @@ function leadData(d){
   if (state.mode === "outcome") {
     const after = S.missing.length ? null : S.perOutcome;
     const OL = p.outLabel.charAt(0).toUpperCase() + p.outLabel.slice(1);
-    bizBig = big(`${OL}s resolved / mo`, Math.round(S.resolved).toLocaleString()); biz = dl([
-      [`${OL}s per month`, Math.round(p.outCount).toLocaleString()], ["Resolved by the agent", Math.round(p.outResolved * 100) + "%"],
+    bizBig = big(`${plural(OL)} resolved / mo`, Math.round(S.resolved).toLocaleString()); biz = dl([
+      [`${plural(OL)} per month`, Math.round(p.outCount).toLocaleString()], ["Resolved by the agent", Math.round(p.outResolved * 100) + "%"],
       [`Cost per ${p.outLabel} today`, fmtUnit(p.outCost)], ["With the agent, per outcome (running cost, excl. build)", after === null ? "Not calculable" : fmtUnit(after)],
       ["Extra cost of failed outcomes", fmt$(S.failCost) + " / mo"], ["Savings / month", fmt$(S.value)], ["Live after", (p.duration ? p.duration + " months" : "Immediately") + (p.ramp ? ", full use " + p.ramp + " months later" : ", at full use")]]);
   } else {
     const hrs = S.hrs;
-    bizBig = big("Net hours saved / mo", Math.round(hrs).toLocaleString()); biz = dl([
+    bizBig = big("Net hours saved / mo", fmtN(hrs)); biz = dl([
       ["Work items per month", Math.round(S.vol).toLocaleString()], ["Handled successfully", Math.round(p.success * 100) + "%"],
       ["Gross hours, before validating and fixing", Math.round(S.grossHrs).toLocaleString()],
-      ["Full-time equivalent", (hrs / 160).toFixed(1) + " people"], ["Value captured", Math.round(S.capHrs).toLocaleString() + " hrs (" + Math.round(p.capture * 100) + "% of time saved" + (S.negHrs < 0 ? ", added work in full)" : ")")],
+      ["Full-time equivalent", (hrs / 160).toFixed(1) + " people"], ["Value captured", fmtN(S.capHrs) + " hrs (" + Math.round(p.capture * 100) + "% of time saved" + (S.negHrs < 0 ? ", added work in full)" : ")")],
       ["Value / month", fmt$(S.value)], ["Live after", (p.duration ? p.duration + " months" : "Immediately") + (p.ramp ? ", full use " + p.ramp + " months later" : ", at full use")]]);
   }
   const risk = p.prodChance < 1, inc = S.missing.length > 0, NC = "Not calculable";
