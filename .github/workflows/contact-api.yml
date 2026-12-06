@@ -5,11 +5,13 @@ on:
   pull_request:
     paths:
       - api/**
+      - db/**
       - .github/workflows/contact-api.yml
   push:
     branches: [main]
     paths:
       - api/**
+      - db/**
       - .github/workflows/contact-api.yml
 permissions:
   contents: read
@@ -33,3 +35,33 @@ jobs:
         run: npm test
       - name: Known vulnerabilities in runtime dependencies
         run: npm audit --omit=dev --audit-level=moderate
+
+  # Real SQL Server and Azure Storage emulator in throwaway containers. The sa password is random per run,
+  # masked in the log, and gone when the job ends. Nothing here touches Azure.
+  integration:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - name: Start SQL Server and Azurite
+        run: |
+          pw="Ci-$(openssl rand -hex 16)-a1!"
+          echo "::add-mask::$pw"
+          echo "SQL_SA_PASSWORD=$pw" >> "$GITHUB_ENV"
+          docker run -d --name sql -e ACCEPT_EULA=Y -e "MSSQL_SA_PASSWORD=$pw" -p 1433:1433 mcr.microsoft.com/mssql/server:2022-latest
+          docker run -d --name azurite -p 10000-10002:10000-10002 mcr.microsoft.com/azure-storage/azurite:3.38.0 \
+            azurite --blobHost 0.0.0.0 --queueHost 0.0.0.0 --tableHost 0.0.0.0 --skipApiVersionCheck --loose
+          for i in $(seq 1 60); do docker logs sql 2>&1 | grep -q "ready for client connections" && break; sleep 2; done
+          sleep 5
+      - run: npm ci --no-fund
+      - name: Integration tests
+        run: npm run test:integration
