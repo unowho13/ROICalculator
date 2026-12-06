@@ -51,7 +51,7 @@ jobs:
           output_location: "."
       - name: Open pull request for review
         if: github.event_name != 'pull_request' && steps.run.outputs.needs_review == 'true'
-        uses: peter-evans/create-pull-request@v7
+        uses: peter-evans/create-pull-request@v8
         with:
           branch: benchmarks/review
           title: "Benchmark check needs review"
