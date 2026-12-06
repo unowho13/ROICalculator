@@ -1,0 +1,35 @@
+# Tests for the contact form API (api/). Runs on every pull request and push that touches it.
+# It deploys nothing and needs no secrets. Deployment comes in a later, separate workflow.
+name: Contact API tests
+on:
+  pull_request:
+    paths:
+      - api/**
+      - .github/workflows/contact-api.yml
+  push:
+    branches: [main]
+    paths:
+      - api/**
+      - .github/workflows/contact-api.yml
+permissions:
+  contents: read
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: api
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - run: npm ci --no-fund
+      - name: Unit tests
+        run: npm test
+      - name: Known vulnerabilities in runtime dependencies
+        run: npm audit --omit=dev --audit-level=moderate

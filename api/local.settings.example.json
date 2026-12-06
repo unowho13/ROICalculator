@@ -1,0 +1,13 @@
+{
+  "IsEncrypted": false,
+  "Values": {
+    "FUNCTIONS_WORKER_RUNTIME": "node",
+    "AzureWebJobsStorage": "UseDevelopmentStorage=true",
+    "STORAGE_CONNECTION_STRING": "UseDevelopmentStorage=true",
+    "CONTACT_ALLOWED_ORIGINS": "localhost",
+    "TURNSTILE_SECRET": "1x0000000000000000000000000000000AA",
+    "TURNSTILE_HOSTNAMES": "localhost,example.com",
+    "RATE_LIMIT_PER_IP_HOUR": "5",
+    "RATE_LIMIT_GLOBAL_DAY": "100"
+  }
+}
