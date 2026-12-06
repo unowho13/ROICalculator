@@ -19,6 +19,9 @@ jobs:
         with:
           submodules: true
           lfs: false
+          fetch-depth: 0 # full history so sitemap lastmod dates come from each page's last commit
+      - name: Generate sitemap
+        run: python3 build_sitemap.py
       - name: Build And Deploy
         id: builddeploy
         uses: Azure/static-web-apps-deploy@v1

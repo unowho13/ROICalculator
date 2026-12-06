@@ -13,7 +13,7 @@ Posts live in insights/*.md with front matter:
     ---
 
 Writes site/insights/index.html and site/insights/<slug>/index.html, and refreshes the
-Insights entries in site/sitemap.xml and site/llms.txt. A "## Frequently asked questions"
+Insights entries in site/llms.txt (build_sitemap.py adds every page to site/sitemap.xml). A "## Frequently asked questions"
 section (### question + answer paragraphs) becomes FAQPage JSON-LD automatically.
 
 Run: python3 build_insights.py   (build.py also runs it)
@@ -282,16 +282,6 @@ def build():
 </div>"""
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
         f.write(page("Insights | Applied AI Center", idx_desc, SITE + "/insights/", body, idx_schema, og_type="website"))
-
-    # sitemap: replace the Insights entries, keep everything else
-    sm_path = os.path.join(ROOT, "site", "sitemap.xml")
-    sm = open(sm_path, encoding="utf-8").read()
-    sm = re.sub(r"  <url><loc>" + re.escape(SITE) + r"/insights/[^<]*</loc>.*?</url>\n", "", sm)
-    mods = [p.get("dateModified") for p in posts if p.get("dateModified")]
-    def entry(loc, mod): return f"  <url><loc>{loc}</loc>" + (f"<lastmod>{mod}</lastmod>" if mod else "") + "</url>\n"
-    add = entry(SITE + "/insights/", max(mods) if mods else None) + "".join(entry(p["url"], p.get("dateModified")) for p in posts)
-    sm = sm.replace("</urlset>", add + "</urlset>")
-    open(sm_path, "w", encoding="utf-8").write(sm)
 
     # llms.txt: rewrite the "## Insights" section, placed before "## Resources"
     lt_path = os.path.join(ROOT, "site", "llms.txt")

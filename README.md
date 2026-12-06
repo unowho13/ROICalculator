@@ -83,4 +83,8 @@ Test offline: `node scripts/update-pricing.mjs --dry-run --fixtures test/fixture
 
 ## Insights posts
 
-Posts are Markdown files in `insights/` with front matter (`title`, `slug`, `topic`, `order`, `tldr`, optional `description`, `dateModified`). Run `python3 build.py` (or `python3 build_insights.py`) to generate `site/insights/` and refresh the Insights entries in `site/sitemap.xml` and `site/llms.txt`. A `## Frequently asked questions` section with `###` questions becomes FAQPage JSON-LD automatically. Dates are never shown on the page; `dateModified` is used only in the Article schema and the sitemap. The index groups posts by topic, then `order`.
+Posts are Markdown files in `insights/` with front matter (`title`, `slug`, `topic`, `order`, `tldr`, optional `description`, `dateModified`). Run `python3 build.py` (or `python3 build_insights.py`) to generate `site/insights/` and refresh the Insights entries in `site/llms.txt`. A `## Frequently asked questions` section with `###` questions becomes FAQPage JSON-LD automatically. Dates are never shown on the page; `dateModified` is used only in the Article schema and the sitemap. The index groups posts by topic, then `order`.
+
+### Sitemap
+
+`site/sitemap.xml` is generated, not committed. `build_sitemap.py` (run by `build.py` and by the deploy workflow before every upload) lists every `.html` page and `.pdf` in `site/`, skipping pages with a robots `noindex` meta tag. `lastmod` is each post's `dateModified` for Insights and the file's last commit date for everything else. New pages appear in the sitemap automatically, so it never needs to be resubmitted.

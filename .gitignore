@@ -3,3 +3,4 @@ node_modules/
 *.bak.html
 artifact.html
 __pycache__/
+site/sitemap.xml

@@ -10,3 +10,6 @@ open('site/index.html','w').write(full)
 
 import build_insights
 build_insights.build()
+
+import build_sitemap
+build_sitemap.build()
