@@ -7,19 +7,28 @@ import { QUEUE_TTL_SECONDS } from "./config.js";
 
 const credential = () => new ManagedIdentityCredential();
 
-export function queueClient(c) {
-  if (c.storageConnectionString) return new QueueClient(c.storageConnectionString, c.queueName);
-  return new QueueServiceClient(c.queueServiceUri, credential()).getQueueClient(c.queueName);
+export function queueClient(c, name = c.queueName) {
+  if (c.storageConnectionString) return new QueueClient(c.storageConnectionString, name);
+  return new QueueServiceClient(c.queueServiceUri, credential()).getQueueClient(name);
+}
+
+/** Sends JSON (base64, as the Functions queue trigger expects). Creates the queue on first use. */
+export function queueSender(client) {
+  let ready;
+  return async function send(body, { ttlSeconds = QUEUE_TTL_SECONDS, delaySeconds = 0 } = {}) {
+    ready ??= client.createIfNotExists().catch(e => { ready = undefined; throw e; });
+    await ready;
+    const text = Buffer.from(typeof body === "string" ? body : JSON.stringify(body), "utf8").toString("base64");
+    const ttl = Math.max(60, Math.floor(ttlSeconds));
+    // Azure allows at most 7 days of invisibility, and it must end before the message expires.
+    const visibilityTimeout = Math.max(0, Math.min(Math.floor(delaySeconds), 7 * 24 * 3600, ttl - 1));
+    await client.sendMessage(text, { messageTimeToLive: ttl, visibilityTimeout });
+  };
 }
 
 export function createEnqueue(client) {
-  let ready;
-  return async function enqueue(record) {
-    ready ??= client.createIfNotExists().catch(e => { ready = undefined; throw e; });
-    await ready;
-    const text = Buffer.from(JSON.stringify(record), "utf8").toString("base64");
-    await client.sendMessage(text, { messageTimeToLive: QUEUE_TTL_SECONDS });
-  };
+  const send = queueSender(client);
+  return record => send(record);
 }
 
 export function tableClient(c) {

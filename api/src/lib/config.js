@@ -14,6 +14,9 @@ export function readConfig(env = process.env) {
     perIpHour: int(env.RATE_LIMIT_PER_IP_HOUR, 5),
     globalDay: int(env.RATE_LIMIT_GLOBAL_DAY, 100),
     queueName: env.CONTACT_QUEUE_NAME || "contact-submissions",
+    failedQueueName: env.CONTACT_FAILED_QUEUE_NAME || "contact-failed",
+    sqlServer: env.SQL_SERVER || "",
+    sqlDatabase: env.SQL_DATABASE || "",
     tableName: env.RATE_LIMIT_TABLE_NAME || "ratelimit",
     queueServiceUri: env.STORAGE_QUEUE_SERVICE_URI || "",       // https://<account>.queue.core.windows.net
     tableServiceUri: env.STORAGE_TABLE_SERVICE_URI || "",       // https://<account>.table.core.windows.net
@@ -21,7 +24,16 @@ export function readConfig(env = process.env) {
   };
 }
 
-/** Names of missing settings (for the logs). Values are never logged. */
+/** Settings the Save function needs. */
+export function missingSaveSettings(c) {
+  const missing = [];
+  if (!c.sqlServer) missing.push("SQL_SERVER");
+  if (!c.sqlDatabase) missing.push("SQL_DATABASE");
+  if (!c.storageConnectionString && !c.queueServiceUri) missing.push("STORAGE_QUEUE_SERVICE_URI");
+  return missing;
+}
+
+/** Names of missing settings for the Submit function (for the logs). Values are never logged. */
 export function missingSettings(c) {
   const missing = [];
   if (!c.allowedOrigins.length) missing.push("CONTACT_ALLOWED_ORIGINS");

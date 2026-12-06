@@ -7,9 +7,8 @@ Azure Functions app (Node.js 22, Flex Consumption) behind the `/contact` page. *
 | `POST /api/contact` | Checks origin, JSON body, fields, Cloudflare Turnstile and the rate limit, then puts the submission on a Storage queue and answers `202`. It never talks to SQL. |
 | `OPTIONS /api/contact` | CORS preflight. Only hosts in `CONTACT_ALLOWED_ORIGINS` get CORS headers. |
 | `GET /api/health` | `{"ok":true}` when all settings are present. Reveals nothing else. |
+| queue `contact-submissions` | **Save**: writes each submission to SQL through `contact.InsertSubmission`. Database asleep, paused for the month, unreachable or misconfigured: the message goes back on the queue with a growing wait (1 min, doubling, max 6 h) until it saves or turns 35 days old. Data SQL can never accept goes to `contact-failed`, kept for the rest of its 35 days. |
 | timer, hourly | Deletes rate-limit hashes older than the current hour. |
-
-The queue-to-SQL Save function comes in the next step.
 
 ## Rules the code enforces
 - Collects only `name`, `email`, `message` (plus the Turnstile token, which isn't stored). Any other field is rejected.
@@ -27,6 +26,11 @@ The queue-to-SQL Save function comes in the next step.
 | `TURNSTILE_HOSTNAMES` | `applied-ai-center.com` | Defaults to the allowed origins |
 | `STORAGE_QUEUE_SERVICE_URI` / `STORAGE_TABLE_SERVICE_URI` | `https://<account>.queue.core.windows.net` | Managed identity sign-in, no keys |
 | `RATE_LIMIT_PER_IP_HOUR` / `RATE_LIMIT_GLOBAL_DAY` | `5` / `100` | |
+| `ContactStorage__queueServiceUri` | `https://<account>.queue.core.windows.net` | Queue trigger connection (managed identity) |
+| `SQL_SERVER` / `SQL_DATABASE` | `<server>.database.windows.net` / `contact` | Managed identity sign-in; no password setting exists |
 
 ## Tests
-`cd api && npm ci && npm test`. They need no Azure and run on every PR (`.github/workflows/contact-api.yml`).
+- Unit: `cd api && npm ci && npm test`. No Azure, no containers.
+- Integration: start SQL Server and Azurite in Docker (see `.github/workflows/contact-api.yml`), set `SQL_SA_PASSWORD`, then `npm run test:integration`. Covers the full path, database down, bad data, duplicate delivery, injection text, insert-only permissions and the Table-backed rate limiter.
+
+Both run on every PR that touches `api/` or `db/`.
