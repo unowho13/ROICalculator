@@ -10,6 +10,6 @@
     "test-calc": "node test/calc-check.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^0.70.0"
+    "@anthropic-ai/sdk": "^1.17.0"
   }
 }
