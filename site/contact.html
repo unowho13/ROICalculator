@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Contact · Applied AI Center</title>
+<meta name="description" content="Send Joel Hill a message about the AI Agent ROI Calculator, the AI Project Cost Calculator or the Insights.">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<link rel="icon" href="favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0f5f78">
+<link rel="canonical" href="https://applied-ai-center.com/contact.html">
+<script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" data-domains="applied-ai-center.com,www.applied-ai-center.com,proud-sand-0d8d5250f.5.azurestaticapps.net"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{
+  --bg:#f3f5f7; --panel:#ffffff; --ink:#15202b; --ink-2:#56636f; --line:#dde3e9; --accent:#0f5f78; --accent-soft:#e1eff3;
+  --good:#0a7d22; --bad:#c0392b;
+  --f-display:"Manrope",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
+}
+@media (prefers-color-scheme:dark){:root{
+  --bg:#0e1419; --panel:#161e25; --ink:#e8edf1; --ink-2:#97a4af; --line:#27323c; --accent:#5fb6d1; --accent-soft:#16303a;
+  --good:#3fbf5a; --bad:#ef6f62; color-scheme:dark}}
+*{box-sizing:border-box} [hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 var(--f-body);padding:28px 16px 48px}
+.wrap{max-width:760px;margin:0 auto;display:flex;flex-direction:column;gap:20px}
+h1{font-family:var(--f-display);font-size:clamp(26px,4vw,36px);letter-spacing:-.02em;margin:0}
+.lede{color:var(--ink-2);max-width:72ch;margin:6px 0 0}
+.eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+a{color:var(--accent)}
+.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
+.nav a{font:600 13px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink-2);background:var(--panel)}
+.nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.nav a:hover{border-color:var(--accent);color:var(--accent)}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px}
+label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
+label small{font-weight:400;color:var(--ink-2)}
+input,textarea{font:15px/1.4 var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:10px 12px;width:100%}
+textarea{min-height:180px;resize:vertical}
+input:focus,textarea:focus{outline:2px solid var(--accent);outline-offset:1px}
+[aria-invalid="true"]{border-color:var(--bad)}
+.err{color:var(--bad);font-weight:500;font-size:13px;min-height:0}
+.count{font:400 12px var(--f-mono);color:var(--ink-2);align-self:flex-end}
+.btn{font:600 14px var(--f-body);padding:10px 18px;border-radius:8px;border:1px solid var(--accent);background:var(--accent);color:var(--panel);cursor:pointer;align-self:flex-start}
+.btn[disabled]{opacity:.55;cursor:not-allowed}
+.status{padding:12px 14px;border-radius:8px;border:1px solid var(--line);font-size:14px}
+.status.ok{border-color:var(--good);color:var(--good)}
+.status.bad{border-color:var(--bad);color:var(--bad)}
+.privacy{font-size:13px;color:var(--ink-2);margin:0}
+footer{font-size:12.5px;color:var(--ink-2)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <nav class="nav" aria-label="Site"><a href="/">AI Agent ROI Calculator</a><a href="/project.html">AI Project Cost Calculator</a><a href="/insights/">Insights</a><a href="/contact.html" aria-current="page">Contact</a></nav>
+    <div class="eyebrow">Questions · Feedback · Ideas</div>
+    <h1>Contact</h1>
+    <p class="lede">Questions about the calculators or the Insights, a correction, or an idea for what to build next. Send a note and Joel will read it.</p>
+  </header>
+
+  <form class="panel" id="form" novalidate>
+    <label>Name
+      <input id="name" name="name" autocomplete="name" maxlength="100" required>
+      <span class="err" id="name-err" aria-live="polite"></span>
+    </label>
+    <label>Email <small>So Joel can reply. Never shared or added to a list.</small>
+      <input id="email" name="email" type="email" autocomplete="email" maxlength="254" required>
+      <span class="err" id="email-err" aria-live="polite"></span>
+    </label>
+    <label>Message
+      <textarea id="message" name="message" maxlength="5000" required></textarea>
+      <span class="count" id="count">0 / 5000</span>
+      <span class="err" id="message-err" aria-live="polite"></span>
+    </label>
+    <div id="captcha"></div>
+    <button class="btn" type="submit" id="send">Send message</button>
+    <div class="status" id="status" role="status" hidden></div>
+    <p class="privacy">Only your name, email and message are kept, in a private database. Nothing else is collected. A Cloudflare check confirms you're a person.</p>
+  </form>
+
+  <footer>Built and maintained by Joel Hill · Independent and vendor-neutral</footer>
+</div>
+
+<script>
+// Which API and Cloudflare widget to use depends on where the page is served:
+// prod (applied-ai-center.com) or a dev preview site. Prod values are filled in at go-live.
+const ENVS = {
+  prod: { api: "", siteKey: "" },
+  dev:  { api: "https://func-contact-dev-1187-bza0gud2e4hzf3ff.eastus2-01.azurewebsites.net/api/contact", siteKey: "0x4AAAAAAGjphLF1SNWW7GRK" },
+};
+const host = location.hostname;
+const env = host === "applied-ai-center.com" || host === "www.applied-ai-center.com" ? ENVS.prod
+  : /^proud-sand-0d8d5250f-[a-z0-9-]+\.eastus2\.5\.azurestaticapps\.net$/.test(host) || host === "localhost" ? ENVS.dev : null;
+
+const $ = id => document.getElementById(id);
+const LIMITS = { name: 100, email: 254, message: 5000 };
+const FIELD_MSG = { required: "Please fill this in.", too_long: "That's too long.", invalid: "Please check this." };
+let token = "", widget;
+
+function status(text, kind) { const s = $("status"); s.textContent = text; s.className = "status " + (kind || ""); s.hidden = !text; }
+function fieldError(name, code) {
+  const el = $(name), err = $(name + "-err");
+  if (!el || !err) return;
+  err.textContent = code ? FIELD_MSG[code] || FIELD_MSG.invalid : "";
+  el.setAttribute("aria-invalid", code ? "true" : "false");
+}
+function check() {
+  const v = { name: $("name").value.trim(), email: $("email").value.trim(), message: $("message").value.trim() };
+  const errs = {};
+  for (const k of Object.keys(LIMITS)) if (!v[k]) errs[k] = "required"; else if (v[k].length > LIMITS[k]) errs[k] = "too_long";
+  if (!errs.email && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.email)) errs.email = "invalid";
+  if (!errs.name && /[\r\n]/.test(v.name)) errs.name = "invalid";
+  for (const k of Object.keys(LIMITS)) fieldError(k, errs[k]);
+  return { v, ok: !Object.keys(errs).length };
+}
+
+$("message").addEventListener("input", () => { $("count").textContent = $("message").value.length + " / 5000"; });
+
+window.onTurnstileLoad = () => {
+  widget = turnstile.render("#captcha", {
+    sitekey: env.siteKey, action: "contact",
+    callback: t => { token = t; }, "expired-callback": () => { token = ""; }, "error-callback": () => { token = ""; },
+  });
+};
+
+if (!env || !env.api || !env.siteKey) {
+  $("send").disabled = true;
+  status("The contact form isn't open yet. Please check back soon.", "bad");
+} else {
+  const s = document.createElement("script");
+  s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onTurnstileLoad";
+  s.async = true; s.defer = true;
+  document.head.appendChild(s);
+}
+
+$("form").addEventListener("submit", async e => {
+  e.preventDefault();
+  status("");
+  const { v, ok } = check();
+  if (!ok) return;
+  if (!token) { status("Please complete the human check above the button.", "bad"); return; }
+  $("send").disabled = true; $("send").textContent = "Sending…";
+  let res, body = {};
+  try {
+    res = await fetch(env.api, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ...v, turnstileToken: token }), credentials: "omit" });
+    body = await res.json().catch(() => ({}));
+  } catch { body = {}; }
+  token = "";
+  if (widget !== undefined && window.turnstile) turnstile.reset(widget); // each check works once
+  $("send").disabled = false; $("send").textContent = "Send message";
+  if (res && res.status === 202 && body.ok) {
+    $("form").reset(); $("count").textContent = "0 / 5000";
+    status(body.message + (body.ref ? " Reference: " + body.ref : ""), "ok");
+    if (window.umami) umami.track("Contact sent");
+    return;
+  }
+  if (body.fields) for (const [k, code] of Object.entries(body.fields)) fieldError(k, code);
+  status((body.message || "Something went wrong. Please try again later.") + (body.ref ? " Reference: " + body.ref : ""), "bad");
+});
+</script>
+</body>
+</html>
