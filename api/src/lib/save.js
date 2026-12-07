@@ -56,11 +56,24 @@ export function parseMessage(raw) {
  *   requeue: (message:object, delaySeconds:number, ttlSeconds:number) => Promise<void>,
  *   deadLetter: (message:object|string, ttlSeconds:number) => Promise<void>,
  *   log: ReturnType<import("./log.js").safeLogger>,
+ *   notify?: ((ref:string) => Promise<void>) | null,
  *   now?: () => Date,
  * }} d
  */
 export function createSaveHandler(d) {
   const now = d.now ?? (() => new Date());
+
+  // Best effort: the row is already saved, so a failed email is logged, never retried (no duplicate emails,
+  // and the message is never put back on the queue because of email).
+  async function notifyOwner(ref) {
+    if (!d.notify) return;
+    try {
+      await d.notify(ref);
+      d.log.info("contact_notify", { ref, outcome: "sent" });
+    } catch (err) {
+      d.log.warn("contact_notify", { ref, outcome: "failed", reason: errorCode(err) });
+    }
+  }
 
   return async function handle(raw) {
     const started = Date.now();
@@ -78,6 +91,7 @@ export function createSaveHandler(d) {
     try {
       await d.insert(record);
       d.log.info("contact_save", { ref, outcome: "saved", attempt, ms: Date.now() - started });
+      await notifyOwner(ref);
       return "saved";
     } catch (err) {
       const kind = classify(err);

@@ -1,7 +1,8 @@
 // Azure Functions entry points (Node.js v4 programming model).
 //   POST/OPTIONS /api/contact  - the form posts here
 //   GET          /api/health   - for deploy checks; says only whether settings are complete
-//   queue contact-submissions  - Save: writes each submission to SQL (retries while the database sleeps)
+//   queue contact-submissions  - Save: writes each submission to SQL (retries while the database sleeps), then
+//                                emails the owner a heads-up with no visitor data (optional, NOTIFY_* settings)
 //   timer, hourly              - deletes old rate-limit hashes
 import { app } from "@azure/functions";
 import { randomUUID } from "node:crypto";
@@ -13,6 +14,7 @@ import { queueClient, queueSender, createEnqueue, tableClient, tableStore } from
 import { createSaveHandler } from "../lib/save.js";
 import { sqlConfig, createSqlInsert } from "../lib/sql.js";
 import { safeLogger } from "../lib/log.js";
+import { notifyConfig, createNotifier } from "../lib/notify.js";
 import { SECURITY_HEADERS } from "../lib/respond.js";
 
 let built;
@@ -51,6 +53,7 @@ function buildSaver(context) {
       requeue: (msg, delaySeconds, ttlSeconds) => send(msg, { delaySeconds, ttlSeconds }),
       deadLetter: (msg, ttlSeconds) => sendFailed(msg, { ttlSeconds }),
       log: safeLogger((level, line) => context[level](line)),
+      notify: createNotifier(notifyConfig()), // null (off) unless the NOTIFY_* settings are present
     }),
   };
   return saver;
