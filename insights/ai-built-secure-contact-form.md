@@ -88,16 +88,14 @@ Every change follows the same path, and nothing reaches the live form without my
 
 Database changes are numbered scripts that are safe to run twice, applied to dev first and prod second. A new field would start as an optional column, so the old page keeps working while the new one rolls out. GitHub signs in to Azure with short-lived OpenID Connect tokens tied to the repository and the environment, so no deployment password exists anywhere.
 
-## What went wrong along the way?
+## What Azure behavior was different than expected?
 
-Nothing serious, but each of these cost minutes and is worth knowing:
+A few things worked differently from what the documentation or the portal suggested, and each is worth knowing before you start:
 
 - **CORS on Flex Consumption.** The Functions host answers the browser's preflight check itself, from the CORS list in the portal. With the list empty, the request is blocked before the code, which also checks origins, ever sees it. The site's address has to be listed in both places.
-- **The approval gate that wasn't.** The prod environment's required reviewer had not been saved, so two prod deploys ran without pausing. Nothing broke, but a safety step that only looks enabled is worse than none. Refresh and confirm after changing it.
 - **Region limits.** New SQL servers were blocked in two US East regions on this subscription; Central US worked.
-- **Portal defaults.** The Function App wizard offered a new user-assigned identity instead of the app's own, and fixing a typo in the app name silently reset the Application Insights name. Most Azure resources cannot be renamed.
-- **Similar-sounding roles.** Key Vault Data Access Administrator is not Key Vault Secrets Officer. One manages who has access; only the other can create secrets.
-- **Free-plan limits elsewhere.** Static Web Apps Free allows three preview environments, and turning on dependency updates opened five pull requests at once and filled them.
+- **Portal defaults.** The Function App wizard offered a new user-assigned identity instead of the app's own, and going back to edit the app name silently reset the Application Insights name. Most Azure resources cannot be renamed.
+- **Free-plan limits.** Static Web Apps Free allows three preview environments, and turning on dependency updates opened five pull requests at once and filled them.
 
 ## What prompt can I reuse to build one?
 
