@@ -13,6 +13,7 @@
     "test:integration": "node --test --test-concurrency=1 \"test/integration/*.test.js\""
   },
   "dependencies": {
+    "@azure/communication-email": "1.1.0",
     "@azure/data-tables": "13.3.2",
     "@azure/functions": "4.17.1",
     "@azure/identity": "4.14.1",

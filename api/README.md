@@ -28,6 +28,7 @@ Azure Functions app (Node.js 24, Flex Consumption) behind the `/contact` page. D
 | `RATE_LIMIT_PER_IP_HOUR` / `RATE_LIMIT_GLOBAL_DAY` | `5` / `100` | |
 | `ContactStorage__queueServiceUri` | `https://<account>.queue.core.windows.net` | Queue trigger connection (managed identity) |
 | `SQL_SERVER` / `SQL_DATABASE` | `<server>.database.windows.net` / `contact` | Managed identity sign-in; no password setting exists |
+| `NOTIFY_ACS_ENDPOINT` / `NOTIFY_FROM` / `NOTIFY_TO` | `https://<name>.<region>.communication.azure.com` / `DoNotReply@<id>.azurecomm.net` / owner inbox | Optional new-message email via Azure Communication Services (managed identity, role Communication and Email Service Owner). Carries a reference and the steps to read it, no visitor data. Any one missing = no email |
 
 ## Tests
 - Unit: `cd api && npm ci && npm test`. No Azure, no containers.
