@@ -1,6 +1,6 @@
 # Contact form API
 
-Azure Functions app (Node.js 22, Flex Consumption) behind the `/contact` page. **Not deployed yet.**
+Azure Functions app (Node.js 24, Flex Consumption) behind the `/contact` page. Deployed to dev by `.github/workflows/contact-api-deploy.yml`.
 
 | Endpoint | What it does |
 |---|---|
