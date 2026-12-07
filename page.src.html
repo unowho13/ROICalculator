@@ -186,6 +186,9 @@ input[type=text]{width:100%;font:500 14px var(--f-body);color:var(--ink);backgro
 .guide ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
 .guide b{color:var(--ink);font-weight:600}
 table.outcome-mode .col-saved{display:none}
+@media (max-width:420px){.panel{padding:14px}#plat-cmp{font-size:12.5px}.srcs{grid-template-columns:1fr}}
+@media (max-width:640px){th,td{padding:6px 5px}th{white-space:normal}.cases-out td,#plat-cmp td{white-space:normal}.tablewrap{background:linear-gradient(to right,var(--panel) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(to left,var(--panel) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.18),transparent) left/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.18),transparent) right/10px 100% no-repeat scroll}}
+@media (max-width:640px){.acts thead{display:none}.acts,.acts tbody{display:block}.acts tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.acts td{display:block;border:0;padding:0;text-align:left;white-space:normal}.acts td.act-name{grid-column:1/-1;min-width:0}.acts td[data-l]::before{content:attr(data-l);display:block;font:500 10px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin-bottom:3px}.acts td input[type=number]{width:100%}.acts tr.off td:not(.act-name){display:none}}
 #profiles input.unused{opacity:.35}
 #profiles tr.unused-row td:first-child{opacity:.45}
 .tmpl{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:10px;align-items:center}
@@ -209,9 +212,10 @@ table.outcome-mode .col-saved{display:none}
 .rec button{font:600 12px var(--f-body);padding:4px 10px;border-radius:6px;border:1px solid var(--accent);background:var(--panel);color:var(--accent);cursor:pointer;margin-left:6px}
 .check{display:grid;grid-template-columns:auto 1fr;gap:10px;align-items:start;font-size:13.5px;margin-bottom:10px}
 .check small{display:block;font-size:11.5px;color:var(--ink-2)}
-.buildset{grid-column:1/-1;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:10px}
+.buildset{grid-column:1/-1;min-width:0;border:1px solid var(--line);border-radius:8px;padding:12px 14px;margin:0;display:flex;flex-direction:column;gap:10px}
 #build-cats{grid-template-columns:1fr}
 .buildset legend{font:600 13.5px var(--f-display);padding:0 6px}
+@media (max-width:640px){.cases-in th,.cases-in td:first-child{white-space:normal}.cases-in td:first-child{min-width:96px}.cases-in td input[type=number]{width:62px}.cases-in th,.cases-in td{padding:6px 4px}.cases-in th{letter-spacing:0;font-size:10px}.buildset{padding:10px}}
 .buildset .total{display:flex;justify-content:space-between;align-items:baseline;font-size:13.5px;border-top:1px solid var(--line);padding-top:8px}
 .buildset .total{flex-wrap:wrap;gap:8px} .buildset .total .helptip{flex-basis:100%}
 #report .by{font-size:9px;color:#555;margin:0 0 2px}
@@ -304,7 +308,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
         </div>
         <p class="hint">Turn on each kind of output the agent handles and how often it happens each month. <span class="time-only">Gross min saved is the human time each successful result replaces, before validating and fixing (step 4 subtracts those).</span> The defaults are typical; open "Token profile per action" below once you know more.</p>
         <div class="tablewrap">
-          <table>
+          <table class="acts">
             <thead><tr><th>Action</th><th>Per month</th><th class="col-saved">Gross min saved</th><th>Cost each</th><th>Monthly cost</th></tr></thead>
             <tbody id="actions"></tbody>
           </table>
@@ -1089,10 +1093,10 @@ function render(){
     const why = pid === "bedrock" && (a.id === "image" || a.id === "voice") ? "Price not verified yet" : !SUPPORT[pid].includes(a.id) ? (NA_WHY[a.id] || "Not available") : "Not available";
     return `<tr class="${na ? "na" : a.on ? "" : "off"}">
       <td class="act-name"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-a="${a.id}" data-k="on" ${a.on?"checked":""} ${na && !a.on ? "" : ""}><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span></label></td>
-      <td><input type="number" min="0" step="100" data-a="${a.id}" data-k="vol" value="${a.vol}" aria-label="${esc(a.name)} per month"></td>
-      <td class="col-saved"><input type="number" min="0" step="1" data-a="${a.id}" data-k="saved" value="${a.saved}" aria-label="${esc(a.name)} minutes saved"></td>
-      <td>${na ? `<span class="na-tag">${why}</span>` : fmtUnit(u)}</td>
-      <td>${na || !a.on ? "—" : fmt$(u * a.vol)}</td></tr>`; }).join("");
+      <td data-l="Per month"><input type="number" min="0" step="100" data-a="${a.id}" data-k="vol" value="${a.vol}" aria-label="${esc(a.name)} per month"></td>
+      <td class="col-saved" data-l="Gross min saved"><input type="number" min="0" step="1" data-a="${a.id}" data-k="saved" value="${a.saved}" aria-label="${esc(a.name)} minutes saved"></td>
+      <td data-l="Cost each">${na ? `<span class="na-tag">${why}</span>` : fmtUnit(u)}</td>
+      <td data-l="Monthly cost">${na || !a.on ? "—" : fmt$(u * a.vol)}</td></tr>`; }).join("");
   $("profiles").innerHTML = ACTIONS.map(a => {
     const f = (k, step) => `<input type="number" min="0" step="${step}" data-a="${a.id}" data-k="${k}" value="${a[k]}" aria-label="${esc(a.name)} ${k}">`;
     if (a.id === "voice") return `<tr><td>${esc(a.name)}</td><td>—</td><td>—</td><td>—</td><td>${f("minutes",1)} min / call</td></tr>`;
