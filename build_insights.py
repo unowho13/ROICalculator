@@ -205,7 +205,7 @@ def page(title, desc, canonical, body, schema, og_type="article"):
 </head>
 <body>
 <div class="wrap">
-<nav class="nav" aria-label="Site"><a href="/">AI Agent ROI Calculator</a><a href="/project.html">AI Project Cost Calculator</a><a href="/insights/" aria-current="page">Insights</a></nav>
+<nav class="nav" aria-label="Site"><a href="/">AI Agent ROI Calculator</a><a href="/project.html">AI Project Cost Calculator</a><a href="/insights/" aria-current="page">Insights</a><a href="/contact.html">Contact</a></nav>
 {body}
 <footer>Insights from building the AI Agent ROI Calculator and AI Project Cost Calculator · Written and maintained by Joel Hill · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
 </div>

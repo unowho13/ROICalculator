@@ -3,7 +3,7 @@
     "rewrite": "/index.html"
   },
   "globalHeaders": {
-    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://cloud.umami.is https://gateway.umami.is; img-src 'self' data:",
+    "Content-Security-Policy": "default-src 'self'; script-src 'self' 'unsafe-inline' https://cloud.umami.is https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self' https://cloud.umami.is https://gateway.umami.is https://func-contact-prod-1187-aee5bbf2b6gkgwdg.eastus2-01.azurewebsites.net https://func-contact-dev-1187-bza0gud2e4hzf3ff.eastus2-01.azurewebsites.net; img-src 'self' data:; frame-src https://challenges.cloudflare.com",
     "X-Content-Type-Options": "nosniff",
     "Referrer-Policy": "strict-origin-when-cross-origin"
   },

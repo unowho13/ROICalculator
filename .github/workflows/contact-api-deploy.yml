@@ -3,7 +3,8 @@
 #
 # Dev:  runs after a change to api/ lands on main, or by hand (Actions > Contact API deploy > Run workflow, pick a
 #       branch) to try a branch on dev before merging.
-# Prod: added in a later step, behind a required approval on the contact-prod environment.
+# Prod: runs after dev succeeds, only from main, and waits for a required reviewer to approve it on the
+#       contact-prod environment (Actions > the run > Review deployments). Nothing reaches prod without that click.
 name: Contact API deploy
 on:
   push:
@@ -15,7 +16,7 @@ on:
 permissions:
   contents: read
 concurrency:
-  group: contact-api-deploy-dev
+  group: contact-api-deploy
   cancel-in-progress: false
 jobs:
   deploy-dev:
@@ -27,6 +28,58 @@ jobs:
     env:
       APP_NAME: func-contact-dev-1187
       HEALTH_URL: https://func-contact-dev-1187-bza0gud2e4hzf3ff.eastus2-01.azurewebsites.net/api/health
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: api/package-lock.json
+      - name: Test before deploying
+        working-directory: api
+        run: |
+          npm ci --no-fund
+          npm test
+      - name: Build the package (runtime files only, no tests or dev tools)
+        run: |
+          mkdir -p dist
+          cp -r api/src api/host.json api/package.json api/package-lock.json dist/
+          cd dist && npm ci --omit=dev --no-fund --ignore-scripts
+      - name: Sign in to Azure (OIDC, no secret)
+        uses: azure/login@a641126d1b8aa4d1fa005f4f92df94a3a4c4c906 # v3.1.0
+        with:
+          client-id: ${{ vars.AZURE_CLIENT_ID }}
+          tenant-id: ${{ vars.AZURE_TENANT_ID }}
+          subscription-id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+      - name: Deploy
+        uses: Azure/functions-action@c5060b3b8bb1ebbcb531abd00c822ecbaa8ea656 # v1.5.7
+        with:
+          app-name: ${{ env.APP_NAME }}
+          package: dist
+      - name: Health check (settings complete, app answering)
+        run: |
+          for i in $(seq 1 24); do
+            code=$(curl -s -o /dev/null -w '%{http_code}' "$HEALTH_URL" || true)
+            echo "attempt $i: HTTP $code"
+            [ "$code" = "200" ] && exit 0
+            sleep 10
+          done
+          echo "::error::Health check did not return 200 within 4 minutes"
+          exit 1
+
+  deploy-prod:
+    needs: deploy-dev
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: contact-prod
+    permissions:
+      contents: read
+      id-token: write # lets this job ask GitHub for the token Azure trusts; nothing else
+    env:
+      APP_NAME: func-contact-prod-1187
+      HEALTH_URL: https://func-contact-prod-1187-aee5bbf2b6gkgwdg.eastus2-01.azurewebsites.net/api/health
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:

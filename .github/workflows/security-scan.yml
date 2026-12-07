@@ -1,0 +1,20 @@
+# Weekly passive security scan of the live site with OWASP ZAP (baseline mode: it crawls pages and reads
+# responses, it doesn't attack or submit forms). Findings go to one GitHub issue, "ZAP Scan Baseline Report",
+# updated each run. Also runnable by hand from the Actions tab.
+name: Security scan (ZAP baseline)
+on:
+  schedule:
+    - cron: "23 14 * * 1" # Mondays ~9-10 AM ET, after the weekly price check
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write # to open or update the findings issue
+jobs:
+  zap:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: zaproxy/action-baseline@de8ad967d3548d44ef623df22cf95c3b0baf8b25 # v0.15.0
+        with:
+          target: https://applied-ai-center.com
+          cmd_options: -m 2 # crawl for at most 2 minutes
+          fail_action: false
