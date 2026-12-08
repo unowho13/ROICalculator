@@ -18,22 +18,34 @@
     "prod": null,
     "candidates": [
       {
-        "deployment": "claude-haiku-5-5",
-        "priceId": "haiku55"
+        "deployment": "gpt-4.1-mini",
+        "prices": {
+          "name": "GPT-4.1 mini",
+          "pin": 0.4,
+          "pout": 1.6,
+          "cacheFactor": 0.25,
+          "source": "OpenAI list price as a proxy for Azure Global (Azure's page shows no figures); not in site/pricing.json"
+        }
       },
       {
         "deployment": "gpt-5.4-mini",
-        "priceId": "gpt-54-mini"
+        "priceId": "gpt-54-mini",
+        "_note": "waiting on quota"
+      },
+      {
+        "deployment": "claude-haiku-5-5",
+        "priceId": "haiku55",
+        "_note": "waiting on quota"
       },
       {
         "deployment": "claude-sonnet-5-5",
-        "priceId": "sonnet55"
+        "priceId": "sonnet55",
+        "_note": "waiting on quota"
       }
     ],
     "judge": {
-      "deployment": "gpt-5.4-mini",
-      "priceId": "gpt-54-mini",
-      "_note": "Grades answers to 'answer' questions against the expected facts. Needs only the question, expected facts and the reply, not the knowledge pack, so it is cheap."
+      "deployment": "gpt-4.1-mini",
+      "_note": "Grades answers to 'answer' questions against the expected facts. Sees only the question, expected facts and the reply, not the knowledge pack, so it is cheap. The only current model with quota on this subscription (Dec 2026)."
     },
     "_note": "dev/prod are set after the model comparison (build step 3). A PR that changes them is how a new model gets tried and promoted."
   },

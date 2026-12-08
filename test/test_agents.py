@@ -105,6 +105,19 @@ class Grading(unittest.TestCase):
         self.assertAlmostEqual(sc.cost(usage, price), (2000 + 1800 + 2000) / 1e6)
 
 
+class Prices(unittest.TestCase):
+    def test_explicit_prices_from_agent_json(self):
+        p = sc.price_for({"name": "GPT-4.1 mini", "pin": 0.4, "pout": 1.6, "cacheFactor": 0.25})
+        self.assertAlmostEqual(sc.cost({"input_tokens": 22000, "cached_input_tokens": 0, "output_tokens": 300}, p), 0.00928)
+
+    def test_every_candidate_has_a_price(self):
+        cfg = json.load(open(os.path.join(ROOT, "agents", AGENT, "agent.json")))
+        for c in cfg["model"]["candidates"]:
+            self.assertTrue(c.get("prices") or c.get("priceId"), c["deployment"])
+            if c.get("priceId"):
+                sc.price_for(c["priceId"])  # raises if the id is not in site/pricing.json
+
+
 class QuestionSet(unittest.TestCase):
     def test_questions_are_well_formed(self):
         path = os.path.join(ROOT, "agents", AGENT, "evals", "questions.jsonl")
