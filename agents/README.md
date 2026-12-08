@@ -25,7 +25,13 @@ The build fails if instructions plus pack go over `knowledge.budgetTokens`. That
 | 4. Prod | After merge, the same version is published to prod, gated by the GitHub environment approval. | Joel approves |
 | 5. Rollback | Agent versions are immutable: point prod back at the previous version. | Joel |
 
-Status: stage 1 is live (with a mock scorecard that proves the pipeline). Stages 2 to 5 are added as the Azure resources are created, each with Joel's approval.
+Status: stage 1 is live. The model comparison runs by hand in dev (Actions > **Agents eval** > Run workflow); it creates one eval agent per candidate model in the dev Foundry project and writes a scorecard per model plus a comparison table to the run summary. Stages 2 to 5 are wired up as the remaining Azure resources are created, each with Joel's approval.
+
+## Grading
+
+- Keyword rules (`must_include`, `must_not_include`) are the cheap first gate and run everywhere, including on every PR with mock replies.
+- With `--judge`, questions of type `answer` are graded by an AI judge (the `model.judge` deployment), which accepts any wording that conveys the expected facts. Keyword misses are still reported beside the judge's verdict, so the two can be compared.
+- Refusal, hand-off and prompt-injection questions are always graded by rules: the category, the `needs_human` flag and forbidden text.
 
 ## Run locally
 
