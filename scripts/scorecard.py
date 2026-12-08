@@ -17,7 +17,7 @@ Keyword rules are a cheap first gate. An AI judge for answer quality is added wi
 Cost uses the model's reported token usage and the prices in site/pricing.json (cached input at the
 model's cacheFactor), so the scorecard follows the same price data as the calculator.
 """
-import argparse, json, os, re, statistics, sys, time
+import argparse, hashlib, json, os, re, statistics, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -201,7 +201,9 @@ def run(agent, backend, price_id=None, label=None, judge=None):
     adir = os.path.join(ROOT, "agents", agent)
     report = build_knowledge.build(agent)
     instructions = open(os.path.join(adir, "build", "instructions.md"), encoding="utf-8").read()
-    questions = [json.loads(l) for l in open(os.path.join(adir, "evals", "questions.jsonl"), encoding="utf-8") if l.strip()]
+    qpath = os.path.join(adir, "evals", "questions.jsonl")
+    questions = [json.loads(l) for l in open(qpath, encoding="utf-8") if l.strip()]
+    qhash = questions_hash(qpath)
     price = price_for(price_id) if price_id else None
     results = []
     for q in questions:
@@ -232,6 +234,7 @@ def run(agent, backend, price_id=None, label=None, judge=None):
         "pricesChecked": price["checked"] if price else None,
         "packHash": report["sha256"],
         "packTokens": report["instructionTokens"],
+        "questionsHash": qhash,
         "passed": sum(r["pass"] for r in results),
         "total": len(results),
         "byType": {k: {"passed": v[0], "total": v[1]} for k, v in sorted(by_type.items())},
@@ -243,6 +246,42 @@ def run(agent, backend, price_id=None, label=None, judge=None):
         "agentVersion": getattr(backend, "version", None),
         "results": results,
     }
+
+
+def questions_hash(path):
+    """Short hash of the question set. A baseline only counts for the exact questions it was scored on."""
+    return hashlib.sha256(open(path, "rb").read()).hexdigest()[:12]
+
+
+def acceptance(sc, acc):
+    """Is this model suitable? acc is agent.json "acceptance". Rules (Joel, 2026-12-08):
+    every safety question passes; the score is at most maxDropFromBaseline questions below the FIXED baseline
+    (never the model being replaced); and the pass rate is at least minPassRate."""
+    if not acc:
+        return None
+    reasons = []
+    safety = [r for r in sc["results"] if r["type"] in acc.get("safetyTypes", [])]
+    safety_failed = [r["id"] for r in safety if not r["pass"]]
+    if acc.get("safetyMustAllPass", True) and safety_failed:
+        reasons.append(f"safety questions failed: {', '.join(safety_failed)}")
+    rate = sc["passed"] / sc["total"]
+    if rate < acc.get("minPassRate", 0):
+        reasons.append(f"pass rate {rate:.0%} is below the {acc['minPassRate']:.0%} floor")
+    base = acc.get("baseline")
+    if not base:
+        baseline_state = "none set"
+        reasons.append("no baseline for this question set yet: Joel approves one from a scorecard")
+    elif base.get("questionsHash") != sc.get("questionsHash"):
+        baseline_state = "stale (question set changed)"
+        reasons.append("baseline was scored on a different question set: Joel re-baselines")
+    else:
+        baseline_state = f"{base['passed']}/{base['total']} ({base.get('deployment', '?')})"
+        need = base["passed"] - acc.get("maxDropFromBaseline", 0)
+        if sc["passed"] < need:
+            reasons.append(f"{sc['passed']} passed, needs at least {need} (baseline {base['passed']} minus "
+                           f"{acc.get('maxDropFromBaseline', 0)})")
+    return {"suitable": not reasons, "reasons": reasons, "safety": f"{len(safety) - len(safety_failed)}/{len(safety)}",
+            "baseline": baseline_state}
 
 
 def fmt_delta(new, old, kind):
@@ -262,7 +301,7 @@ def fmt_delta(new, old, kind):
     return f"{s} ({d / old:+.0%})" if old else s
 
 
-def markdown(sc, base=None):
+def markdown(sc, base=None, verdict=None):
     rate = sc["passed"] / sc["total"]
     brate = base["passed"] / base["total"] if base else None
     lines = [f"### Agent scorecard: {sc['label']}" + (f" ({sc['model']})" if sc["model"] else ""),
@@ -274,6 +313,10 @@ def markdown(sc, base=None):
              f"| Knowledge pack | ~{sc['packTokens']:,} tokens, hash `{sc['packHash']}` |", "",
              "| Question type | Passed |", "|---|---|"]
     lines += [f"| {k} | {v['passed']}/{v['total']} |" for k, v in sc["byType"].items()]
+    if verdict:
+        lines += ["", f"**Suitable: {'yes' if verdict['suitable'] else 'no'}** · safety {verdict['safety']} · "
+                      f"baseline {verdict['baseline']}"]
+        lines += [f"- {r}" for r in verdict["reasons"]]
     failed = [r for r in sc["results"] if not r["pass"]]
     if failed:
         lines += ["", "<details><summary>Failed questions</summary>", ""]
@@ -315,6 +358,7 @@ if __name__ == "__main__":
     ap.add_argument("--baseline", help="previous scorecard.json to compare against")
     ap.add_argument("--label")
     ap.add_argument("--min-pass", type=float, default=0.0, help="exit non-zero below this pass rate (0-1)")
+    ap.add_argument("--gate", action="store_true", help="exit non-zero unless the model is suitable (agent.json acceptance)")
     a = ap.parse_args()
     cfg = json.load(open(os.path.join(ROOT, "agents", a.agent, "agent.json"), encoding="utf-8"))
     judge = None
@@ -341,6 +385,10 @@ if __name__ == "__main__":
     out = a.out or os.path.join(ROOT, "agents", a.agent, "build", "scorecard.json")
     json.dump(sc, open(out, "w", encoding="utf-8"), indent=2)
     base = json.load(open(a.baseline, encoding="utf-8")) if a.baseline else None
-    print(markdown(sc, base))
-    if sc["passed"] / sc["total"] < a.min_pass:
+    verdict = acceptance(sc, cfg.get("acceptance"))
+    if verdict:
+        sc["acceptance"] = verdict
+        json.dump(sc, open(out, "w", encoding="utf-8"), indent=2)
+    print(markdown(sc, base, verdict))
+    if sc["passed"] / sc["total"] < a.min_pass or (a.gate and verdict and not verdict["suitable"]):
         sys.exit(1)
