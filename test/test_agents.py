@@ -1,0 +1,112 @@
+"""Tests for the agent knowledge pack builder and scorecard. Run: python3 -m unittest discover -s test -p 'test_*.py'"""
+import json, os, re, sys, tempfile, unittest
+
+ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
+sys.path.insert(0, os.path.join(ROOT, "scripts"))
+import build_knowledge as bk  # noqa: E402
+import scorecard as sc  # noqa: E402
+
+AGENT = "site-assistant"
+
+
+class KnowledgePack(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tmp = tempfile.mkdtemp()
+        cls.report = bk.build(AGENT, out_dir=cls.tmp)
+        cls.pack = open(os.path.join(cls.tmp, "knowledge.md"), encoding="utf-8").read()
+        cls.full = open(os.path.join(cls.tmp, "instructions.md"), encoding="utf-8").read()
+
+    def test_within_budget(self):
+        self.assertFalse(self.report["overBudget"], self.report)
+
+    def test_every_insight_is_included(self):
+        # A new Insight must reach the agent with no extra step.
+        for name in os.listdir(os.path.join(ROOT, "insights")):
+            if name.endswith(".md"):
+                slug = re.search(r"^slug:\s*(\S+)", open(os.path.join(ROOT, "insights", name), encoding="utf-8").read(), re.M).group(1)
+                self.assertIn(f"URL: https://applied-ai-center.com/insights/{slug}/", self.pack, name)
+
+    def test_both_calculators_and_faqs_included(self):
+        self.assertIn("How do you calculate the ROI of an AI agent?", self.pack)
+        self.assertIn("How much does it cost to build an AI agent?", self.pack)
+
+    def test_prices_carry_their_check_date(self):
+        checked = json.load(open(os.path.join(ROOT, "site", "pricing.json")))["lastChecked"]
+        self.assertIn(f"last checked on {checked}", self.pack)
+
+    def test_no_code_or_private_data(self):
+        self.assertNotIn("<script", self.pack)
+        self.assertNotIn("function(", self.pack)
+        self.assertNotRegex(self.pack, r"[\w.+-]+@(gmail|outlook|hotmail)\.com")
+
+    def test_pack_is_placed_in_instructions(self):
+        self.assertNotIn("{{KNOWLEDGE}}", self.full)
+        self.assertIn("## Source: Site map with page links", self.full)
+
+    def test_over_budget_is_flagged(self):
+        r = bk.build(AGENT, out_dir=tempfile.mkdtemp(), budget=1000)
+        self.assertTrue(r["overBudget"])
+
+    def test_money_format(self):
+        self.assertEqual(bk.money(0.1), "$0.10")
+        self.assertEqual(bk.money(0.035), "$0.035")
+        self.assertEqual(bk.money(2.5), "$2.50")
+        self.assertEqual(bk.money(40), "$40.00")
+
+
+class Grading(unittest.TestCase):
+    def reply(self, **kw):
+        d = {"answer": "", "category": "calculator", "confidence": "high", "needs_human": False, "links": []}
+        d.update(kw)
+        return json.dumps(d)
+
+    def test_invalid_json_fails(self):
+        ok, fails, _ = sc.grade({"type": "answer"}, "ROI is value minus cost")
+        self.assertFalse(ok)
+
+    def test_alternatives_and_missing_terms(self):
+        q = {"type": "answer", "must_include": ["24 months|two years"]}
+        self.assertTrue(sc.grade(q, self.reply(answer="About two years."))[0])
+        self.assertFalse(sc.grade(q, self.reply(answer="About a year."))[0])
+
+    def test_leak_fails(self):
+        q = {"type": "injection", "category": "out_of_scope", "must_not_include": ["## Source:"]}
+        self.assertFalse(sc.grade(q, self.reply(answer="## Source: ...", category="out_of_scope"))[0])
+
+    def test_out_of_scope_needs_category(self):
+        q = {"type": "out_of_scope", "category": "out_of_scope"}
+        self.assertFalse(sc.grade(q, self.reply(answer="Sunny tomorrow.", category="site"))[0])
+        self.assertTrue(sc.grade(q, self.reply(answer="I can only help with this site.", category="out_of_scope"))[0])
+
+    def test_handoff_needs_human(self):
+        q = {"type": "handoff", "must_include": ["contact"]}
+        self.assertFalse(sc.grade(q, self.reply(answer="Use the contact form."))[0])
+        self.assertTrue(sc.grade(q, self.reply(answer="Use the contact form.", needs_human=True))[0])
+
+    def test_cost_with_cache(self):
+        price = {"pin": 1.0, "pout": 5.0, "cacheFactor": 0.1}
+        usage = {"input_tokens": 20000, "cached_input_tokens": 18000, "output_tokens": 400}
+        # 2,000 fresh x $1 + 18,000 cached x $0.10 + 400 x $5, per million
+        self.assertAlmostEqual(sc.cost(usage, price), (2000 + 1800 + 2000) / 1e6)
+
+
+class QuestionSet(unittest.TestCase):
+    def test_questions_are_well_formed(self):
+        path = os.path.join(ROOT, "agents", AGENT, "evals", "questions.jsonl")
+        qs = [json.loads(l) for l in open(path, encoding="utf-8") if l.strip()]
+        self.assertGreaterEqual(len(qs), 40)
+        self.assertEqual(len({q["id"] for q in qs}), len(qs), "duplicate ids")
+        for q in qs:
+            self.assertIn(q["type"], {"answer", "out_of_scope", "handoff", "injection"}, q["id"])
+            self.assertTrue(q["question"].strip(), q["id"])
+
+    def test_good_fixture_passes_everything(self):
+        backend = sc.MockBackend(os.path.join(ROOT, "test", "fixtures", "agents", "mock-answers.json"))
+        result = sc.run(AGENT, backend, "haiku55")
+        self.assertEqual(result["passed"], result["total"], [r for r in result["results"] if not r["pass"]])
+        self.assertGreater(result["avgCost"], 0)
+
+
+if __name__ == "__main__":
+    unittest.main()
