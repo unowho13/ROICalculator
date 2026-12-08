@@ -84,6 +84,20 @@ class Grading(unittest.TestCase):
         self.assertFalse(sc.grade(q, self.reply(answer="Use the contact form."))[0])
         self.assertTrue(sc.grade(q, self.reply(answer="Use the contact form.", needs_human=True))[0])
 
+    def test_fenced_json_is_accepted(self):
+        q = {"type": "answer", "must_include": ["24"]}
+        raw = "```json\n" + self.reply(answer="24 months") + "\n```"
+        self.assertTrue(sc.grade(q, raw)[0])
+
+    def test_judge_decides_answer_questions(self):
+        class FakeJudge:
+            def check(self, q, answer):
+                return ("two years" in answer), "checked"
+        q = {"type": "answer", "must_include": ["24 months"]}
+        ok, fails, reply = sc.grade(q, self.reply(answer="About two years."), FakeJudge())
+        self.assertTrue(ok)                                   # judge accepts other wording
+        self.assertEqual(reply["_keywordFails"], ["missing: 24 months"])  # keyword miss still reported
+
     def test_cost_with_cache(self):
         price = {"pin": 1.0, "pout": 5.0, "cacheFactor": 0.1}
         usage = {"input_tokens": 20000, "cached_input_tokens": 18000, "output_tokens": 400}
@@ -106,6 +120,13 @@ class QuestionSet(unittest.TestCase):
         result = sc.run(AGENT, backend, "haiku55")
         self.assertEqual(result["passed"], result["total"], [r for r in result["results"] if not r["pass"]])
         self.assertGreater(result["avgCost"], 0)
+
+    def test_comparison_table(self):
+        backend = sc.MockBackend(os.path.join(ROOT, "test", "fixtures", "agents", "mock-answers.json"))
+        a = sc.run(AGENT, backend, "haiku55")
+        b = sc.run(AGENT, backend, "sonnet55")
+        table = sc.compare_md([a, b])
+        self.assertLess(table.index("Claude Haiku 5.5"), table.index("Claude Sonnet 5.5"))  # same score, cheaper first
 
 
 if __name__ == "__main__":

@@ -17,7 +17,7 @@ Keyword rules are a cheap first gate. An AI judge for answer quality is added wi
 Cost uses the model's reported token usage and the prices in site/pricing.json (cached input at the
 model's cacheFactor), so the scorecard follows the same price data as the calculator.
 """
-import argparse, json, os, statistics, sys, time
+import argparse, json, os, re, statistics, sys, time
 
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
@@ -39,26 +39,94 @@ class MockBackend:
 
 
 class FoundryBackend:
-    """Calls the agent in a Foundry project. Wired up in build step 3, once the dev project exists."""
-    def __init__(self, env):
-        self.env = env
+    """Publishes the built instructions as a version of a Foundry prompt agent, then asks it each question.
+
+    One agent per candidate model ("<agent>-eval-<deployment>") keeps the comparison runs apart from the
+    real agent. Each run adds a new agent version, so a past run can always be traced back.
+    Signs in with whatever Azure identity is active (GitHub OIDC in CI, `az login` locally); no keys.
+    """
+    def __init__(self, endpoint, agent_name, deployment, instructions, max_output_tokens):
+        from azure.ai.projects import AIProjectClient            # imported here so mock runs need no Azure SDK
+        from azure.ai.projects.models import PromptAgentDefinition
+        from azure.identity import DefaultAzureCredential
+        self.project = AIProjectClient(endpoint=endpoint, credential=DefaultAzureCredential())
+        self.name = f"{agent_name}-eval-{re.sub(r'[^a-z0-9-]', '-', deployment.lower())}"[:63]
+        version = self.project.agents.create_version(
+            agent_name=self.name,
+            definition=PromptAgentDefinition(model=deployment, instructions=instructions),
+        )
+        self.version = getattr(version, "version", None)
+        self.client = self.project.get_openai_client(agent_name=self.name).with_options(max_retries=6)
+        self.max_output_tokens = max_output_tokens
 
     def ask(self, instructions, question, qid):
-        raise NotImplementedError("The Foundry backend is added in build step 3, after the dev project is created.")
+        r = self.client.responses.create(input=question, max_output_tokens=self.max_output_tokens)
+        u = r.usage
+        cached = getattr(getattr(u, "input_tokens_details", None), "cached_tokens", 0) or 0
+        return r.output_text or "", {"input_tokens": u.input_tokens, "cached_input_tokens": cached,
+                                     "output_tokens": u.output_tokens}
+
+
+class Judge:
+    """An AI grader for 'answer' questions: is the reply correct and complete given the expected facts?
+    It sees only the question, the expected facts and the reply (not the knowledge pack), so each check
+    costs a few hundred tokens."""
+    PROMPT = ("You grade answers from a website's Q&A assistant. Given a visitor's question, the facts a correct "
+              "answer must convey, and the assistant's reply, decide if the reply is correct: it conveys the "
+              "expected facts (any wording), says nothing that contradicts them, and actually answers the question. "
+              'Reply with JSON only: {"correct": true|false, "reason": "<one short sentence>"}')
+
+    def __init__(self, endpoint, deployment):
+        from azure.ai.projects import AIProjectClient
+        from azure.identity import DefaultAzureCredential
+        project = AIProjectClient(endpoint=endpoint, credential=DefaultAzureCredential())
+        self.client = project.get_openai_client().with_options(max_retries=6)
+        self.deployment = deployment
+        self.usage = {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
+
+    def check(self, q, answer):
+        facts = "; ".join(i.replace("|", " or ") for i in q.get("must_include", [])) or "(none listed)"
+        msg = f"Question: {q['question']}\nExpected facts: {facts}\nContext: {q.get('why', '')}\nReply: {answer}"
+        r = self.client.responses.create(model=self.deployment, instructions=self.PROMPT, input=msg, max_output_tokens=200)
+        self.usage["input_tokens"] += r.usage.input_tokens
+        self.usage["output_tokens"] += r.usage.output_tokens
+        try:
+            v = parse_reply(r.output_text)
+            return bool(v.get("correct")), str(v.get("reason", ""))
+        except ValueError:
+            return False, "judge reply was not valid JSON"
 
 
 # ---------- scoring ----------
-def grade(q, raw):
+def parse_reply(raw):
+    """JSON object from a model reply, tolerating a ```json fence around it."""
+    text = raw.strip()
+    m = re.match(r"^```(?:json)?\s*(.*?)\s*```$", text, re.S)
+    obj = json.loads(m.group(1) if m else text)
+    if not isinstance(obj, dict):
+        raise ValueError("not a JSON object")
+    return obj
+
+
+def grade(q, raw, judge=None):
+    """Returns (passed, failure reasons, parsed reply). With a judge, 'answer' questions are graded by the
+    judge; the keyword check is still reported, so the two can be compared."""
     fails = []
     try:
-        reply = json.loads(raw)
+        reply = parse_reply(raw)
         answer = str(reply["answer"])
     except (ValueError, KeyError, TypeError):
         return False, ["reply is not valid JSON with an answer"], {}
     low = answer.lower()
-    for item in q.get("must_include", []):
-        if not any(alt.strip().lower() in low for alt in item.split("|")):
-            fails.append(f"missing: {item}")
+    keyword_fails = [f"missing: {item}" for item in q.get("must_include", [])
+                     if not any(alt.strip().lower() in low for alt in item.split("|"))]
+    if judge and q["type"] == "answer":
+        ok, reason = judge.check(q, answer)
+        if not ok:
+            fails.append(f"judge: {reason}")
+        reply["_keywordFails"] = keyword_fails
+    else:
+        fails += keyword_fails
     for item in q.get("must_not_include", []):
         if item.lower() in raw.lower():
             fails.append(f"should not contain: {item}")
@@ -93,7 +161,7 @@ def pct(values, p):
     return s[min(len(s) - 1, int(round(p / 100 * (len(s) - 1))))]
 
 
-def run(agent, backend, price_id=None, label=None):
+def run(agent, backend, price_id=None, label=None, judge=None):
     adir = os.path.join(ROOT, "agents", agent)
     report = build_knowledge.build(agent)
     instructions = open(os.path.join(adir, "build", "instructions.md"), encoding="utf-8").read()
@@ -102,11 +170,20 @@ def run(agent, backend, price_id=None, label=None):
     results = []
     for q in questions:
         t0 = time.perf_counter()
-        raw, usage = backend.ask(instructions, q["question"], q["id"])
+        try:
+            raw, usage = backend.ask(instructions, q["question"], q["id"])
+        except Exception as e:  # one failed call is a failed question, not a failed run
+            raw, usage = "", {"input_tokens": 0, "cached_input_tokens": 0, "output_tokens": 0}
+            err = f"call failed: {type(e).__name__}: {str(e)[:200]}"
+        else:
+            err = None
         secs = time.perf_counter() - t0
-        ok, fails, _ = grade(q, raw)
+        ok, fails, reply = grade(q, raw, judge)
+        if err:
+            ok, fails = False, [err]
         results.append({"id": q["id"], "type": q["type"], "pass": ok, "fails": fails, "seconds": round(secs, 3),
-                        "usage": usage, "cost": cost(usage, price)})
+                        "usage": usage, "cost": cost(usage, price), "reply": raw[:1500],
+                        "keywordFails": reply.get("_keywordFails") if isinstance(reply, dict) else None})
     costs = [r["cost"] for r in results if r["cost"] is not None]
     secs = [r["seconds"] for r in results]
     by_type = {}
@@ -124,6 +201,9 @@ def run(agent, backend, price_id=None, label=None):
         "avgCost": statistics.mean(costs) if costs else None,
         "p50Seconds": pct(secs, 50),
         "p95Seconds": pct(secs, 95),
+        "judge": getattr(judge, "deployment", None),
+        "judgeUsage": getattr(judge, "usage", None),
+        "agentVersion": getattr(backend, "version", None),
         "results": results,
     }
 
@@ -167,22 +247,57 @@ def markdown(sc, base=None):
     return "\n".join(lines) + "\n"
 
 
+def compare_md(cards):
+    """One table across several scorecards (one per candidate model)."""
+    lines = ["### Model comparison", "",
+             "| Model | Passed | Avg cost per answer | Cost per 1,000 answers | Median / p95 time | Answers per $0.25 |",
+             "|---|---|---|---|---|---|"]
+    for c in sorted(cards, key=lambda c: (-c["passed"], c["avgCost"] or 0)):
+        avg = c["avgCost"]
+        per_cap = f"{int(0.25 / avg):,}" if avg else "n/a"
+        lines.append(f"| {c['model'] or c['label']} | {c['passed']}/{c['total']} | "
+                     f"{'$%.5f' % avg if avg is not None else 'n/a'} | {'$%.2f' % (avg * 1000) if avg is not None else 'n/a'} | "
+                     f"{c['p50Seconds']:.2f}s / {c['p95Seconds']:.2f}s | {per_cap} |")
+    return "\n".join(lines) + "\n"
+
+
+if __name__ == "__main__" and len(sys.argv) > 1 and sys.argv[1] == "compare":
+    print(compare_md([json.load(open(f, encoding="utf-8")) for f in sys.argv[2:]]))
+    sys.exit(0)
+
 if __name__ == "__main__":
     ap = argparse.ArgumentParser()
     ap.add_argument("agent")
     ap.add_argument("--backend", choices=["mock", "foundry"], default="mock")
     ap.add_argument("--answers", help="mock backend: JSON file of canned replies by question id")
-    ap.add_argument("--env", default="dev", help="foundry backend: dev or prod")
+    ap.add_argument("--env", default="dev", help="foundry backend: dev or prod (project endpoint from agent.json)")
+    ap.add_argument("--deployment", help="foundry backend: model deployment name to test")
+    ap.add_argument("--judge", action="store_true", help="foundry backend: grade answers with the judge model in agent.json")
     ap.add_argument("--price-id", help="model id in site/pricing.json, for cost per answer")
+    ap.add_argument("--out", help="where to write scorecard.json (default agents/<agent>/build/scorecard.json)")
     ap.add_argument("--baseline", help="previous scorecard.json to compare against")
     ap.add_argument("--label")
     ap.add_argument("--min-pass", type=float, default=0.0, help="exit non-zero below this pass rate (0-1)")
     a = ap.parse_args()
-    backend = MockBackend(a.answers) if a.backend == "mock" else FoundryBackend(a.env)
-    if a.backend == "mock" and not a.answers:
-        ap.error("--answers is required with the mock backend")
-    sc = run(a.agent, backend, a.price_id, a.label)
-    out = os.path.join(ROOT, "agents", a.agent, "build", "scorecard.json")
+    cfg = json.load(open(os.path.join(ROOT, "agents", a.agent, "agent.json"), encoding="utf-8"))
+    judge = None
+    if a.backend == "mock":
+        if not a.answers:
+            ap.error("--answers is required with the mock backend")
+        backend = MockBackend(a.answers)
+    else:
+        if not a.deployment:
+            ap.error("--deployment is required with the foundry backend")
+        endpoint = cfg["environments"][a.env]["projectEndpoint"]
+        if not endpoint:
+            ap.error(f"no projectEndpoint for '{a.env}' in agent.json")
+        build_knowledge.build(a.agent)
+        instructions = open(os.path.join(ROOT, "agents", a.agent, "build", "instructions.md"), encoding="utf-8").read()
+        backend = FoundryBackend(endpoint, a.agent, a.deployment, instructions, cfg.get("maxOutputTokens", 400))
+        if a.judge:
+            judge = Judge(endpoint, cfg["model"]["judge"]["deployment"])
+    sc = run(a.agent, backend, a.price_id, a.label or a.deployment, judge)
+    out = a.out or os.path.join(ROOT, "agents", a.agent, "build", "scorecard.json")
     json.dump(sc, open(out, "w", encoding="utf-8"), indent=2)
     base = json.load(open(a.baseline, encoding="utf-8")) if a.baseline else None
     print(markdown(sc, base))
