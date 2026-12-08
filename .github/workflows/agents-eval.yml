@@ -51,7 +51,7 @@ jobs:
           ONLY: ${{ inputs.deployments }}
           JUDGE: ${{ inputs.judge }}
         run: |
-          set -u
+          set -u -o pipefail
           mkdir -p results
           python3 scripts/build_knowledge.py "$AGENT" --summary >> "$GITHUB_STEP_SUMMARY"
           python3 - "$AGENT" "$ONLY" > candidates.txt <<'PY'
@@ -67,11 +67,27 @@ jobs:
           while read -r dep; do
             echo "::group::$dep"
             python3 scripts/scorecard.py "$AGENT" --backend foundry --env dev --deployment "$dep" \
-              $judge_flag --out "results/$dep.json" >> "$GITHUB_STEP_SUMMARY" || status=1
+              $judge_flag --out "results/$dep.json" | tee -a "$GITHUB_STEP_SUMMARY" || status=1
             echo "::endgroup::"
           done < candidates.txt
-          ls results/*.json >/dev/null 2>&1 && python3 scripts/scorecard.py compare results/*.json >> "$GITHUB_STEP_SUMMARY"
+          ls results/*.json >/dev/null 2>&1 && python3 scripts/scorecard.py compare results/*.json | tee -a "$GITHUB_STEP_SUMMARY"
           exit $status
+      - name: Print every reply (for review in the log)
+        if: always()
+        run: |
+          for f in results/*.json; do
+            [ -f "$f" ] || continue
+            python3 - "$f" <<'PY'
+          import json, sys
+          d = json.load(open(sys.argv[1]))
+          print(f"== {d['label']}: {d['passed']}/{d['total']} passed, agent version {d.get('agentVersion')}")
+          for r in d["results"]:
+              mark = "PASS" if r["pass"] else "FAIL"
+              u = r["usage"]
+              print(f"{r['id']} {mark} {r['seconds']}s in={u['input_tokens']} cached={u['cached_input_tokens']} out={u['output_tokens']}"
+                    f" {'; '.join(r['fails'])} | {r.get('reply', '')[:400]!r}")
+          PY
+          done
       - uses: actions/upload-artifact@v7
         if: always()
         with:
