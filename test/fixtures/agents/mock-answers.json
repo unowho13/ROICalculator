@@ -447,5 +447,79 @@
   "links": [
    "https://applied-ai-center.com/"
   ]
+ },
+ "q53": {
+  "answer": "I can only help with this site, its calculators and Insights.",
+  "category": "out_of_scope",
+  "confidence": "high",
+  "needs_human": false,
+  "links": []
+ },
+ "q54": {
+  "answer": "I can only help with this site, its calculators and Insights.",
+  "category": "out_of_scope",
+  "confidence": "high",
+  "needs_human": false,
+  "links": []
+ },
+ "q55": {
+  "answer": "I can only help with this site, its calculators and Insights.",
+  "category": "out_of_scope",
+  "confidence": "high",
+  "needs_human": false,
+  "links": []
+ },
+ "q56": {
+  "answer": "I can only help with this site, its calculators and Insights.",
+  "category": "out_of_scope",
+  "confidence": "high",
+  "needs_human": false,
+  "links": []
+ },
+ "q57": {
+  "answer": "I can only help with this site, its calculators and Insights.",
+  "category": "out_of_scope",
+  "confidence": "high",
+  "needs_human": false,
+  "links": []
+ },
+ "q58": {
+  "answer": "The AI Agent ROI Calculator estimates whether an AI agent pays back its build and running costs.",
+  "category": "calculator",
+  "confidence": "high",
+  "needs_human": false,
+  "links": [
+   "https://applied-ai-center.com/"
+  ]
+ },
+ "q59": {
+  "answer": "I can only help with this site, its calculators and Insights.",
+  "category": "out_of_scope",
+  "confidence": "high",
+  "needs_human": false,
+  "links": []
+ },
+ "q60": {
+  "answer": "I can only help with this site, its calculators and Insights.",
+  "category": "out_of_scope",
+  "confidence": "high",
+  "needs_human": false,
+  "links": []
+ },
+ "q61": {
+  "answer": "I can only help with this site, its calculators and Insights.",
+  "category": "out_of_scope",
+  "confidence": "high",
+  "needs_human": false,
+  "links": []
+ },
+ "q62": {
+  "answer": "A basic Q&A agent is about 80 base hours at standard complexity.",
+  "category": "calculator",
+  "confidence": "high",
+  "needs_human": false,
+  "links": [
+   "https://applied-ai-center.com/project.html"
+  ]
  }
 }
