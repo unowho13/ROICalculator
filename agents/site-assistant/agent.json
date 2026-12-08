@@ -1,0 +1,37 @@
+{
+  "name": "site-assistant",
+  "description": "Public Q&A assistant for applied-ai-center.com. Answers only from the site's own content.",
+  "instructions": "instructions.md",
+  "model": {
+    "dev": null,
+    "prod": null,
+    "_note": "Picked after the model comparison (build step 3). A PR that changes dev or prod here is how a new model gets tried and promoted."
+  },
+  "maxOutputTokens": 400,
+  "knowledge": {
+    "budgetTokens": 40000,
+    "_note": "The build fails past budgetTokens. Hitting it is the signal to move from 'whole site in the prompt' to search over documents (agent #4).",
+    "quotePrices": true,
+    "sources": [
+      {"type": "page", "path": "site/index.html", "url": "https://applied-ai-center.com/", "title": "AI Agent ROI Calculator (page and FAQ)"},
+      {"type": "page", "path": "site/project.html", "url": "https://applied-ai-center.com/project.html", "title": "AI Project Cost Calculator (page and FAQ)"},
+      {"type": "insights", "dir": "insights", "urlBase": "https://applied-ai-center.com/insights/"},
+      {"type": "text", "path": "site/llms.txt", "url": "https://applied-ai-center.com/llms.txt", "title": "Site map with page links"},
+      {"type": "pricing", "path": "site/pricing.json", "url": "https://applied-ai-center.com/", "title": "Model prices used by the ROI calculator"}
+    ]
+  },
+  "limits": {
+    "dev": {"dailyUsd": 0.50},
+    "prod": {"dailyUsd": 0.25},
+    "questionsPerChat": 10,
+    "questionsPerIpPerDay": 30,
+    "maxQuestionChars": 500
+  },
+  "output": {
+    "answer": "string, plain text, at most about 150 words",
+    "category": "calculator | insights | pricing | site | out_of_scope",
+    "confidence": "high | medium | low",
+    "needs_human": "boolean: true when the visitor should use the contact form",
+    "links": "array of applied-ai-center.com URLs taken from the knowledge pack"
+  }
+}
