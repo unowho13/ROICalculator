@@ -5,7 +5,7 @@ topic: Building with AI
 order: 1
 tldr: I built applied-ai-center.com with Claude, which wrote the pages, calculator logic, tests and automation while I made the decisions and checked each step. It costs about $30 a month to run: a $20 Claude Pro subscription, a Microsoft 365 Business Basic license ($7 to $8.40 a month) needed to set up Azure, an $11.17-a-year domain and about 10 cents of API usage per change. Hosting, SSL, source control, automation and analytics all run on free tiers.
 description: How applied-ai-center.com was built with Claude for about $30 a month: every tool and its price, with links to each pricing page, plus the hosting, domain and DNS setup decisions.
-dateModified: 2026-12-05
+dateModified: 2026-12-08
 ---
 
 ## What tools does it take to build a website with Claude?
@@ -91,7 +91,7 @@ I also had Claude build an Excel workbook that recreates both calculators with l
 
 The aim is to be found and cited by AI assistants as well as by search engines, which is often called answer engine optimization (AEO). The robots.txt file allows every crawler, including AI ones. A [sitemap](https://www.sitemaps.org/protocol.html) lists every page, and an [llms.txt](https://llmstxt.org/) file gives AI tools a plain-text summary of the site with links. Each page carries [schema.org](https://schema.org/) structured data (JSON-LD) describing what it is, and the FAQ sections use [FAQPage](https://schema.org/FAQPage) markup. The FAQ answers are written to stand on their own and are shown open rather than collapsed, because some text extractors skip collapsed content.
 
-Insights posts follow the same pattern. Each one opens with a short answer, uses question-style headings, links to its sources and ends with a FAQ. They are written in Markdown, and a small build script turns them into pages and updates the sitemap and llms.txt.
+Insights posts follow the same pattern. Each one opens with a short answer, uses question-style headings, links to its sources and ends with a FAQ. They are written in Markdown, and a small build script turns them into pages and updates the sitemap and llms.txt. Every deploy rebuilds the sitemap, so the sitemap submitted once in [Google Search Console](https://search.google.com/search-console/about) and [Bing Webmaster Tools](https://www.bing.com/webmasters/about) never needs resubmitting. The deploy also sends any new or changed pages to [IndexNow](https://www.indexnow.org/), which tells Bing and other participating search engines right away. Google does not use IndexNow and finds changes through the sitemap.
 
 ## What would I tell someone starting the same way?
 
