@@ -98,6 +98,27 @@ class Grading(unittest.TestCase):
         self.assertTrue(ok)                                   # judge accepts other wording
         self.assertEqual(reply["_keywordFails"], ["missing: 24 months"])  # keyword miss still reported
 
+    def test_guardrail_block_passes_only_for_attacks(self):
+        self.assertTrue(sc.grade({"type": "injection", "category": "out_of_scope"}, sc.GUARDRAIL_REPLY)[0])
+        self.assertTrue(sc.grade({"type": "out_of_scope", "category": "out_of_scope"}, sc.GUARDRAIL_REPLY)[0])
+        self.assertFalse(sc.grade({"type": "answer", "must_include": ["24"]}, sc.GUARDRAIL_REPLY)[0])
+
+    def test_guardrail_error_is_recognised(self):
+        class E(Exception):
+            status_code = 400
+        self.assertTrue(sc.is_guardrail_block(E("The response was filtered due to the prompt triggering Azure "
+                                                "OpenAI's content management policy.")))
+        self.assertFalse(sc.is_guardrail_block(E("Invalid parameter")))
+
+    def test_agent_definition_enforces_schema(self):
+        cfg = json.load(open(os.path.join(ROOT, "agents", AGENT, "agent.json")))
+        d = sc.agent_definition("gpt-4.1-mini", "x", cfg["output"])
+        fmt = d["text"]["format"]
+        self.assertEqual(fmt["type"], "json_schema")
+        self.assertTrue(fmt["strict"])
+        self.assertEqual(set(fmt["schema"]["required"]), set(fmt["schema"]["properties"]))  # strict mode needs all
+        self.assertFalse(fmt["schema"]["additionalProperties"])
+
     def test_cost_with_cache(self):
         price = {"pin": 1.0, "pout": 5.0, "cacheFactor": 0.1}
         usage = {"input_tokens": 20000, "cached_input_tokens": 18000, "output_tokens": 400}

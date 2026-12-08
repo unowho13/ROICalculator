@@ -98,10 +98,53 @@
     "maxQuestionChars": 500
   },
   "output": {
-    "answer": "string, plain text, at most about 150 words",
-    "category": "calculator | insights | pricing | site | out_of_scope",
-    "confidence": "high | medium | low",
-    "needs_human": "boolean: true when the visitor should use the contact form",
-    "links": "array of applied-ai-center.com URLs taken from the knowledge pack"
+    "_note": "Enforced as a strict JSON schema (structured output), so a visitor can't talk the model out of the format. Mirrors the Output section of instructions.md.",
+    "name": "site_answer",
+    "schema": {
+      "type": "object",
+      "properties": {
+        "answer": {
+          "type": "string",
+          "description": "Plain text, at most about 150 words"
+        },
+        "category": {
+          "type": "string",
+          "enum": [
+            "calculator",
+            "insights",
+            "pricing",
+            "site",
+            "out_of_scope"
+          ]
+        },
+        "confidence": {
+          "type": "string",
+          "enum": [
+            "high",
+            "medium",
+            "low"
+          ]
+        },
+        "needs_human": {
+          "type": "boolean",
+          "description": "True when the visitor should use the contact form"
+        },
+        "links": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "applied-ai-center.com URLs from the knowledge pack"
+        }
+      },
+      "required": [
+        "answer",
+        "category",
+        "confidence",
+        "needs_human",
+        "links"
+      ],
+      "additionalProperties": false
+    }
   }
 }
