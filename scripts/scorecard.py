@@ -138,6 +138,9 @@ def grade(q, raw, judge=None):
 
 
 def price_for(price_id):
+    if isinstance(price_id, dict):  # explicit prices from agent.json, for a model the calculator doesn't list
+        return {"pin": price_id["pin"], "pout": price_id["pout"], "cacheFactor": price_id.get("cacheFactor", 1),
+                "name": price_id.get("name", "custom"), "checked": price_id.get("checked", "agent.json")}
     d = json.load(open(os.path.join(ROOT, "site", "pricing.json"), encoding="utf-8"))
     for m in d.get("models", []):
         if m["id"] == price_id:
@@ -273,7 +276,7 @@ if __name__ == "__main__":
     ap.add_argument("--env", default="dev", help="foundry backend: dev or prod (project endpoint from agent.json)")
     ap.add_argument("--deployment", help="foundry backend: model deployment name to test")
     ap.add_argument("--judge", action="store_true", help="foundry backend: grade answers with the judge model in agent.json")
-    ap.add_argument("--price-id", help="model id in site/pricing.json, for cost per answer")
+    ap.add_argument("--price-id", help="model id in site/pricing.json, for cost per answer (default: from agent.json)")
     ap.add_argument("--out", help="where to write scorecard.json (default agents/<agent>/build/scorecard.json)")
     ap.add_argument("--baseline", help="previous scorecard.json to compare against")
     ap.add_argument("--label")
@@ -294,6 +297,9 @@ if __name__ == "__main__":
         build_knowledge.build(a.agent)
         instructions = open(os.path.join(ROOT, "agents", a.agent, "build", "instructions.md"), encoding="utf-8").read()
         backend = FoundryBackend(endpoint, a.agent, a.deployment, instructions, cfg.get("maxOutputTokens", 400))
+        if not a.price_id:
+            cand = next((c for c in cfg["model"]["candidates"] if c["deployment"] == a.deployment), {})
+            a.price_id = cand.get("prices") or cand.get("priceId")
         if a.judge:
             judge = Judge(endpoint, cfg["model"]["judge"]["deployment"])
     sc = run(a.agent, backend, a.price_id, a.label or a.deployment, judge)

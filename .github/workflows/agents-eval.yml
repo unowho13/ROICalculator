@@ -13,7 +13,7 @@ on:
         default: site-assistant
       deployments:
         description: Deployments to test, comma separated (blank = all candidates in agent.json)
-        default: ""
+        default: "gpt-4.1-mini"
       judge:
         description: Grade answers with the AI judge (adds a few cents)
         type: boolean
@@ -60,14 +60,14 @@ jobs:
           only = {d.strip() for d in sys.argv[2].split(",") if d.strip()}
           for c in cfg["model"]["candidates"]:
               if not only or c["deployment"] in only:
-                  print(c["deployment"], c["priceId"])
+                  print(c["deployment"])
           PY
           judge_flag=""; [ "$JUDGE" = "true" ] && judge_flag="--judge"
           status=0
-          while read -r dep price; do
+          while read -r dep; do
             echo "::group::$dep"
             python3 scripts/scorecard.py "$AGENT" --backend foundry --env dev --deployment "$dep" \
-              --price-id "$price" $judge_flag --out "results/$dep.json" >> "$GITHUB_STEP_SUMMARY" || status=1
+              $judge_flag --out "results/$dep.json" >> "$GITHUB_STEP_SUMMARY" || status=1
             echo "::endgroup::"
           done < candidates.txt
           ls results/*.json >/dev/null 2>&1 && python3 scripts/scorecard.py compare results/*.json >> "$GITHUB_STEP_SUMMARY"
