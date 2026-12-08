@@ -1,4 +1,4 @@
-# Price check 2026-12-06
+# Price check 2026-12-08
 
 Applied: 0 · Unchanged: 7 · Confirmed by second source: 12 · Needs review: 0 · Could not check: 0 · New models found: 0
 
