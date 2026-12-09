@@ -10,7 +10,16 @@ Posts live in insights/*.md with front matter:
     tldr: 2-3 sentences that answer the question directly
     description: optional meta description (defaults to the TL;DR's first sentences)
     dateModified: 2026-12-05      -> schema and sitemap only, never shown on the page
+    timeSpent: About 4 h 12 min of hands-on time over 3 days     -> Applied AI Highlights box
+    timeBasis: logged             -> logged (tracked) or estimate; shown as a label
+    techStack: Azure Functions, Azure SQL, GitHub Actions          -> comma-separated, shown as chips
+    runningCost: About $0 a month
+    skillLevel: Intermediate: comfortable in the Azure portal
+    takeawayPrompt: 4-6 sentence starter prompt for building what the post covers
     ---
+
+Every post needs the Highlights fields; the build stops if one is missing, so new posts
+get the "Applied AI Highlights" box after the TL;DR automatically. Never put dates in them.
 
 Writes site/insights/index.html and site/insights/<slug>/index.html, and refreshes the
 Insights entries in site/llms.txt (build_sitemap.py adds every page to site/sitemap.xml). A "## Frequently asked questions"
@@ -26,6 +35,7 @@ SRC = os.path.join(ROOT, "insights")
 OUT = os.path.join(ROOT, "site", "insights")
 AUTHOR = {"@type": "Person", "name": "Joel Hill", "url": SITE + "/"}
 FAQ_HEADING = "frequently asked questions"
+HIGHLIGHTS = ("timeSpent", "timeBasis", "techStack", "runningCost", "skillLevel", "takeawayPrompt")
 UMAMI = ('<script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" '
          'data-domains="applied-ai-center.com,www.applied-ai-center.com,proud-sand-0d8d5250f.5.azurestaticapps.net"></script>')
 
@@ -46,6 +56,16 @@ def parse(path):
     for req in ("title", "slug", "tldr", "topic"):
         if not meta.get(req):
             raise SystemExit(f"{path}: front matter needs '{req}'")
+    for req in HIGHLIGHTS:
+        if not meta.get(req):
+            raise SystemExit(f"{path}: front matter needs '{req}' for the Applied AI Highlights box")
+    if meta["timeBasis"] not in ("logged", "estimate"):
+        raise SystemExit(f"{path}: timeBasis must be 'logged' or 'estimate'")
+    n = len(re.findall(r"[.!?](?=\s|$)", meta["takeawayPrompt"]))
+    if not 4 <= n <= 6:
+        raise SystemExit(f"{path}: takeawayPrompt should be 4-6 sentences (found {n})")
+    if re.search(r"\b20\d\d-\d\d-\d\d\b", " ".join(meta[k] for k in HIGHLIGHTS)):
+        raise SystemExit(f"{path}: no dates in the Highlights fields")
     if not re.fullmatch(r"[a-z0-9]+(-[a-z0-9]+)*", meta["slug"]):
         raise SystemExit(f"{path}: slug must be lowercase words joined by hyphens")
     meta["order"] = float(meta.get("order", 999))
@@ -123,6 +143,29 @@ def render(md):
     return "\n".join(out), toc, [(q, " ".join(a)) for q, a in faq]
 
 
+def highlights(meta):
+    """The "Applied AI Highlights" box shown after the TL;DR on every post."""
+    e = html.escape
+    basis = "Logged" if meta["timeBasis"] == "logged" else "Estimate"
+    chips = "".join(f"<li>{e(t.strip())}</li>" for t in meta["techStack"].split(",") if t.strip())
+    return f"""<aside class="highlights" aria-labelledby="applied-ai-highlights">
+<h2 id="applied-ai-highlights">Applied AI Highlights</h2>
+<dl>
+<div><dt>Time spent</dt><dd>{inline(meta['timeSpent'])} <span class="basis basis-{meta['timeBasis']}">{basis}</span></dd></div>
+<div><dt>Running cost</dt><dd>{inline(meta['runningCost'])}</dd></div>
+<div><dt>Skill level</dt><dd>{inline(meta['skillLevel'])}</dd></div>
+<div class="wide"><dt>Tech stack</dt><dd><ul class="chips">{chips}</ul></dd></div>
+</dl>
+<div class="prompt"><div class="prompt-head"><b>Takeaway prompt</b><button type="button" class="copy" hidden>Copy</button></div>
+<p>{e(meta['takeawayPrompt'])}</p></div>
+</aside>"""
+
+
+COPY_JS = """<script>document.querySelectorAll('.highlights .copy').forEach(function(b){if(!navigator.clipboard)return;b.hidden=false;
+b.addEventListener('click',function(){navigator.clipboard.writeText(b.closest('.prompt').querySelector('p').textContent).then(function(){
+b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},2000)})})});</script>"""
+
+
 def describe(meta):
     if meta.get("description"):
         return plain(meta["description"])
@@ -170,6 +213,22 @@ code{font:13.5px var(--f-mono);background:var(--bg);padding:1px 5px;border-radiu
 .item h3{margin:0 0 4px;font-size:18px} .item h3 a{text-decoration:none} .item h3 a:hover{text-decoration:underline}
 .item p{margin:0;color:var(--ink-2)}
 footer{font-size:12.5px;color:var(--ink-2)}
+.highlights{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:14px 16px;margin:14px 0}
+.highlights h2{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.highlights dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0}
+.highlights .wide{grid-column:1/-1}
+.highlights dt{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.highlights dd{margin:2px 0 0;font-size:14.5px}
+.basis{font:500 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.basis-logged{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chips{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{margin:0;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.prompt{margin-top:12px;background:var(--bg);border-radius:6px;padding:10px 12px}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prompt b{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.prompt p{margin:6px 0 0;font:13.5px/1.6 var(--f-mono)}
+.copy{font:600 12px var(--f-body);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--accent);cursor:pointer}
+.copy:hover{border-color:var(--accent)}
 """
 
 
@@ -248,6 +307,7 @@ def build():
                    "mainEntityOfPage": p["url"], "image": SITE + "/og-image.png", "inLanguage": "en",
                    "author": AUTHOR, "publisher": AUTHOR, "articleSection": p["topic"]}
         if p.get("dateModified"): article["dateModified"] = p["dateModified"]
+        article["keywords"] = [t.strip() for t in p["techStack"].split(",") if t.strip()]
         schema = [article, crumbs]
         if p["faq"]:
             schema.append({"@context": "https://schema.org", "@type": "FAQPage", "url": p["url"] + "#faq",
@@ -258,9 +318,11 @@ def build():
 <h1>{inline(p['title'])}</h1>
 <p class="byline">By Joel Hill</p>
 <div class="tldr" role="note"><b>TL;DR</b><p>{inline(p['tldr'])}</p></div>
+{highlights(p)}
 <nav class="toc" aria-label="On this page"><b>On this page</b><ol>{toc}</ol></nav>
 {p['html']}
-</article>"""
+</article>
+{COPY_JS}"""
         os.makedirs(os.path.join(OUT, p["slug"]), exist_ok=True)
         with open(os.path.join(OUT, p["slug"], "index.html"), "w", encoding="utf-8") as f:
             f.write(page(plain(p["title"]) + " | Insights", p["desc"], p["url"], body, schema))

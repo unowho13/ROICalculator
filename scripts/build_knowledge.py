@@ -21,6 +21,15 @@ DROP_BLOCKS = re.compile(r"<(script|style|svg|noscript|select|template|head)\b.*
 BLOCK_TAGS = re.compile(r"</?(p|div|section|article|h[1-6]|li|ul|ol|tr|table|details|summary|br|header|footer|nav|main)\b[^>]*>", re.I)
 
 
+def highlights_text(meta):
+    """The post's Applied AI Highlights box as plain text (time, stack, cost)."""
+    if not meta.get("timeSpent"):
+        return ""
+    basis = "logged" if meta.get("timeBasis") == "logged" else "estimate"
+    return (f"Applied AI Highlights: time spent {meta['timeSpent']} ({basis}). "
+            f"Tech stack: {meta.get('techStack', '')}. Running cost: {meta.get('runningCost', '')}.\n\n")
+
+
 def est_tokens(text):
     return math.ceil(len(text) / 4)
 
@@ -62,7 +71,7 @@ def insight_docs(folder, url_base):
         body = re.sub(r"!\[[^\]]*\]\([^)]*\)", "", m.group(2))          # no images
         body = re.sub(r"\[([^\]]+)\]\(([^)]+)\)", r"\1 (\2)", body)      # keep link targets as text
         docs.append({"title": "Insight: " + meta["title"], "url": url_base + meta["slug"] + "/",
-                     "text": "TL;DR: " + meta.get("tldr", "") + "\n\n" + clean_ws(body)})
+                     "text": "TL;DR: " + meta.get("tldr", "") + "\n\n" + highlights_text(meta) + clean_ws(body)})
     return docs
 
 

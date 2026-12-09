@@ -6,6 +6,12 @@ order: 3
 tldr: Building one feature at a time with AI tends to leave Azure resources named after whatever task was in progress. That is fine for one person and a few features, but a company or platform should decide the layout first. The recommended shape is one subscription per workload per environment, one resource group per set of resources that are deployed and deleted together, a fixed naming pattern from the Microsoft Cloud Adoption Framework, required tags, and access and budgets set at the group or subscription level instead of resource by resource.
 description: How a company should organize Azure resources before building AI workloads at scale: subscriptions vs resource groups, Cloud Adoption Framework naming, tags, security boundaries and cost controls, compared with the module-by-module approach.
 dateModified: 2026-12-08
+timeSpent: About 1 hour to agree the layout before the first resource exists
+timeBasis: estimate
+techStack: Azure management groups, Azure subscriptions, Azure resource groups, Cloud Adoption Framework naming, Azure Policy, Azure RBAC, Azure Cost Management, Bicep or Terraform, CLAUDE.md
+runningCost: $0: the layout, tags, policies and budgets are free; you pay only for the resources inside
+skillLevel: Intermediate: basic Azure portal and role assignment knowledge
+takeawayPrompt: Before we build anything in Azure, help me design a resource layout for [company or app] that every future feature will follow. Propose management groups, one subscription per workload per environment, resource groups for resources that are deployed and deleted together, and a naming pattern based on the Microsoft Cloud Adoption Framework with an example for each resource type we will use. List the tags every resource must carry and the Azure Policy rules that enforce them, give access to groups at resource group scope instead of to individuals, and add a budget and cost anomaly alert to each subscription. Write it all as a one-page standard in CLAUDE.md, and check every new resource name and scope against it before you give me portal steps or Bicep. Ask me your questions first and flag anything that would be hard to rename or move later.
 ---
 
 ## Why does resource organization matter when AI builds module by module?
