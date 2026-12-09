@@ -1,0 +1,657 @@
+{
+ "asOf": "2026-12-09",
+ "models": {
+  "fable52": {
+   "name": "Claude Fable 5.2",
+   "prices": {
+    "pin": 8,
+    "pout": 40
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "anthropic",
+    "bedrock",
+    "google"
+   ]
+  },
+  "opus55": {
+   "name": "Claude Opus 5.5",
+   "prices": {
+    "pin": 4,
+    "pout": 20
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "anthropic",
+    "bedrock",
+    "google"
+   ]
+  },
+  "sonnet55": {
+   "name": "Claude Sonnet 5.5",
+   "prices": {
+    "pin": 2,
+    "pout": 10
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "anthropic",
+    "bedrock",
+    "google"
+   ]
+  },
+  "haiku55": {
+   "name": "Claude Haiku 5.5",
+   "prices": {
+    "pin": 0.1,
+    "pout": 0.5
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "anthropic",
+    "bedrock",
+    "google"
+   ]
+  },
+  "gpt6-astra": {
+   "name": "GPT-6 Astra",
+   "prices": {
+    "pin": 10,
+    "pout": 50
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "bedrock",
+    "openai"
+   ]
+  },
+  "gpt-56-sol": {
+   "name": "GPT-5.6 Sol",
+   "prices": {
+    "pin": 4,
+    "pout": 20
+   },
+   "platforms": [
+    "foundry",
+    "github"
+   ]
+  },
+  "gpt-56-terra": {
+   "name": "GPT-5.6 Terra",
+   "prices": {
+    "pin": 2,
+    "pout": 12
+   },
+   "platforms": [
+    "foundry",
+    "bedrock",
+    "openai"
+   ]
+  },
+  "gpt-54-mini": {
+   "name": "GPT-5.4 mini",
+   "prices": {
+    "pin": 0.75,
+    "pout": 4.5
+   },
+   "platforms": [
+    "foundry",
+    "openai"
+   ]
+  },
+  "gpro31": {
+   "name": "Gemini 3.1 Pro",
+   "prices": {
+    "pin": 2,
+    "pout": 12
+   },
+   "platforms": [
+    "google"
+   ]
+  },
+  "gflash35": {
+   "name": "Gemini 3.5 Flash",
+   "prices": {
+    "pin": 1.5,
+    "pout": 9
+   },
+   "platforms": [
+    "google"
+   ]
+  },
+  "gflashlite31": {
+   "name": "Gemini 3.1 Flash-Lite",
+   "prices": {
+    "pin": 0.25,
+    "pout": 1.5
+   },
+   "platforms": [
+    "google"
+   ]
+  },
+  "gneon4": {
+   "name": "Gemini 4 Neon",
+   "prices": {
+    "pin": 3,
+    "pout": 15
+   },
+   "platforms": [
+    "github",
+    "google"
+   ]
+  },
+  "ghydrogen4": {
+   "name": "Gemini 4 Hydrogen",
+   "prices": {
+    "pin": 1.5,
+    "pout": 7.5
+   },
+   "platforms": [
+    "github",
+    "google"
+   ]
+  },
+  "gcarbon4": {
+   "name": "Gemini 4 Carbon",
+   "prices": {
+    "pin": 4,
+    "pout": 20
+   },
+   "platforms": [
+    "github",
+    "google"
+   ]
+  },
+  "gpt62-astra": {
+   "name": "GPT-6.2 Astra",
+   "prices": {
+    "pin": 8,
+    "pout": 40
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "bedrock",
+    "openai"
+   ]
+  },
+  "gpt62-sol": {
+   "name": "GPT-6.2 Sol",
+   "prices": {
+    "pin": 2,
+    "pout": 10
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "bedrock",
+    "openai"
+   ]
+  },
+  "gpt61-terra": {
+   "name": "GPT-6.1 Terra",
+   "prices": {
+    "pin": 1,
+    "pout": 5
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "bedrock",
+    "openai"
+   ]
+  },
+  "gpt6-luna": {
+   "name": "GPT-6 Luna",
+   "prices": {
+    "pin": 0.1,
+    "pout": 0.5
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "bedrock",
+    "openai"
+   ]
+  },
+  "nova2lite": {
+   "name": "Amazon Nova 2 Lite",
+   "prices": {
+    "pin": 0.3,
+    "pout": 2.5
+   },
+   "platforms": [
+    "bedrock"
+   ]
+  },
+  "novapro": {
+   "name": "Amazon Nova Pro",
+   "prices": {
+    "pin": 0.8,
+    "pout": 3.2
+   },
+   "platforms": [
+    "bedrock"
+   ]
+  },
+  "novamicro": {
+   "name": "Amazon Nova Micro",
+   "prices": {
+    "pin": 0.035,
+    "pout": 0.14
+   },
+   "platforms": [
+    "bedrock"
+   ]
+  },
+  "ergo1": {
+   "name": "Amazon Ergo 1.0",
+   "prices": {
+    "pin": 1,
+    "pout": 3
+   },
+   "platforms": [
+    "bedrock"
+   ]
+  },
+  "llama4mav": {
+   "name": "Llama 4 Maverick",
+   "prices": {
+    "pin": 0.24,
+    "pout": 0.97
+   },
+   "platforms": [
+    "bedrock"
+   ]
+  },
+  "gimg31": {
+   "name": "Gemini 3.1 Flash Image",
+   "prices": {
+    "perImage": 0.067
+   },
+   "platforms": [
+    "google"
+   ]
+  },
+  "imagen4": {
+   "name": "Imagen 4 Standard",
+   "prices": {
+    "perImage": 0.04
+   },
+   "platforms": [
+    "google"
+   ]
+  },
+  "gptimage": {
+   "name": "GPT Image 2.6",
+   "prices": {
+    "perImage": 0.05
+   },
+   "platforms": [
+    "foundry",
+    "openai"
+   ]
+  },
+  "glive31": {
+   "name": "Gemini 3.1 Flash Live",
+   "prices": {
+    "inPerMin": 0.005,
+    "outPerMin": 0.018
+   },
+   "platforms": [
+    "google"
+   ]
+  },
+  "gptrt": {
+   "name": "GPT Realtime 2.1",
+   "prices": {
+    "inPerMin": 0.019,
+    "outPerMin": 0.077
+   },
+   "platforms": [
+    "foundry",
+    "openai"
+   ]
+  },
+  "gptrtmini": {
+   "name": "GPT Realtime 2.1 mini",
+   "prices": {
+    "inPerMin": 0.006,
+    "outPerMin": 0.024
+   },
+   "platforms": [
+    "foundry",
+    "openai"
+   ]
+  }
+ },
+ "eci": {
+  "fable52": 172.87,
+  "opus55": 168.27,
+  "sonnet55": 166.15,
+  "haiku55": 160.08,
+  "gpt6-astra": 168.87,
+  "gpt-56-sol": 162.79,
+  "gpt-56-terra": 160.62,
+  "gpt-54-mini": 149.36,
+  "gpro31": 156.11,
+  "gflash35": 155.32,
+  "gflashlite31": 145.01,
+  "gpt62-astra": 171.38,
+  "gpt62-sol": 168.08,
+  "gpt61-terra": 167.13,
+  "gpt6-luna": 156.36,
+  "llama4mav": 132.2
+ },
+ "firstParty": {
+  "azure_ai/MAI-Code-2-Flash": {
+   "pin": 0.05,
+   "pout": 0.25
+  },
+  "azure_ai/MAI-Thinking-1": {
+   "pin": 2,
+   "pout": 8
+  },
+  "azure_ai/Phi-4": {
+   "pin": 0.125,
+   "pout": 0.5
+  },
+  "azure_ai/Phi-4-mini-instruct": {
+   "pin": 0.075,
+   "pout": 0.3
+  },
+  "azure_ai/Phi-4-mini-reasoning": {
+   "pin": 0.075,
+   "pout": 0.3
+  },
+  "azure_ai/Phi-4-multimodal-instruct": {
+   "pin": 0.08,
+   "pout": 0.32
+  },
+  "azure_ai/Phi-4-reasoning": {
+   "pin": 0.125,
+   "pout": 0.5
+  },
+  "claude-fable-5": {
+   "pin": 10,
+   "pout": 50
+  },
+  "claude-fable-5-1": {
+   "pin": 10,
+   "pout": 50
+  },
+  "claude-fable-5-2": {
+   "pin": 8,
+   "pout": 40
+  },
+  "claude-haiku-4-5": {
+   "pin": 1,
+   "pout": 5
+  },
+  "claude-haiku-5-5": {
+   "pin": 0.1,
+   "pout": 0.5
+  },
+  "claude-mythos-5": {
+   "pin": 10,
+   "pout": 50
+  },
+  "claude-mythos-5-1": {
+   "pin": 10,
+   "pout": 50
+  },
+  "claude-mythos-5-2": {
+   "pin": 8,
+   "pout": 40
+  },
+  "claude-opus-4-5": {
+   "pin": 5,
+   "pout": 25
+  },
+  "claude-opus-4-6": {
+   "pin": 5,
+   "pout": 25
+  },
+  "claude-opus-4-7": {
+   "pin": 5,
+   "pout": 25
+  },
+  "claude-opus-4-8": {
+   "pin": 5,
+   "pout": 25
+  },
+  "claude-opus-5": {
+   "pin": 5,
+   "pout": 25
+  },
+  "claude-opus-5-5": {
+   "pin": 4,
+   "pout": 20
+  },
+  "claude-sonnet-4-6": {
+   "pin": 3,
+   "pout": 15
+  },
+  "claude-sonnet-5": {
+   "pin": 2,
+   "pout": 10
+  },
+  "claude-sonnet-5-5": {
+   "pin": 2,
+   "pout": 10
+  },
+  "gemini/gemini-2.5-flash-lite": {
+   "pin": 0.1,
+   "pout": 0.4
+  },
+  "gemini/gemini-3.1-flash-lite": {
+   "pin": 0.25,
+   "pout": 1.5
+  },
+  "gemini/gemini-3.5-flash": {
+   "pin": 1.5,
+   "pout": 9
+  },
+  "gemini/gemini-3.5-flash-lite": {
+   "pin": 0.3,
+   "pout": 2.5
+  },
+  "gemini/gemini-3.6-flash": {
+   "pin": 0.75,
+   "pout": 3.75
+  },
+  "gemini/gemini-3.7-flash": {
+   "pin": 0.75,
+   "pout": 3.75
+  },
+  "gemini/gemini-3.8-flash": {
+   "pin": 0.75,
+   "pout": 3.75
+  },
+  "gemini/gemini-4-argon": {
+   "pin": 4,
+   "pout": 20
+  },
+  "gemini/gemini-4-carbon": {
+   "pin": 4,
+   "pout": 20
+  },
+  "gemini/gemini-4-hydrogen": {
+   "pin": 1.5,
+   "pout": 7.5
+  },
+  "gemini/gemini-4-neon": {
+   "pin": 3,
+   "pout": 15
+  },
+  "gemini/gemini-gemma-2-27b-it": {
+   "pin": 0.35,
+   "pout": 1.05
+  },
+  "gemini/gemini-gemma-2-9b-it": {
+   "pin": 0.35,
+   "pout": 1.05
+  },
+  "gemini/gemini-omni-1.2-flash": {
+   "pin": 1.5,
+   "pout": 9
+  },
+  "global.amazon.ergo-1.0": {
+   "pin": 1,
+   "pout": 3
+  },
+  "global.amazon.nova-2-lite-v1:0": {
+   "pin": 0.3,
+   "pout": 2.5
+  },
+  "gpt-4.1": {
+   "pin": 2,
+   "pout": 8
+  },
+  "gpt-4.1-mini": {
+   "pin": 0.4,
+   "pout": 1.6
+  },
+  "gpt-4o": {
+   "pin": 2.5,
+   "pout": 10
+  },
+  "gpt-4o-mini": {
+   "pin": 0.15,
+   "pout": 0.6
+  },
+  "gpt-5": {
+   "pin": 1.25,
+   "pout": 10
+  },
+  "gpt-5-mini": {
+   "pin": 0.25,
+   "pout": 2
+  },
+  "gpt-5-nano": {
+   "pin": 0.05,
+   "pout": 0.4
+  },
+  "gpt-5-pro": {
+   "pin": 15,
+   "pout": 120
+  },
+  "gpt-5.1": {
+   "pin": 1.25,
+   "pout": 10
+  },
+  "gpt-5.2": {
+   "pin": 1.75,
+   "pout": 14
+  },
+  "gpt-5.2-pro": {
+   "pin": 21,
+   "pout": 168
+  },
+  "gpt-5.3-codex": {
+   "pin": 1.75,
+   "pout": 14
+  },
+  "gpt-5.4": {
+   "pin": 2.5,
+   "pout": 15
+  },
+  "gpt-5.4-mini": {
+   "pin": 0.75,
+   "pout": 4.5
+  },
+  "gpt-5.4-nano": {
+   "pin": 0.2,
+   "pout": 1.25
+  },
+  "gpt-5.4-pro": {
+   "pin": 30,
+   "pout": 180
+  },
+  "gpt-5.5": {
+   "pin": 5,
+   "pout": 30
+  },
+  "gpt-5.5-pro": {
+   "pin": 30,
+   "pout": 180
+  },
+  "gpt-5.6": {
+   "pin": 5,
+   "pout": 30
+  },
+  "gpt-5.6-luna": {
+   "pin": 0.2,
+   "pout": 1.2
+  },
+  "gpt-5.6-sol": {
+   "pin": 5,
+   "pout": 30
+  },
+  "gpt-5.6-terra": {
+   "pin": 2,
+   "pout": 12
+  },
+  "gpt-6-astra": {
+   "pin": 10,
+   "pout": 50
+  },
+  "gpt-6-luna": {
+   "pin": 0.1,
+   "pout": 0.5
+  },
+  "gpt-6-sol": {
+   "pin": 2,
+   "pout": 10
+  },
+  "gpt-6.1-sol": {
+   "pin": 2,
+   "pout": 10
+  },
+  "gpt-6.1-terra": {
+   "pin": 1,
+   "pout": 5
+  },
+  "gpt-6.2-astra": {
+   "pin": 8,
+   "pout": 40
+  },
+  "gpt-6.2-sol": {
+   "pin": 2,
+   "pout": 10
+  },
+  "meta/muse-ember-1.0": {
+   "pin": 0.1,
+   "pout": 0.5
+  },
+  "meta/muse-spark-1.1": {
+   "pin": 1.25,
+   "pout": 4.25
+  },
+  "meta/muse-spark-1.2": {
+   "pin": 1.25,
+   "pout": 4.25
+  },
+  "meta/muse-spark-1.3": {
+   "pin": 1.25,
+   "pout": 4.25
+  },
+  "meta/muse-wonder-1.0": {
+   "pin": 4,
+   "pout": 20
+  },
+  "o3": {
+   "pin": 2,
+   "pout": 8
+  },
+  "o3-pro": {
+   "pin": 20,
+   "pout": 80
+  }
+ }
+}

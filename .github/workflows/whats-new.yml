@@ -1,0 +1,85 @@
+# Weekly "What's New in AI Models" Insight (insights/whats-new-in-ai-models.md).
+# Runs Mondays after the benchmark (13:30 UTC) and price (14:00 UTC) checks have landed on main.
+# - Second-source check (LiteLLM) for every vendor and platform: new models, and models a tracked platform
+#   added or retired. Platform additions are applied to site/pricing.json only when that platform's price matches.
+# - Claude (web search) writes a sourced summary and early consensus for each new model.
+# Publishing: by default the edition opens a pull request for a person to preview. Set the repository
+# variable WHATS_NEW_AUTOPUBLISH to "true" to commit and deploy it directly instead.
+# On pull requests that touch the script it runs a read-only check against fixtures.
+name: What's New
+
+on:
+  schedule:
+    - cron: "0 15 * * 1"   # Mondays 15:00 UTC (10 AM ET)
+  workflow_dispatch: {}
+  pull_request:
+    paths:
+      - scripts/whats-new.mjs
+      - data/whats-new/**
+      - .github/workflows/whats-new.yml
+
+permissions:
+  contents: write
+  pull-requests: write
+
+concurrency:
+  group: whats-new
+  cancel-in-progress: false
+
+jobs:
+  edition:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          ref: ${{ github.event_name == 'pull_request' && github.head_ref || 'main' }}
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Read-only check (pull requests)
+        if: github.event_name == 'pull_request'
+        run: |
+          node scripts/whats-new.mjs --dry-run --fixtures test/fixtures
+          node scripts/whats-new.mjs --compose-only --dry-run
+          python3 build_insights.py
+      - run: npm install --no-audit --no-fund
+        if: github.event_name != 'pull_request'
+      - id: run
+        if: github.event_name != 'pull_request'
+        run: node scripts/whats-new.mjs && python3 build.py
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      - name: Publish directly (WHATS_NEW_AUTOPUBLISH = true)
+        id: commit
+        if: github.event_name != 'pull_request' && vars.WHATS_NEW_AUTOPUBLISH == 'true'
+        run: |
+          git config user.name "whats-new-bot"
+          git config user.email "whats-new-bot@users.noreply.github.com"
+          git add data/ insights/whats-new-in-ai-models.md site/ whats-new-report.md
+          if git diff --cached --quiet; then echo "pushed=false" >> "$GITHUB_OUTPUT"; else git commit -m "What's New $(date -u +%F)" && git push && echo "pushed=true" >> "$GITHUB_OUTPUT"; fi
+      # A push made by this workflow doesn't start the deploy workflow, so deploy here.
+      - name: Generate sitemap
+        if: steps.commit.outputs.pushed == 'true'
+        run: python3 build_sitemap.py
+      - name: Deploy site
+        if: steps.commit.outputs.pushed == 'true'
+        uses: Azure/static-web-apps-deploy@v1
+        with:
+          azure_static_web_apps_api_token: ${{ secrets.AZURE_STATIC_WEB_APPS_API_TOKEN_PROUD_SAND_0D8D5250F }}
+          action: "upload"
+          app_location: "./site"
+          api_location: ""
+          output_location: "."
+      - name: Open pull request for preview
+        if: github.event_name != 'pull_request' && vars.WHATS_NEW_AUTOPUBLISH != 'true'
+        uses: peter-evans/create-pull-request@v8
+        with:
+          branch: whats-new/preview
+          title: "What's New in AI Models: weekly edition for preview"
+          body-path: whats-new-report.md
+          commit-message: "What's New (for preview)"
+          add-paths: |
+            data/
+            insights/whats-new-in-ai-models.md
+            site/
+            whats-new-report.md
