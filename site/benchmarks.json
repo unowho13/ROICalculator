@@ -16,6 +16,10 @@
   "novamicro": [
    "Amazon Nova Micro 1.0",
    "Nova Micro"
+  ],
+  "ergo1": [
+   "Amazon Ergo",
+   "Ergo"
   ]
  },
  "sources": {

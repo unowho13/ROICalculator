@@ -101,7 +101,11 @@
       "vendor": "Anthropic",
       "tier": "Frontier",
       "platforms": [
-        "anthropic"
+        "foundry",
+        "github",
+        "anthropic",
+        "bedrock",
+        "google"
       ],
       "prices": {
         "pin": 8,
@@ -111,7 +115,7 @@
       "conf": "High",
       "verifiedOn": "2026-12-08",
       "sourceUrl": "https://claude.com/pricing",
-      "note": "Anthropic's largest model, for long-running agents. Found by the weekly price check on claude.com/pricing; listed here for the Claude API only.",
+      "note": "Anthropic's largest model, for long-running agents. Also on Microsoft Foundry, AWS Bedrock, Vertex AI and GitHub Copilot at the same list price.",
       "altKey": "claude-fable-5-2",
       "method": "ai-extracted"
     },
@@ -122,9 +126,10 @@
       "tier": "Frontier",
       "platforms": [
         "foundry",
-        "anthropic",
         "github",
-        "bedrock"
+        "anthropic",
+        "bedrock",
+        "google"
       ],
       "prices": {
         "pin": 4,
@@ -145,9 +150,10 @@
       "tier": "Balanced",
       "platforms": [
         "foundry",
-        "anthropic",
         "github",
-        "bedrock"
+        "anthropic",
+        "bedrock",
+        "google"
       ],
       "prices": {
         "pin": 2,
@@ -168,8 +174,10 @@
       "tier": "Fast",
       "platforms": [
         "foundry",
+        "github",
         "anthropic",
-        "bedrock"
+        "bedrock",
+        "google"
       ],
       "prices": {
         "pin": 0.1,
@@ -190,7 +198,9 @@
       "tier": "Frontier",
       "platforms": [
         "foundry",
-        "github"
+        "github",
+        "bedrock",
+        "openai"
       ],
       "prices": {
         "pin": 10,
@@ -221,9 +231,9 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-08",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Price from GitHub's model table.",
+      "note": "Price on GitHub Copilot and Azure. OpenAI's own API and AWS Bedrock charge $5 / $30 for this model.",
       "check": "manual",
-      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable.",
+      "checkWhy": "GitHub and Azure price; OpenAI's API price differs. GitHub's model table isn't machine-readable.",
       "altKey": "github_copilot/gpt-5.6-sol",
       "method": "second-source"
     },
@@ -234,7 +244,8 @@
       "tier": "Balanced",
       "platforms": [
         "foundry",
-        "github"
+        "bedrock",
+        "openai"
       ],
       "prices": {
         "pin": 2,
@@ -244,10 +255,10 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-08",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Price from GitHub's model table.",
+      "note": "Retired from GitHub Copilot on Nov 16, 2026; still on Azure, OpenAI's API and AWS Bedrock.",
       "check": "manual",
-      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable.",
-      "altKey": "github_copilot/gpt-5.6-terra",
+      "checkWhy": "Price confirmed against the second source each week.",
+      "altKey": "gpt-5.6-terra",
       "method": "second-source"
     },
     {
@@ -257,7 +268,7 @@
       "tier": "Fast",
       "platforms": [
         "foundry",
-        "github"
+        "openai"
       ],
       "prices": {
         "pin": 0.75,
@@ -267,10 +278,10 @@
       "conf": "Medium",
       "verifiedOn": "2026-12-08",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Price from GitHub's model table.",
+      "note": "Retired from GitHub Copilot on Oct 19, 2026; still on Azure and OpenAI's API.",
       "check": "manual",
-      "checkWhy": "GitHub-only model; price from GitHub's model table, which isn't machine-readable.",
-      "altKey": "github_copilot/gpt-5.4-mini",
+      "checkWhy": "Price confirmed against the second source each week.",
+      "altKey": "gpt-5.4-mini",
       "method": "second-source"
     },
     {
@@ -299,8 +310,7 @@
       "vendor": "Google",
       "tier": "Balanced",
       "platforms": [
-        "google",
-        "github"
+        "google"
       ],
       "prices": {
         "pin": 1.5,
@@ -310,7 +320,7 @@
       "conf": "High",
       "verifiedOn": "2026-12-08",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "note": "",
+      "note": "Retired from GitHub Copilot on Oct 2, 2026.",
       "altKey": "gemini/gemini-3.5-flash",
       "method": "second-source"
     },
@@ -335,11 +345,77 @@
       "method": "second-source"
     },
     {
+      "id": "gneon4",
+      "name": "Gemini 4 Neon",
+      "vendor": "Google",
+      "tier": "Frontier",
+      "platforms": [
+        "github",
+        "google"
+      ],
+      "prices": {
+        "pin": 3,
+        "pout": 15
+      },
+      "cacheFactor": 0.05,
+      "conf": "High",
+      "verifiedOn": "2026-12-09",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "Released Nov 18, 2026. Gemini API paid tier only (no free tier); Vertex AI for verified enterprise customers.",
+      "altKey": "gemini/gemini-4-neon",
+      "method": "second-source"
+    },
+    {
+      "id": "ghydrogen4",
+      "name": "Gemini 4 Hydrogen",
+      "vendor": "Google",
+      "tier": "Balanced",
+      "platforms": [
+        "github",
+        "google"
+      ],
+      "prices": {
+        "pin": 1.5,
+        "pout": 7.5
+      },
+      "cacheFactor": 0.05,
+      "conf": "High",
+      "verifiedOn": "2026-12-09",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "Released Nov 12, 2026. The only Gemini 4 model with a free tier.",
+      "altKey": "gemini/gemini-4-hydrogen",
+      "method": "second-source"
+    },
+    {
+      "id": "gcarbon4",
+      "name": "Gemini 4 Carbon",
+      "vendor": "Google",
+      "tier": "Frontier",
+      "platforms": [
+        "github",
+        "google"
+      ],
+      "prices": {
+        "pin": 4,
+        "pout": 20
+      },
+      "cacheFactor": 0.05,
+      "conf": "High",
+      "verifiedOn": "2026-12-09",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "Introductory $2 / $10 price ended Nov 30, 2026. Gemini 4 Argon requests route here from Dec 15.",
+      "altKey": "gemini/gemini-4-carbon",
+      "method": "second-source"
+    },
+    {
       "id": "gpt62-astra",
       "name": "GPT-6.2 Astra",
       "vendor": "OpenAI",
       "tier": "Frontier",
       "platforms": [
+        "foundry",
+        "github",
+        "bedrock",
         "openai"
       ],
       "prices": {
@@ -360,6 +436,9 @@
       "vendor": "OpenAI",
       "tier": "Balanced",
       "platforms": [
+        "foundry",
+        "github",
+        "bedrock",
         "openai"
       ],
       "prices": {
@@ -380,6 +459,9 @@
       "vendor": "OpenAI",
       "tier": "Fast",
       "platforms": [
+        "foundry",
+        "github",
+        "bedrock",
         "openai"
       ],
       "prices": {
@@ -400,6 +482,9 @@
       "vendor": "OpenAI",
       "tier": "Fast",
       "platforms": [
+        "foundry",
+        "github",
+        "bedrock",
         "openai"
       ],
       "prices": {
@@ -478,6 +563,28 @@
       "check": "manual",
       "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it.",
       "altKey": "amazon.nova-micro-v1:0",
+      "method": "second-source"
+    },
+    {
+      "id": "ergo1",
+      "name": "Amazon Ergo 1.0",
+      "vendor": "Amazon",
+      "tier": "Balanced",
+      "platforms": [
+        "bedrock"
+      ],
+      "prices": {
+        "pin": 1,
+        "pout": 3
+      },
+      "cacheFactor": 0.03,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-09",
+      "sourceUrl": "https://aws.amazon.com/bedrock/pricing/",
+      "check": "manual",
+      "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it.",
+      "note": "Open-weight coding and agent model, released Dec 1, 2026. Always reasons, so it uses more output tokens per task than most models. Global cross-region price; US-only routing costs 10% more.",
+      "altKey": "global.amazon.ergo-1.0",
       "method": "second-source"
     },
     {
