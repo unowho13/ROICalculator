@@ -84,6 +84,10 @@ Test offline: `node scripts/update-pricing.mjs --dry-run --fixtures test/fixture
 
 `npm run test-calc` loads `site/index.html` in headless Chromium and checks the calculation engine against 12 scenarios (signed time and outcome value, comparable cost per outcome, per-platform hosting, cost ledger reconciliation, external tools with ramp-up, phased build, growth, incomplete platforms, negative conservative case, share-link round trip). It needs Playwright with Chromium installed; it isn't a project dependency or part of CI.
 
+## Accessibility checks
+
+`node scripts/a11y-scan.mjs` scans every page in `site/` with axe-core (WCAG 2.2 AA + best practice) plus Chrome's two form-field checks (every field has an id or name; text fields have autocomplete), at desktop, phone and dark mode. Needs `npm i --no-save playwright axe-core`. It never fails a build. The weekly `Accessibility scan` workflow (Mondays after the price check) runs it and, only when it finds issues, opens a GitHub issue labeled `accessibility` and assigned to unowho13 asking yes or no on fixing them. It comments again only when findings change and closes the issue once a scan is clean. Calculator form fields need a `name` (or id) and `autocomplete="off"`; scrolling tables get a tab stop from a small script on each page.
+
 ## Insights posts
 
 Posts are Markdown files in `insights/` with front matter (`title`, `slug`, `topic`, `order`, `tldr`, optional `description`, `dateModified`). Run `python3 build.py` (or `python3 build_insights.py`) to generate `site/insights/` and refresh the Insights entries in `site/llms.txt`. A `## Frequently asked questions` section with `###` questions becomes FAQPage JSON-LD automatically. Dates are never shown on the page; `dateModified` is used only in the Article schema and the sitemap. The index groups posts by topic, then `order`.

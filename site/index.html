@@ -31,7 +31,7 @@
 /* Layout: three numbered build steps (platform, model, actions) on the left; live cost and ROI ledger on the right */
 :root{
   --bg:#f3f5f7; --panel:#ffffff; --ink:#15202b; --ink-2:#56636f; --line:#dde3e9; --accent:#0f5f78; --accent-soft:#e1eff3;
-  --good:#0a7d22; --bad:#c0392b; --warn:#a86a00; --bar:#257de0; --bar-2:#9fb3c4;
+  --good:#08711e; --bad:#c0392b; --warn:#8f5a00; --bar:#257de0; --bar-2:#9fb3c4;
   --s1:#257de0; --s2:#f47230; --s3:#00b894; --s4:#f2a600; --s6:#008a17; --s8:#ec4647;
   --f-display:"Manrope",system-ui,sans-serif; --f-body:"IBM Plex Sans",system-ui,sans-serif; --f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
 }
@@ -121,7 +121,8 @@ a{color:var(--accent)}
 .card:focus-visible,button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
 .row{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:10px;align-items:center}
 .row label{font-size:13.5px;color:var(--ink-2)}
-.row small{display:block;font-size:11.5px;color:var(--ink-2);opacity:.85}
+.row small{display:block;font-size:11.5px;color:var(--ink-2)}
+.row.dim input{color:var(--ink-2);background:var(--bg);border-style:dashed}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:10px 20px}
 @media (max-width:640px){.two{grid-template-columns:1fr}}
 /* Steps 4 and 6: wider labels (about 70%) so long names wrap less; numeric inputs take the rest */
@@ -136,7 +137,7 @@ input[type=checkbox]{width:18px;height:18px;accent-color:var(--accent)}
 .cases-out tr.base td{font-weight:600}
 .warnnote{border-left:3px solid var(--warn);color:var(--ink)}
 .note .calc{font:12px/1.6 var(--f-mono);margin-top:6px;white-space:pre-wrap}
-.tablewrap{overflow-x:auto}
+.tablewrap{overflow-x:auto}.tablewrap:focus-visible,.formula:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 table{border-collapse:collapse;width:100%;font-size:13.5px;font-variant-numeric:tabular-nums}
 th,td{padding:8px;border-bottom:1px solid var(--line);text-align:right;white-space:nowrap;vertical-align:middle}
 th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
@@ -144,7 +145,7 @@ th:first-child,td:first-child{text-align:left}
 td input[type=number]{width:92px;padding:5px 6px;font-size:13px}
 .act-name{white-space:normal;min-width:180px}
 .act-name b{font-weight:600} .act-name small{display:block;color:var(--ink-2);font-size:12px}
-tr.off td{opacity:.45} tr.na td{opacity:.4}
+tr.off td{color:var(--ink-2)}tr.off td :is(input,select){color:var(--ink-2);background:var(--bg);border-style:dashed} tr.na td{color:var(--ink-2)}tr.na td :is(input,select){color:var(--ink-2);background:var(--bg);border-style:dashed}
 .na-tag{font:500 11px var(--f-mono);color:var(--ink-2)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media (max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -194,8 +195,8 @@ table.outcome-mode .col-saved{display:none}
 @media (max-width:420px){.panel{padding:14px}#plat-cmp{font-size:12.5px}.srcs{grid-template-columns:1fr}}
 @media (max-width:640px){th,td{padding:6px 5px}th{white-space:normal}.cases-out td,#plat-cmp td{white-space:normal}.tablewrap{background:linear-gradient(to right,var(--panel) 30%,transparent) left/24px 100% no-repeat local,linear-gradient(to left,var(--panel) 30%,transparent) right/24px 100% no-repeat local,radial-gradient(farthest-side at 0 50%,rgba(0,0,0,.18),transparent) left/10px 100% no-repeat scroll,radial-gradient(farthest-side at 100% 50%,rgba(0,0,0,.18),transparent) right/10px 100% no-repeat scroll}}
 @media (max-width:640px){.acts thead{display:none}.acts,.acts tbody{display:block}.acts tr{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px 12px;padding:10px 0;border-bottom:1px solid var(--line)}.acts td{display:block;border:0;padding:0;text-align:left;white-space:normal}.acts td.act-name{grid-column:1/-1;min-width:0}.acts td[data-l]::before{content:attr(data-l);display:block;font:500 10px var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:var(--ink-2);margin-bottom:3px}.acts td input[type=number]{width:100%}.acts tr.off td:not(.act-name){display:none}}
-#profiles input.unused{opacity:.35}
-#profiles tr.unused-row td:first-child{opacity:.45}
+#profiles input.unused{color:var(--ink-2);background:var(--bg);border-style:dashed}
+#profiles tr.unused-row td:first-child{color:var(--ink-2)}
 .tmpl{display:grid;grid-template-columns:minmax(0,1fr) 240px;gap:10px;align-items:center}
 @media (max-width:640px){.tmpl{grid-template-columns:1fr}}
 .share{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
@@ -285,6 +286,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
     <h1>AI Agent ROI Calculator</h1>
     <p class="lede">Estimate what a custom AI agent will cost to run and whether it pays back before you build it. Start with what it produces, then where it runs and which model it uses. Every number updates as you go. The starting figures are an example customer-support agent, not your data.</p>
   </header>
+  <main id="main">
 
   <div class="about" role="note"><span><b>An independent tool, built and maintained by Joel Hill</b> with AI assistance (Claude). It is not affiliated with, endorsed by or sponsored by Microsoft, GitHub, OpenAI, Anthropic, Amazon, Meta or Google, and product names belong to their owners. Results come from the calculations described in <a href="#how-calculated">How the numbers are calculated</a> at the bottom of this page, using your inputs and published list prices. The calculations, prices or defaults may be wrong or out of date, so check the results yourself before you rely on them. This tool is provided as is, for estimates only, and is not financial advice; its author accepts no responsibility for decisions made with it.</span></div>
 
@@ -351,7 +353,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <label class="row" style="grid-template-columns:auto 1fr;gap:10px" for="m365lic"><input type="checkbox" id="m365lic"><span style="font-size:13.5px">Internal agent used by people who have Microsoft 365 Copilot licenses <small style="display:block;font-size:11.5px;color:var(--ink-2)">Interactive answers and actions are then mostly free of credits. Voice and document processing are still charged.</small></span></label>
         </div>
         <div id="gh-opts" class="two" hidden>
-          <div class="row"><label for="ghseats">Developer seats</label><input type="number" id="ghseats" min="0" value="50"></div>
+          <div class="row"><label for="ghseats">Developer seats</label><input type="number" id="ghseats" min="0" value="50" autocomplete="off"></div>
           <div class="row"><label for="ghplan">Plan</label><select id="ghplan"><option value="Business">Business ($19)</option><option value="Enterprise">Enterprise ($39)</option></select></div>
         </div>
       </section>
@@ -366,7 +368,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
             <div class="row"><label for="model">Text and reasoning model</label><select id="model"></select></div>
             <div class="row"><label for="imgmodel">Image model</label><select id="imgmodel"></select></div>
             <div class="row"><label for="voicemodel">Voice model</label><select id="voicemodel"></select></div>
-            <div class="row" data-help="cache"><label for="cache">Cached input %<small>Repeated instructions and documents</small></label><input type="number" id="cache" min="0" max="95" value="30"></div>
+            <div class="row" data-help="cache"><label for="cache">Cached input %<small>Repeated instructions and documents</small></label><input type="number" id="cache" min="0" max="95" value="30" autocomplete="off"></div>
           </div>
           <p class="hint" id="model-note" style="margin-top:8px"></p>
         </div>
@@ -395,20 +397,20 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <p class="hint" id="mode-hint" style="margin-top:8px"></p>
         </div>
         <div class="two lw outcome-only" hidden>
-          <div class="row full" data-help="outLabel"><label for="outLabel">Outcome</label><input type="text" id="outLabel" value="support ticket"></div>
-          <div class="row" data-help="outCount"><label for="outCount">Outcomes per month</label><input type="number" id="outCount" min="0" step="100" value="10000"></div>
-          <div class="row" data-help="outCost"><label for="outCost">Current cost per outcome ($)</label><input type="number" id="outCost" min="0" step="0.5" value="8"></div>
-          <div class="row" data-help="outResolved"><label for="outResolved">% the agent resolves<small>Correctly, with no person taking over</small></label><input type="number" id="outResolved" min="0" max="100" value="45"></div>
-          <div class="row" data-help="outResidual"><label for="outResidual">Human cost left per resolved outcome ($)</label><input type="number" id="outResidual" min="0" step="0.25" value="1.5"></div>
-          <div class="row" data-help="outFail"><label for="outFail">Extra cost when the agent hands off or gets it wrong %<small>On top of today's cost, per outcome it doesn't resolve</small></label><input type="number" id="outFail" min="0" max="200" value="10"></div>
+          <div class="row full" data-help="outLabel"><label for="outLabel">Outcome</label><input type="text" id="outLabel" value="support ticket" autocomplete="off"></div>
+          <div class="row" data-help="outCount"><label for="outCount">Outcomes per month</label><input type="number" id="outCount" min="0" step="100" value="10000" autocomplete="off"></div>
+          <div class="row" data-help="outCost"><label for="outCost">Current cost per outcome ($)</label><input type="number" id="outCost" min="0" step="0.5" value="8" autocomplete="off"></div>
+          <div class="row" data-help="outResolved"><label for="outResolved">% the agent resolves<small>Correctly, with no person taking over</small></label><input type="number" id="outResolved" min="0" max="100" value="45" autocomplete="off"></div>
+          <div class="row" data-help="outResidual"><label for="outResidual">Human cost left per resolved outcome ($)</label><input type="number" id="outResidual" min="0" step="0.25" value="1.5" autocomplete="off"></div>
+          <div class="row" data-help="outFail"><label for="outFail">Extra cost when the agent hands off or gets it wrong %<small>On top of today's cost, per outcome it doesn't resolve</small></label><input type="number" id="outFail" min="0" max="200" value="10" autocomplete="off"></div>
           <p class="note warnnote" id="out-warn" role="status" hidden style="grid-column:1/-1;margin:0"></p>
         </div>
         <div class="two lw time-only">
-          <div class="row" data-help="rate"><label for="rate">Loaded labor cost ($/hr)</label><input type="number" id="rate" min="0" value="55"></div>
-          <div class="row" data-help="success"><label for="success">Success rate %<small>Results good enough to use</small></label><input type="number" id="success" min="0" max="100" value="80"></div>
-          <div class="row" data-help="review"><label for="review">Manual Time Spent Validating Results<small>Minutes per successful result</small></label><input type="number" id="review" min="0" step="0.5" value="2"></div>
-          <div class="row" data-help="remediate"><label for="remediate">Manual Time Remediating Errors<small>Minutes per failed result</small></label><input type="number" id="remediate" min="0" step="0.5" value="5"></div>
-          <div class="row" data-help="capture"><label for="capture">Value capture %<small>Saved time turned into real output</small></label><input type="number" id="capture" min="0" max="100" value="75"></div>
+          <div class="row" data-help="rate"><label for="rate">Loaded labor cost ($/hr)</label><input type="number" id="rate" min="0" value="55" autocomplete="off"></div>
+          <div class="row" data-help="success"><label for="success">Success rate %<small>Results good enough to use</small></label><input type="number" id="success" min="0" max="100" value="80" autocomplete="off"></div>
+          <div class="row" data-help="review"><label for="review">Manual Time Spent Validating Results<small>Minutes per successful result</small></label><input type="number" id="review" min="0" step="0.5" value="2" autocomplete="off"></div>
+          <div class="row" data-help="remediate"><label for="remediate">Manual Time Remediating Errors<small>Minutes per failed result</small></label><input type="number" id="remediate" min="0" step="0.5" value="5" autocomplete="off"></div>
+          <div class="row" data-help="capture"><label for="capture">Value capture %<small>Saved time turned into real output</small></label><input type="number" id="capture" min="0" max="100" value="75" autocomplete="off"></div>
         </div>
         <div class="note time-only" id="net-explain" role="status" aria-live="polite"></div>
       </section>
@@ -422,10 +424,10 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <div class="build-actions"><button type="button" class="btn" id="build-reset">Reset to the template's typical split</button><a class="btn to-project" href="project.html">Estimate it from your team and hours</a></div>
           <p class="hint" id="build-from-project" hidden></p>
           <div class="two" id="build-cats"></div>
-          <div class="row total" data-help="build"><label for="build">Total build cost ($)</label><input type="number" id="build" readonly tabindex="-1" value="40000" style="max-width:160px;border-style:dashed"></div>
+          <div class="row total" data-help="build"><label for="build">Total build cost ($)</label><input type="number" id="build" readonly tabindex="-1" value="40000" style="max-width:160px;border-style:dashed" autocomplete="off"></div>
         </fieldset>
         <div class="two">
-          <div class="row" data-help="duration"><label for="duration">Project duration (months)<small>Start to go-live, including testing and rollout</small></label><input type="number" id="duration" min="0" max="60" value="4"></div>
+          <div class="row" data-help="duration"><label for="duration">Project duration (months)<small>Start to go-live, including testing and rollout</small></label><input type="number" id="duration" min="0" max="60" value="4" autocomplete="off"></div>
           <div class="row" data-help="buildPhase"><label for="buildPhase">Build cost is paid<small>Timing only; the total doesn't change</small></label><select id="buildPhase"><option value="upfront">Up front</option><option value="even">Evenly over the project</option></select></div>
         </div>
         <p class="note warnnote" id="dur-warn" role="status" hidden style="margin:0"></p>
@@ -435,27 +437,27 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
       <section class="panel" aria-labelledby="s6">
         <div class="step-h"><span class="step-n">6</span><h2 id="s6">Operating costs and timing</h2><span class="role">Analyst or manager</span></div>
         <div class="two lw">
-          <div class="row" data-help="platformMonthly"><label for="platformMonthly">Hosting and platform ($/mo)<small id="hosting-sub">Search index, storage, monitoring</small></label><input type="number" id="platformMonthly" min="0" step="100" value="1500"></div>
-          <div class="row" data-help="maint"><label for="maint">Technical maintenance ($/mo)<small>Prompt updates, evals, monitoring</small></label><input type="number" id="maint" min="0" step="100" value="1500"></div>
-          <div class="row" data-help="ops"><label for="ops">Business operations and oversight ($/mo)<small>Content owners, governance, exception queue</small></label><input type="number" id="ops" min="0" step="100" value="0"></div>
-          <div class="row" data-help="extFixed"><label for="extFixed">External tools and APIs, fixed ($/mo)<small>Subscriptions the agent needs</small></label><input type="number" id="extFixed" min="0" step="100" value="0"></div>
-          <div class="row" data-help="extVar"><label for="extVar">External tools and APIs, usage-based ($/mo)<small>At full volume; follows ramp-up</small></label><input type="number" id="extVar" min="0" step="100" value="0"></div>
-          <div class="row" data-help="licenses"><label for="licenses">Required licenses ($/mo)<small>Base licenses the agent needs</small></label><input type="number" id="licenses" min="0" step="100" value="0"></div>
-          <div class="row" data-help="retest"><label for="retest">Model upgrade re-testing ($/yr)<small>When a model is retired</small></label><input type="number" id="retest" min="0" step="1000" value="5000"></div>
-          <div class="row" data-help="phone"><label for="phone">Phone charges ($/min)<small>Voice calls only</small></label><input type="number" id="phone" min="0" step="0.001" value="0.01"></div>
-          <div class="row" data-help="overhead"><label for="overhead">Retries and overhead %<small>Failed calls, evals, testing</small></label><input type="number" id="overhead" min="0" max="200" value="15"></div>
-          <div class="row" data-help="discount"><label for="discount">Vendor price discount %<small>Enterprise, nonprofit, government</small></label><input type="number" id="discount" min="0" max="100" value="0"></div>
-          <div class="row" data-help="ramp"><label for="ramp">Ramp-up months<small>After go-live, to full volume</small></label><input type="number" id="ramp" min="0" max="24" value="3"></div>
-          <div class="row" data-help="horizon"><label for="horizon">Horizon (months)<small>From project start</small></label><input type="number" id="horizon" min="6" max="60" value="24"></div>
-          <div class="row" data-help="disc"><label for="disc">Cost of capital % / year<small>Only used for NPV</small></label><input type="number" id="disc" min="0" max="50" step="0.5" value="8"></div>
+          <div class="row" data-help="platformMonthly"><label for="platformMonthly">Hosting and platform ($/mo)<small id="hosting-sub">Search index, storage, monitoring</small></label><input type="number" id="platformMonthly" min="0" step="100" value="1500" autocomplete="off"></div>
+          <div class="row" data-help="maint"><label for="maint">Technical maintenance ($/mo)<small>Prompt updates, evals, monitoring</small></label><input type="number" id="maint" min="0" step="100" value="1500" autocomplete="off"></div>
+          <div class="row" data-help="ops"><label for="ops">Business operations and oversight ($/mo)<small>Content owners, governance, exception queue</small></label><input type="number" id="ops" min="0" step="100" value="0" autocomplete="off"></div>
+          <div class="row" data-help="extFixed"><label for="extFixed">External tools and APIs, fixed ($/mo)<small>Subscriptions the agent needs</small></label><input type="number" id="extFixed" min="0" step="100" value="0" autocomplete="off"></div>
+          <div class="row" data-help="extVar"><label for="extVar">External tools and APIs, usage-based ($/mo)<small>At full volume; follows ramp-up</small></label><input type="number" id="extVar" min="0" step="100" value="0" autocomplete="off"></div>
+          <div class="row" data-help="licenses"><label for="licenses">Required licenses ($/mo)<small>Base licenses the agent needs</small></label><input type="number" id="licenses" min="0" step="100" value="0" autocomplete="off"></div>
+          <div class="row" data-help="retest"><label for="retest">Model upgrade re-testing ($/yr)<small>When a model is retired</small></label><input type="number" id="retest" min="0" step="1000" value="5000" autocomplete="off"></div>
+          <div class="row" data-help="phone"><label for="phone">Phone charges ($/min)<small>Voice calls only</small></label><input type="number" id="phone" min="0" step="0.001" value="0.01" autocomplete="off"></div>
+          <div class="row" data-help="overhead"><label for="overhead">Retries and overhead %<small>Failed calls, evals, testing</small></label><input type="number" id="overhead" min="0" max="200" value="15" autocomplete="off"></div>
+          <div class="row" data-help="discount"><label for="discount">Vendor price discount %<small>Enterprise, nonprofit, government</small></label><input type="number" id="discount" min="0" max="100" value="0" autocomplete="off"></div>
+          <div class="row" data-help="ramp"><label for="ramp">Ramp-up months<small>After go-live, to full volume</small></label><input type="number" id="ramp" min="0" max="24" value="3" autocomplete="off"></div>
+          <div class="row" data-help="horizon"><label for="horizon">Horizon (months)<small>From project start</small></label><input type="number" id="horizon" min="6" max="60" value="24" autocomplete="off"></div>
+          <div class="row" data-help="disc"><label for="disc">Cost of capital % / year<small>Only used for NPV</small></label><input type="number" id="disc" min="0" max="50" step="0.5" value="8" autocomplete="off"></div>
         </div>
         <details class="adv" id="adv">
           <summary>Advanced: growth and escalation (optional, 0% by default)</summary>
           <p class="hint" style="margin:8px 0">Annual rates, compounded monthly, applied after ramp-up. Leave at 0% to keep volumes and prices flat, which is fine for horizons of two years or less.</p>
           <div class="two lw">
-            <div class="row" data-help="growVol"><label for="growVol">Volume growth % / year<small>Interactions and outcomes</small></label><input type="number" id="growVol" min="-50" max="100" step="1" value="0"></div>
-            <div class="row" data-help="growRate"><label for="growRate">Labor cost growth % / year<small>Raises value per result</small></label><input type="number" id="growRate" min="-20" max="50" step="0.5" value="0"></div>
-            <div class="row" data-help="growCost"><label for="growCost">Operating cost escalation % / year<small>AI, hosting, tools, maintenance</small></label><input type="number" id="growCost" min="-50" max="50" step="0.5" value="0"></div>
+            <div class="row" data-help="growVol"><label for="growVol">Volume growth % / year<small>Interactions and outcomes</small></label><input type="number" id="growVol" min="-50" max="100" step="1" value="0" autocomplete="off"></div>
+            <div class="row" data-help="growRate"><label for="growRate">Labor cost growth % / year<small>Raises value per result</small></label><input type="number" id="growRate" min="-20" max="50" step="0.5" value="0" autocomplete="off"></div>
+            <div class="row" data-help="growCost"><label for="growCost">Operating cost escalation % / year<small>AI, hosting, tools, maintenance</small></label><input type="number" id="growCost" min="-50" max="50" step="0.5" value="0" autocomplete="off"></div>
           </div>
         </details>
       </section>
@@ -464,7 +466,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
       <section class="panel" aria-labelledby="s7">
         <div class="step-h"><span class="step-n">7</span><h2 id="s7">Risk adjustments</h2><span class="role">Analyst or manager</span></div>
         <div class="two">
-          <div class="row" data-help="prodChance"><label for="prodChance">Chance it reaches production %<small>Risk-adjusts NPV</small></label><input type="number" id="prodChance" min="0" max="100" value="100"></div>
+          <div class="row" data-help="prodChance"><label for="prodChance">Chance it reaches production %<small>Risk-adjusts NPV</small></label><input type="number" id="prodChance" min="0" max="100" value="100" autocomplete="off"></div>
         </div>
         <fieldset class="buildset">
           <legend>Conservative and optimistic cases</legend>
@@ -488,7 +490,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <button type="button" class="btn" id="btn-text">Copy summary text</button>
           <span class="toast" id="toast" role="status"></span>
         </div>
-        <input type="text" id="share-box" readonly hidden aria-label="Share link">
+        <input type="text" id="share-box" readonly hidden aria-label="Share link" autocomplete="off">
         <p class="hint" style="margin-top:-6px">Your numbers stay in your browser. The link carries them in the address, and the PDF opens your browser's print window: choose "Save as PDF".</p>
         <div class="tiles">
           <div class="tile"><span class="k">AI run cost</span><span class="v" id="t-run"></span><span class="sub">per month at full volume</span></div>
@@ -693,6 +695,7 @@ cases          = the same model with volume, savings per result (before validati
     <p>Here is the matching Excel workbook to validate all calculations. It has the same fields and charts on one sheet, with live formulas you can follow from any result back to the inputs.</p>
     <a class="btn primary" href="ai-roi-calculator.xlsx" download="AI-Agent-ROI-Calculator.xlsx" data-umami-event="Download ROI workbook">Download the Excel workbook (.xlsx)</a>
   </section>
+  </main>
   <footer>AI Agent ROI Calculator 1.8 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
 </div>
 <div id="report" aria-hidden="true"></div>
@@ -801,7 +804,7 @@ const BUILD_CATS = [
   {id:"b_pm", name:"Project management and contingency", share:.05, help:["Project management, governance and steering meetings, and a buffer for unknowns. The template's 5% covers project management only, the same split as the project cost calculator.", "Adds directly to cost. Add contingency here if you don't hold it elsewhere: often 10 to 15% of the build, or 15 to 20% for a first agent project with many unknowns."]}
 ];
 const BUILD_IDS = BUILD_CATS.map(c => c.id);
-$("build-cats").innerHTML = BUILD_CATS.map(c => `<div class="row" data-help="${c.id}"><label for="${c.id}">${esc(c.name)} ($)<small id="${c.id}-pct"></small></label><input type="number" id="${c.id}" min="0" step="500" value="0"></div>`).join("");
+$("build-cats").innerHTML = BUILD_CATS.map(c => `<div class="row" data-help="${c.id}"><label for="${c.id}">${esc(c.name)} ($)<small id="${c.id}-pct"></small></label><input type="number" id="${c.id}" min="0" step="500" value="0" autocomplete="off"></div>`).join("");
 function splitBuild(total){
   let used = 0;
   BUILD_CATS.forEach(c => { if (c.id === "b_develop") return; const v = Math.round(total * c.share / 500) * 500; $(c.id).value = v; used += v; });
@@ -824,7 +827,7 @@ const CASE_DRIVERS = [
   {k:"dur", name:"Project duration", cv:50, op:-25}
 ];
 const CASE_IDS = CASE_DRIVERS.flatMap(d => ["cv_" + d.k, "op_" + d.k]);
-$("cases-in").innerHTML = CASE_DRIVERS.map(d => `<tr><td>${esc(d.name)}</td>${["cv", "op"].map(c => `<td><input type="number" step="5" min="-90" max="300" id="${c}_${d.k}" value="${d[c]}" aria-label="${esc(d.name)}, ${c === "cv" ? "conservative" : "optimistic"} case %"></td>`).join("")}</tr>`).join("");
+$("cases-in").innerHTML = CASE_DRIVERS.map(d => `<tr><td>${esc(d.name)}</td>${["cv", "op"].map(c => `<td><input type="number" step="5" min="-90" max="300" id="${c}_${d.k}" value="${d[c]}" aria-label="${esc(d.name)}, ${c === "cv" ? "conservative" : "optimistic"} case %" autocomplete="off"></td>`).join("")}</tr>`).join("");
 const resetCases = () => CASE_DRIVERS.forEach(d => { $("cv_" + d.k).value = d.cv; $("op_" + d.k).value = d.op; });
 const caseParams = (p, c) => { const f = k => Math.max(0, 1 + num(c + "_" + k) / 100);
   return {...p, kVol: f("vol"), kVal: f("val"), kAI: f("ai"), kBuild: f("build"), kFix: f("fix"), kDur: f("dur")}; };
@@ -1088,7 +1091,7 @@ function render(){
   $("gh-opts").hidden = pl.billing !== "tokens+seat";
   const credits = pl.billing === "credits";
   $("model-pick").hidden = credits; $("model-cs").hidden = !credits;
-  $("platformMonthly").closest(".row").style.opacity = pl.billing === "tokens" ? 1 : .45;
+  $("platformMonthly").closest(".row").classList.toggle("dim", pl.billing !== "tokens");
   if (pl.billing === "tokens") $("platformMonthly").value = state.hosting[pid] ?? defHost(pid);
   hostSub();
 
@@ -1099,13 +1102,14 @@ function render(){
     const na = u === null;
     const why = pid === "bedrock" && (a.id === "image" || a.id === "voice") ? "Price not verified yet" : !SUPPORT[pid].includes(a.id) ? (NA_WHY[a.id] || "Not available") : "Not available";
     return `<tr class="${na ? "na" : a.on ? "" : "off"}">
-      <td class="act-name"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" data-a="${a.id}" data-k="on" ${a.on?"checked":""} ${na && !a.on ? "" : ""}><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span></label></td>
-      <td data-l="Per month"><input type="number" min="0" step="100" data-a="${a.id}" data-k="vol" value="${a.vol}" aria-label="${esc(a.name)} per month"></td>
-      <td class="col-saved" data-l="Gross min saved"><input type="number" min="0" step="1" data-a="${a.id}" data-k="saved" value="${a.saved}" aria-label="${esc(a.name)} minutes saved"></td>
+      <td class="act-name"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="act-${a.id}-on" data-a="${a.id}" data-k="on" ${a.on?"checked":""}><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span></label></td>
+      <td data-l="Per month"><input type="number" name="act-${a.id}-vol" min="0" step="100" data-a="${a.id}" data-k="vol" value="${a.vol}" aria-label="${esc(a.name)} per month" autocomplete="off"></td>
+      <td class="col-saved" data-l="Gross min saved"><input type="number" name="act-${a.id}-saved" min="0" step="1" data-a="${a.id}" data-k="saved" value="${a.saved}" aria-label="${esc(a.name)} minutes saved" autocomplete="off"></td>
       <td data-l="Cost each">${na ? `<span class="na-tag">${why}</span>` : fmtUnit(u)}</td>
       <td data-l="Monthly cost">${na || !a.on ? "—" : fmt$(u * a.vol)}</td></tr>`; }).join("");
+  const PROF_LABEL = {calls: "model calls per action", tin: "input tokens per call", tout: "output tokens per call", images: "images per action", toolActions: "tool actions per run", minutes: "minutes per call", pages: "pages per document", tinPage: "input tokens per page", toutPage: "output tokens per page"};
   $("profiles").innerHTML = ACTIONS.map(a => {
-    const f = (k, step) => `<input type="number" min="0" step="${step}" data-a="${a.id}" data-k="${k}" value="${a[k]}" aria-label="${esc(a.name)} ${k}">`;
+    const f = (k, step) => `<input type="number" name="prof-${a.id}-${k}" min="0" step="${step}" data-a="${a.id}" data-k="${k}" value="${a[k]}" aria-label="${esc(a.name)}: ${PROF_LABEL[k] || k}" autocomplete="off">`;
     if (a.id === "voice") return `<tr><td>${esc(a.name)}</td><td>—</td><td>—</td><td>—</td><td>${f("minutes",1)} min / call</td></tr>`;
     if (a.id === "extract") return `<tr><td>${esc(a.name)}</td><td>${f("pages",1)} pages</td><td>${f("tinPage",100)}</td><td>${f("toutPage",50)}</td><td>per page</td></tr>`;
     return `<tr><td>${esc(a.name)}</td><td>${f("calls",1)}</td><td>${f("tin",500)}</td><td>${f("tout",100)}</td><td>${a.id==="image" ? f("images",1)+" images" : a.id==="agent" ? f("toolActions",1)+" tool actions" : "—"}</td></tr>`; }).join("");
@@ -1413,6 +1417,11 @@ function costValueSVG(parts, value, W, pal){
 const legendHTML = parts => parts.filter(x => x.v > 0).map(x => `<span><i style="background:${x.c}"></i>${esc(x.k)}</span>`).join("");
 
 // Sorted single-series horizontal bars with share of total
+// Text alternative for the "AI cost by action" chart
+function actsLabel(items){
+  const xs = items.filter(x => x.v > 0).sort((a, b) => b.v - a.v);
+  return xs.length ? "Monthly AI cost by action: " + xs.map(x => `${x.k} ${fmt$(x.v)}`).join("; ") : "No AI cost by action yet";
+}
 function barsSVG(items, W, pal, color){
   items = items.filter(x => x.v > 0).sort((a, b) => b.v - a.v);
   if (!items.length) return `<p class="hint">Nothing to show yet.</p>`;
@@ -1447,7 +1456,7 @@ function drawCharts(S, p, pid, pk){
     const msg = `<p class="hint" style="padding:16px 0">Not calculable: ${esc(plat(pid).name)} can't do ${esc(S.missing.join(", "))}.</p>`;
     $("ch-mini").innerHTML = msg; $("ch-cash").innerHTML = msg; $("ch-mini").setAttribute("aria-label", "Not calculable"); $("ch-cash").setAttribute("aria-label", "Not calculable");
     $("lg-cv").innerHTML = legendHTML(parts); $("ch-cv").innerHTML = costValueSVG(parts, 0, widthOf($("ch-cv")), P_);
-    $("ch-act").innerHTML = barsSVG(d.acts, widthOf($("ch-act")), P_, P_.s1);
+    $("ch-act").innerHTML = barsSVG(d.acts, widthOf($("ch-act")), P_, P_.s1); $("ch-act").setAttribute("aria-label", actsLabel(d.acts));
     return;
   }
   const mini = cashSVG(S.series, S.payback, widthOf($("ch-mini")), 84, P_, true, risk, ext);
@@ -1458,7 +1467,7 @@ function drawCharts(S, p, pid, pk){
   $("lg-cv").innerHTML = legendHTML(parts) + (S.value < 0 ? `<span><i style="background:${P_.neg}"></i>Value (loss)</span>` : `<span><i style="background:${P_.val}"></i>Value</span>`);
   $("ch-cv").setAttribute("aria-label", `Running cost ${fmt$(S.monthly)} a month; value ${S.value < 0 ? "a loss of " + fmt$(-S.value) : fmt$(S.value)} a month`);
   $("ch-cv").innerHTML = costValueSVG(parts, S.value, widthOf($("ch-cv")), P_);
-  $("ch-act").innerHTML = barsSVG(d.acts, widthOf($("ch-act")), P_, P_.s1);
+  $("ch-act").innerHTML = barsSVG(d.acts, widthOf($("ch-act")), P_, P_.s1); $("ch-act").setAttribute("aria-label", actsLabel(d.acts));
 }
 let resizeT; addEventListener("resize", () => { clearTimeout(resizeT); resizeT = setTimeout(() => P && renderResults(), 150); });
 
@@ -1812,6 +1821,13 @@ document.querySelector('a[href="#how-calculated"]').addEventListener("click", ()
   if (fromProject) { toast(fromProject === "dur" ? "Build cost and project duration from the project calculator applied." : "Build cost from the project calculator applied."); $("build").closest("fieldset").scrollIntoView({block:"center"}); }
   else if (restored) toast("Loaded a shared scenario.");
 })();
+</script>
+<script>
+// Tables and formula boxes that scroll sideways get a tab stop, so keyboard users can scroll them (WCAG 2.1.1).
+(function(){var q=0;function f(){q=0;document.querySelectorAll(".tablewrap,.formula").forEach(function(e,i){var o=e.scrollWidth>e.clientWidth+1;
+if(o&&!e.hasAttribute("tabindex")){e.tabIndex=0;e.dataset.sx="1";if(!e.getAttribute("role")){e.setAttribute("role","region");var t=e.querySelector("table[aria-label]");e.setAttribute("aria-label",t?t.getAttribute("aria-label")+", scrolls sideways":(e.classList.contains("formula")?"Formulas":"Table")+" "+(i+1)+", scrolls sideways")}}
+else if(!o&&e.dataset.sx){e.removeAttribute("tabindex");e.removeAttribute("role");e.removeAttribute("aria-label");delete e.dataset.sx}})}
+function s(){if(!q){q=1;requestAnimationFrame(f)}}addEventListener("load",s);addEventListener("resize",s);document.addEventListener("input",s);document.addEventListener("change",s);document.addEventListener("click",s);})();
 </script>
 </body>
 </html>
