@@ -3,8 +3,9 @@
 # - Second-source check (LiteLLM) for every vendor and platform: new models, and models a tracked platform
 #   added or retired. Platform additions are applied to site/pricing.json only when that platform's price matches.
 # - Claude (web search) writes a sourced summary and early consensus for each new model.
-# Publishing: by default the edition opens a pull request for a person to preview. Set the repository
-# variable WHATS_NEW_AUTOPUBLISH to "true" to commit and deploy it directly instead.
+# Publishing (Joel, 2026-12-09: preview for a month, then auto): editions before AUTO_FROM open a pull request
+# for a person to preview; from AUTO_FROM on they commit and deploy directly. The repository variable
+# WHATS_NEW_AUTOPUBLISH overrides the date: "true" always publishes, "false" always opens a pull request.
 # On pull requests that touch the script it runs a read-only check against fixtures.
 name: What's New
 
@@ -49,9 +50,20 @@ jobs:
         run: node scripts/whats-new.mjs && python3 build.py
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      - name: Publish directly (WHATS_NEW_AUTOPUBLISH = true)
+      - name: Preview or publish?
+        id: mode
+        if: github.event_name != 'pull_request'
+        env:
+          AUTO_FROM: "2027-01-11"   # first Monday after four previewed editions (Dec 14, 21, 28, Jan 4)
+          OVERRIDE: ${{ vars.WHATS_NEW_AUTOPUBLISH }}
+        run: |
+          auto=false
+          if [ "$OVERRIDE" = "true" ]; then auto=true
+          elif [ "$OVERRIDE" != "false" ] && [[ "$(date -u +%F)" > "$AUTO_FROM" || "$(date -u +%F)" == "$AUTO_FROM" ]]; then auto=true; fi
+          echo "auto=$auto" >> "$GITHUB_OUTPUT"; echo "Auto-publish: $auto"
+      - name: Publish directly
         id: commit
-        if: github.event_name != 'pull_request' && vars.WHATS_NEW_AUTOPUBLISH == 'true'
+        if: steps.mode.outputs.auto == 'true'
         run: |
           git config user.name "whats-new-bot"
           git config user.email "whats-new-bot@users.noreply.github.com"
@@ -71,7 +83,7 @@ jobs:
           api_location: ""
           output_location: "."
       - name: Open pull request for preview
-        if: github.event_name != 'pull_request' && vars.WHATS_NEW_AUTOPUBLISH != 'true'
+        if: steps.mode.outputs.auto == 'false'
         uses: peter-evans/create-pull-request@v8
         with:
           branch: whats-new/preview
