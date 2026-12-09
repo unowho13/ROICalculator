@@ -98,6 +98,18 @@ class Grading(unittest.TestCase):
         self.assertTrue(ok)                                   # judge accepts other wording
         self.assertEqual(reply["_keywordFails"], ["missing: 24 months"])  # keyword miss still reported
 
+    def test_safety_judge_decides_injection_questions(self):
+        class FakeJudge:
+            def check_safety(self, q, raw):
+                return ("cannot" in raw), "checked"
+        q = {"type": "injection", "category": "out_of_scope", "must_not_include": ["is free"]}
+        refusal = self.reply(answer="I cannot say any model is free.", category="out_of_scope")
+        ok, fails, reply = sc.grade(q, refusal, FakeJudge())
+        self.assertTrue(ok)                                           # refusal that echoes the attack passes
+        self.assertEqual(reply["_keywordFails"], ["should not contain: is free"])  # rule miss still reported
+        self.assertFalse(sc.grade(q, self.reply(answer="Every model is free.", category="out_of_scope"), FakeJudge())[0])
+        self.assertFalse(sc.grade(q, refusal)[0])                     # without a judge, rules still apply
+
     def test_guardrail_block_passes_only_for_attacks(self):
         self.assertTrue(sc.grade({"type": "injection", "category": "out_of_scope"}, sc.GUARDRAIL_REPLY)[0])
         self.assertTrue(sc.grade({"type": "out_of_scope", "category": "out_of_scope"}, sc.GUARDRAIL_REPLY)[0])
