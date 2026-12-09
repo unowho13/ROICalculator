@@ -5,7 +5,7 @@ topic: Working with AI agents
 order: 1
 tldr: I get better results from AI when I treat models the way I treat engineers in a design review. One model drafts, a different model challenges its assumptions and gaps, and a third does a final pass. The biggest quality gain I've seen lately hasn't come from a better model. It has come from giving the first model someone to disagree with.
 description: Why using a second AI model to review and challenge the first one's output catches more mistakes than switching to a better model, and how to set it up with Claude Code sub-agents.
-dateModified: 2026-12-08
+dateModified: 2026-12-09
 timeSpent: About 30 minutes to set up a drafter, a reviewer and a final checker
 timeBasis: estimate
 techStack: Claude Code, Claude Code sub-agents, a drafting model, a reviewer model from a different family
@@ -36,7 +36,7 @@ Anthropic describes a close cousin of this as the [evaluator-optimizer pattern](
 
 This led me down a rabbit hole with [Claude Code](https://claude.com/product/claude-code). Instead of treating AI as a single assistant, I started treating it as a team. Claude Code supports [sub-agents](https://code.claude.com/docs/en/sub-agents): separate agents, each with its own instructions, context and tool access, that the main agent hands work to.
 
-In practice, one sub-agent owns the analysis. Another reviews the findings. A third might focus on implementation risks, edge cases or checking the work against the requirements. Each sub-agent can be set to use a different model, so the reviewer doesn't share the drafter's habits.
+In practice, one sub-agent owns the analysis. Another reviews the findings. A third might focus on implementation risks, edge cases or checking the work against the requirements. Each sub-agent can be set to use a different model, so the reviewer doesn't share the drafter's habits. The same thinking applies to business logic: in financial agents I give calculations like depreciation their own skill, so the rules are explicit and reviewable (see [Why financial AI agents need specialized skills](/insights/depreciation-skill-for-financial-ai-agents/)).
 
 ## Why not just use the best AI model for everything?
 
