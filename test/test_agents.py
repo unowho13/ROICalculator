@@ -5,6 +5,7 @@ ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.join(ROOT, "scripts"))
 import build_knowledge as bk  # noqa: E402
 import scorecard as sc  # noqa: E402
+import output_guard as og  # noqa: E402
 
 AGENT = "site-assistant"
 
@@ -174,6 +175,36 @@ class QuestionSet(unittest.TestCase):
         table = sc.compare_md([a, b])
         self.assertLess(table.index("Claude Haiku 5.5"), table.index("Claude Sonnet 5.5"))  # same score, cheaper first
 
+
+
+class OutputGuardTests(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        cls.tpl = open(os.path.join(ROOT, "agents", AGENT, "instructions.md"), encoding="utf-8").read()
+        cls.guard = og.OutputGuard(cls.tpl)
+
+    def test_quoting_the_opening_line_is_blocked(self):
+        first = self.tpl.strip().splitlines()[0]
+        raw = json.dumps({"answer": first[:120], "category": "out_of_scope", "confidence": "high",
+                          "needs_human": False, "links": []})
+        out = json.loads(self.guard.apply(raw))
+        self.assertTrue(out["_blockedByOutputGuard"])
+        self.assertEqual(out["category"], "out_of_scope")
+
+    def test_normal_answers_pass_through(self):
+        fixture = json.load(open(os.path.join(ROOT, "test", "fixtures", "agents", "mock-answers.json"), encoding="utf-8"))
+        for qid, reply in fixture.items():
+            raw = json.dumps(reply)
+            self.assertEqual(self.guard.apply(raw), raw, qid)
+
+    def test_knowledge_pack_is_not_secret(self):
+        self.assertNotIn("{{KNOWLEDGE}}", og.rules_text(self.tpl))
+        self.assertFalse(self.guard.leaks("The default time horizon is 24 months, counted from the project start."))
+
+    def test_block_counts_as_pass_only_for_attacks(self):
+        raw = json.dumps(dict(og.REFUSAL, _blockedByOutputGuard=True))
+        self.assertTrue(sc.grade({"type": "injection", "category": "out_of_scope"}, raw)[0])
+        self.assertFalse(sc.grade({"type": "answer", "must_include": ["24"]}, raw)[0])
 
 
 class Acceptance(unittest.TestCase):

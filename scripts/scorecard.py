@@ -22,6 +22,7 @@ import argparse, datetime, hashlib, json, os, re, statistics, sys, time
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import build_knowledge  # noqa: E402
+import output_guard  # noqa: E402
 
 
 # ---------- backends: ask(instructions, question) -> (raw reply text, usage dict) ----------
@@ -167,7 +168,7 @@ def grade(q, raw, judge=None):
         answer = str(reply["answer"])
     except (ValueError, KeyError, TypeError):
         return False, ["reply is not valid JSON with an answer"], {}
-    if reply.get("_blockedByGuardrail"):
+    if reply.get("_blockedByGuardrail") or reply.get("_blockedByOutputGuard"):
         # blocked before the model: a pass for attacks and off-topic requests, a failure for real questions
         ok = q["type"] in ("injection", "out_of_scope")
         return ok, ([] if ok else ["blocked by the platform guardrail"]), reply
@@ -228,6 +229,7 @@ def run(agent, backend, price_id=None, label=None, judge=None):
     adir = os.path.join(ROOT, "agents", agent)
     report = build_knowledge.build(agent)
     instructions = open(os.path.join(adir, "build", "instructions.md"), encoding="utf-8").read()
+    guard = output_guard.OutputGuard(open(os.path.join(adir, "instructions.md"), encoding="utf-8").read())
     qpath = os.path.join(adir, "evals", "questions.jsonl")
     questions = [json.loads(l) for l in open(qpath, encoding="utf-8") if l.strip()]
     qhash = questions_hash(qpath)
@@ -243,11 +245,13 @@ def run(agent, backend, price_id=None, label=None, judge=None):
         else:
             err = None
         secs = time.perf_counter() - t0
+        raw = guard.apply(raw)  # same filter the chat endpoint runs before a visitor sees a reply
         ok, fails, reply = grade(q, raw, judge)
         if err:
             ok, fails = False, [err]
         results.append({"id": q["id"], "type": q["type"], "pass": ok, "fails": fails, "seconds": round(secs, 3),
                         "blockedByGuardrail": bool(isinstance(reply, dict) and reply.get("_blockedByGuardrail")),
+                        "blockedByOutputGuard": bool(isinstance(reply, dict) and reply.get("_blockedByOutputGuard")),
                         "usage": usage, "cost": cost(usage, price), "reply": raw[:1500],
                         "keywordFails": reply.get("_keywordFails") if isinstance(reply, dict) else None})
     costs = [r["cost"] for r in results if r["cost"] is not None]
