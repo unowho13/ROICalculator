@@ -16,3 +16,12 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    # One combined PR per month for all Actions version bumps (fewer stale/conflicting PRs).
+    groups:
+      github-actions:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
+          - major
