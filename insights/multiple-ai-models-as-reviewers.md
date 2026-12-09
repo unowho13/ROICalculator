@@ -5,7 +5,13 @@ topic: Working with AI agents
 order: 1
 tldr: I get better results from AI when I treat models the way I treat engineers in a design review. One model drafts, a different model challenges its assumptions and gaps, and a third does a final pass. The biggest quality gain I've seen lately hasn't come from a better model. It has come from giving the first model someone to disagree with.
 description: Why using a second AI model to review and challenge the first one's output catches more mistakes than switching to a better model, and how to set it up with Claude Code sub-agents.
-dateModified: 2026-12-05
+dateModified: 2026-12-08
+timeSpent: About 30 minutes to set up a drafter, a reviewer and a final checker
+timeBasis: estimate
+techStack: Claude Code, Claude Code sub-agents, a drafting model, a reviewer model from a different family
+runningCost: Roughly 2 to 3 times the model usage of a single pass, so save it for work where mistakes are costly
+skillLevel: Beginner to intermediate: writing role prompts, no code required
+takeawayPrompt: Set up a review team in Claude Code with three sub-agents: a drafter, a skeptical reviewer that uses a different model from the drafter, and a final checker. Give the reviewer only my original request and the draft, not the drafter's reasoning, and tell it to look for wrong assumptions, missing requirements, edge cases, cost or security risks and simpler alternatives. Every finding must point to the line, number or claim it disputes and be ranked as a real defect or a preference. Have the drafter check each finding against the source, fix the real ones and say which it rejects and why, for at most two rounds. Use this loop only for work where a mistake is costly, such as calculations, pricing or production code, and tell me what each run cost.
 ---
 
 ## How can multiple AI models work together like a design review?
