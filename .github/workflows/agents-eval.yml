@@ -85,7 +85,9 @@ jobs:
               mark = "PASS" if r["pass"] else "FAIL"
               u = r["usage"]
               print(f"{r['id']} {mark} {r['seconds']}s in={u['input_tokens']} cached={u['cached_input_tokens']} out={u['output_tokens']}"
-                    f" {'; '.join(r['fails'])} | {r.get('reply', '')[:400]!r}")
+                    f" {'; '.join(r['fails'])} | {r.get('reply', '')[:400 if r['pass'] else 1500]!r}")
+              if r.get("keywordFails"):
+                  print(f"    rule checks (reported, not deciding): {'; '.join(r['keywordFails'])}")
           PY
           done
       - uses: actions/upload-artifact@v7
