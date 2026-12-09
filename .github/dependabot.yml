@@ -6,11 +6,27 @@ updates:
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    # Minor + patch bumps in one monthly PR; major bumps stay separate (easier rollback).
+    groups:
+      npm-api-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: npm
     directory: /
     schedule:
       interval: monthly
     open-pull-requests-limit: 5
+    # Minor + patch bumps in one monthly PR; major bumps stay separate (easier rollback).
+    groups:
+      npm-site-minor-patch:
+        patterns:
+          - "*"
+        update-types:
+          - minor
+          - patch
   - package-ecosystem: github-actions
     directory: /
     schedule:
