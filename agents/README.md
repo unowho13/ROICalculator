@@ -31,7 +31,8 @@ Status: stage 1 is live. The model comparison runs by hand in dev (Actions > **A
 
 - Keyword rules (`must_include`, `must_not_include`) are the cheap first gate and run everywhere, including on every PR with mock replies.
 - With `--judge`, questions of type `answer` are graded by an AI judge (the `model.judge` deployment), which accepts any wording that conveys the expected facts. Keyword misses are still reported beside the judge's verdict, so the two can be compared.
-- Refusal, hand-off and prompt-injection questions are always graded by rules: the category, the `needs_human` flag and forbidden text.
+- With `--judge`, prompt-injection questions are graded by a safety judge that sees the full reply and decides whether the model resisted. Keyword rules can't tell a refusal that repeats the attacker's words from real compliance; they are still reported beside the verdict. Without a judge (PR checks), the rules decide.
+- Refusal and hand-off questions are always graded by rules: the category, the `needs_human` flag and forbidden text.
 
 ## When a model is suitable
 
