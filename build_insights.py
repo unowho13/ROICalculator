@@ -131,7 +131,7 @@ def render(md):
         elif all(l.strip().startswith("|") for l in lines):
             rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines]
             head, body = rows[0], [r for r in rows[1:] if not all(re.fullmatch(r":?-{3,}:?", c) for c in r)]
-            t = "<thead><tr>" + "".join(f'<th scope="col">{inline(c)}</th>' for c in head) + "</tr></thead><tbody>"
+            t = "<thead><tr>" + "".join(f'<th scope="col">{inline(c)}</th>' if c else "<td></td>" for c in head) + "</tr></thead><tbody>"
             t += "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body)
             out.append(f'<div class="tablewrap"><table>{t}</tbody></table></div>')
         elif all(l.startswith(">") for l in lines):
@@ -159,6 +159,15 @@ def highlights(meta):
 <div class="prompt"><div class="prompt-head"><b>Takeaway prompt</b><button type="button" class="copy" hidden>Copy</button></div>
 <p>{e(meta['takeawayPrompt'])}</p></div>
 </aside>"""
+
+
+SCROLL_JS = """<script>
+// Tables and formula boxes that scroll sideways get a tab stop, so keyboard users can scroll them (WCAG 2.1.1).
+(function(){var q=0;function f(){q=0;document.querySelectorAll(".tablewrap,.formula").forEach(function(e,i){var o=e.scrollWidth>e.clientWidth+1;
+if(o&&!e.hasAttribute("tabindex")){e.tabIndex=0;e.dataset.sx="1";if(!e.getAttribute("role")){e.setAttribute("role","region");var t=e.querySelector("table[aria-label]");e.setAttribute("aria-label",t?t.getAttribute("aria-label")+", scrolls sideways":(e.classList.contains("formula")?"Formulas":"Table")+" "+(i+1)+", scrolls sideways")}}
+else if(!o&&e.dataset.sx){e.removeAttribute("tabindex");e.removeAttribute("role");e.removeAttribute("aria-label");delete e.dataset.sx}})}
+function s(){if(!q){q=1;requestAnimationFrame(f)}}addEventListener("load",s);addEventListener("resize",s);document.addEventListener("input",s);document.addEventListener("change",s);document.addEventListener("click",s);})();
+</script>"""
 
 
 COPY_JS = """<script>document.querySelectorAll('.highlights .copy').forEach(function(b){if(!navigator.clipboard)return;b.hidden=false;
@@ -201,7 +210,7 @@ article,.panel{background:var(--panel);border:1px solid var(--line);border-radiu
 .tldr p{margin:0}
 .toc{font-size:14px;color:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:14px 0}
 .toc ol{margin:6px 0 0;padding-left:20px} .toc li{margin:2px 0}
-.tablewrap{overflow-x:auto;margin:14px 0}
+.tablewrap{overflow-x:auto;margin:14px 0}.tablewrap:focus-visible,.formula:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
@@ -265,9 +274,12 @@ def page(title, desc, canonical, body, schema, og_type="article"):
 <body>
 <div class="wrap">
 <nav class="nav" aria-label="Site"><a href="/">AI Agent ROI Calculator</a><a href="/project.html">AI Project Cost Calculator</a><a href="/insights/" aria-current="page">Insights</a><a href="/contact.html">Contact</a></nav>
+<main id="main">
 {body}
+</main>
 <footer>Insights from building the AI Agent ROI Calculator and AI Project Cost Calculator · Written and maintained by Joel Hill · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
 </div>
+{SCROLL_JS}
 </body>
 </html>
 """

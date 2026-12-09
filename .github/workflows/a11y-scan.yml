@@ -1,0 +1,59 @@
+# Weekly accessibility scan (axe-core, WCAG 2.2 AA + best practice, plus Chrome's form-field checks) of every page
+# in site/, at desktop, phone and dark mode. Never blocks a build or deploy. When it finds issues, it opens one
+# GitHub issue assigned to unowho13 asking yes or no on fixing them; it only comments again when the findings change,
+# and closes the issue by itself once a later scan comes back clean. Also runnable by hand from the Actions tab.
+name: Accessibility scan
+on:
+  schedule:
+    - cron: "43 14 * * 1" # Mondays ~9:45-10:45 AM ET, after the weekly price check
+  workflow_dispatch:
+permissions:
+  contents: read
+  issues: write
+jobs:
+  a11y:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 22
+      - name: Install scanner
+        run: |
+          npm i --no-save --no-package-lock playwright@1 axe-core@4
+          npx playwright install --with-deps chromium
+      - name: Scan
+        continue-on-error: true
+        run: node scripts/a11y-scan.mjs
+      - name: Notify Joel if there are issues
+        continue-on-error: true
+        uses: actions/github-script@v8
+        with:
+          script: |
+            const fs = require("fs");
+            if (!fs.existsSync("a11y-report.json")) { core.warning("Scan produced no report"); return; }
+            const rep = JSON.parse(fs.readFileSync("a11y-report.json", "utf8"));
+            const md = fs.readFileSync("a11y-report.md", "utf8");
+            const sig = rep.issues.map(i => `${i.page}|${i.id}|${i.count}`).sort().join("\n");
+            const hash = require("crypto").createHash("sha1").update(sig).digest("hex").slice(0, 12);
+            const title = "Accessibility scan found issues";
+            const { owner, repo } = context.repo;
+            const open = (await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "accessibility", per_page: 100 })).data
+              .filter(i => !i.pull_request && i.title === title);
+            const run = `${context.serverUrl}/${owner}/${repo}/actions/runs/${context.runId}`;
+            const ask = "@unowho13 Should these be fixed? Reply **yes** or **no** in the project thread (or here).";
+            if (!rep.issues.length) {
+              for (const i of open) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: i.number, body: `Latest scan is clean, closing. [Run](${run})` });
+                await github.rest.issues.update({ owner, repo, issue_number: i.number, state: "closed" });
+              }
+              return;
+            }
+            const body = `${ask}\n\n${md}\n[Scan run](${run}) · Non-blocking weekly check. Nothing was changed on the site.\n\n<!-- a11y-hash:${hash} -->`;
+            if (!open.length) {
+              try { await github.rest.issues.createLabel({ owner, repo, name: "accessibility", color: "0f5f78" }); } catch {}
+              await github.rest.issues.create({ owner, repo, title, body, labels: ["accessibility"], assignees: ["unowho13"] });
+            } else if (!open[0].body.includes(`a11y-hash:${hash}`)) {
+              await github.rest.issues.update({ owner, repo, issue_number: open[0].number, body });
+              await github.rest.issues.createComment({ owner, repo, issue_number: open[0].number, body: `Findings changed this week. ${ask}\n\n${md}\n[Scan run](${run})` });
+            } // same findings as last week: stay quiet
