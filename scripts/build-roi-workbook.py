@@ -305,7 +305,7 @@ put("G24", "pages in Model calls; per page", f_note)
 
 # ---- Step 2
 step(29, 2, "Where will the agent run?", "Analyst or technical lead")
-put("B30", "Platform"); ws.merge_cells("C30:E30"); inp("C30", OVR.get("platform", "Azure AI Foundry")); ws["C30"].alignment = Alignment(horizontal="left"); dv("C30", "=PlatNames")
+put("B30", "Platform"); ws.merge_cells("C30:E30"); inp("C30", OVR.get("platform", "Microsoft Foundry")); ws["C30"].alignment = Alignment(horizontal="left"); dv("C30", "=PlatNames")
 put("B31", "Internal agent used by people who have Microsoft 365 Copilot licenses"); inp("C31", OVR.get("m365", "No")); dv("C31", "=L_yn"); put("D31", "Copilot Studio only", f_note)
 put("B32", "Developer seats"); inp("C32", OVR.get("ghseats", 50), NUM0); put("D32", "GitHub Copilot only", f_note)
 put("B33", "Plan"); ws.merge_cells("C33:D33"); inp("C33", OVR.get("ghplan", "Business ($19)")); dv("C33", "=L_plan"); put("E33", "GitHub Copilot only", f_note)

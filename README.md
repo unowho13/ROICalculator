@@ -31,7 +31,7 @@ Rough, suggestive estimate of what building an agent takes. Pick the same 8 buil
 ## Platforms and how each is billed
 | Platform | Billing model in the calculator | Price confidence |
 |---|---|---|
-| Azure AI Foundry | Tokens for the chosen model + hosting | Medium (OpenAI rates used as proxy for Azure) |
+| Microsoft Foundry | Tokens for the chosen model + hosting | Medium (OpenAI rates used as proxy for Azure) |
 | Copilot Studio | Copilot Credits per action × $0.01; optional M365 Copilot waiver | Medium (credit rates High, $/credit third-party) |
 | GitHub Copilot | Seats ($19/$39) include equal AI credits; overage at model API rates | High |
 | Claude API | Tokens + hosting | High |
