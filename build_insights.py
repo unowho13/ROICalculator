@@ -281,6 +281,7 @@ def page(title, desc, canonical, body, schema, og_type="article"):
 <footer>Insights from building the AI Agent ROI Calculator and AI Project Cost Calculator · Written and maintained by Joel Hill · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
 </div>
 {SCROLL_JS}
+<script src="/assistant.js" defer></script>
 </body>
 </html>
 """
