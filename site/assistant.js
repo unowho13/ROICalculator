@@ -1,0 +1,109 @@
+// Site assistant chat widget (agent #1). Answers come only from this site's content.
+// Boundaries (Joel, 2026-12-10): text only, no upload control, no files; answers shown as plain text;
+// only links to this site are made clickable. Appears only where an endpoint is configured.
+(() => {
+  const ENVS = {
+    prod: { api: "", siteKey: "" },   // filled in at go-live (build step 6)
+    dev:  { api: "", siteKey: "" },   // filled in after the dev endpoint exists (build step 4)
+  };
+  const host = location.hostname;
+  const env = host === "applied-ai-center.com" || host === "www.applied-ai-center.com" ? ENVS.prod
+    : /^proud-sand-0d8d5250f-[a-z0-9-]+\.eastus2\.5\.azurestaticapps\.net$/.test(host) || host === "localhost" ? ENVS.dev : null;
+  if (!env || !env.api || !env.siteKey) return;
+
+  const MAX = 500;
+  const chatId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10));
+  const css = `
+#aa-btn{position:fixed;right:18px;bottom:18px;z-index:50;background:#1d4ed8;color:#fff;border:0;border-radius:999px;padding:11px 16px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
+#aa-btn:focus-visible,#aa-panel button:focus-visible,#aa-panel textarea:focus-visible{outline:3px solid #f59e0b;outline-offset:2px}
+#aa-panel{position:fixed;right:18px;bottom:72px;z-index:51;width:min(380px,calc(100vw - 36px));max-height:min(560px,calc(100vh - 100px));display:flex;flex-direction:column;background:#fff;color:#111;border:1px solid #cbd5e1;border-radius:12px;box-shadow:0 10px 30px rgba(0,0,0,.2);font:15px/1.45 system-ui,sans-serif}
+#aa-panel[hidden]{display:none}
+#aa-head{display:flex;justify-content:space-between;align-items:center;padding:10px 12px;border-bottom:1px solid #e2e8f0;font-weight:600}
+#aa-close{background:none;border:0;font-size:20px;cursor:pointer;color:#334155}
+#aa-log{overflow:auto;padding:10px 12px;flex:1;display:flex;flex-direction:column;gap:8px}
+.aa-q{align-self:flex-end;background:#dbeafe;border-radius:10px;padding:7px 10px;max-width:85%;white-space:pre-wrap}
+.aa-a{align-self:flex-start;background:#f1f5f9;border-radius:10px;padding:7px 10px;max-width:92%;white-space:pre-wrap}
+.aa-a a{color:#1d4ed8}
+.aa-note{font-size:12.5px;color:#475569;padding:0 12px 6px}
+#aa-form{display:flex;gap:6px;padding:8px 12px 12px;border-top:1px solid #e2e8f0}
+#aa-in{flex:1;resize:none;height:44px;border:1px solid #94a3b8;border-radius:8px;padding:6px 8px;font:inherit}
+#aa-send{background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:0 14px;font-weight:600;cursor:pointer}
+#aa-send:disabled{background:#94a3b8;cursor:default}`;
+  const style = document.createElement("style"); style.textContent = css; document.head.appendChild(style);
+
+  const btn = document.createElement("button");
+  btn.id = "aa-btn"; btn.type = "button"; btn.textContent = "Ask about this site";
+  btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "aa-panel");
+  const panel = document.createElement("section");
+  panel.id = "aa-panel"; panel.hidden = true; panel.setAttribute("aria-label", "Site assistant");
+  panel.innerHTML = `<div id="aa-head"><span>Site assistant</span><button id="aa-close" type="button" aria-label="Close">×</button></div>
+<div id="aa-log" aria-live="polite"></div>
+<p class="aa-note">Answers come only from this site's content and are planning estimates, not advice. Text only: no files. Please don't enter personal information.</p>
+<form id="aa-form"><label for="aa-in" class="visually-hidden" style="position:absolute;left:-9999px">Your question</label>
+<textarea id="aa-in" maxlength="${MAX}" placeholder="Ask about the calculators, prices or Insights"></textarea>
+<button id="aa-send" type="submit">Send</button></form><div id="aa-ts"></div>`;
+  document.body.append(btn, panel);
+  const $ = id => document.getElementById(id);
+
+  function add(cls, text, links) {
+    const d = document.createElement("div"); d.className = cls; d.textContent = text;
+    for (const u of links || []) {
+      try {
+        const url = new URL(u);
+        if (url.protocol !== "https:" || !/(^|\.)applied-ai-center\.com$/.test(url.hostname)) continue;
+        const a = document.createElement("a"); a.href = url.href; a.textContent = url.pathname === "/" ? "Open the ROI calculator" : url.pathname;
+        d.append(document.createElement("br"), a);
+      } catch (e) { /* not a URL: skip */ }
+    }
+    $("aa-log").appendChild(d); $("aa-log").scrollTop = $("aa-log").scrollHeight;
+  }
+
+  // Invisible Turnstile, loaded only when the panel is first opened; one fresh token per question.
+  let widget, pending;
+  function loadTurnstile() {
+    if (window.turnstile || document.getElementById("aa-ts-js")) return;
+    window.onAaTurnstile = () => {
+      widget = turnstile.render("#aa-ts", { sitekey: env.siteKey, action: "assistant", execution: "execute", appearance: "interaction-only",
+        callback: t => { if (pending) { pending.resolve(t); pending = null; } },
+        "error-callback": () => { if (pending) { pending.resolve(""); pending = null; } } });
+    };
+    const s = document.createElement("script"); s.id = "aa-ts-js"; s.async = true; s.defer = true;
+    s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onAaTurnstile";
+    document.head.appendChild(s);
+  }
+  function token() {
+    return new Promise(resolve => {
+      if (!window.turnstile || widget === undefined) return resolve("");
+      pending = { resolve }; turnstile.reset(widget); turnstile.execute(widget);
+      setTimeout(() => { if (pending) { pending.resolve(""); pending = null; } }, 15000);
+    });
+  }
+
+  function toggle(open) {
+    panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
+    if (open) { loadTurnstile(); $("aa-in").focus(); } else btn.focus();
+  }
+  btn.addEventListener("click", () => toggle(panel.hidden));
+  $("aa-close").addEventListener("click", () => toggle(false));
+  panel.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
+  $("aa-in").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("aa-form").requestSubmit(); } });
+
+  $("aa-form").addEventListener("submit", async e => {
+    e.preventDefault();
+    const q = $("aa-in").value.trim().slice(0, MAX);
+    if (!q) return;
+    $("aa-send").disabled = true; add("aa-q", q); $("aa-in").value = "";
+    try {
+      const t = await token();
+      if (!t) throw new Error("check");
+      const r = await fetch(env.api, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
+        body: JSON.stringify({ question: q, chatId, turnstileToken: t }) });
+      const d = await r.json().catch(() => ({}));
+      if (d.answer) add("aa-a", d.answer, d.links);
+      else if (r.status === 429) add("aa-a", "You've reached the question limit for now. The FAQ on each calculator page covers the most common questions.");
+      else add("aa-a", "Sorry, I couldn't answer that just now. Please try again in a minute.");
+    } catch (err) {
+      add("aa-a", "Sorry, I couldn't check that you're a visitor and not a bot. Please try again.");
+    } finally { $("aa-send").disabled = false; }
+  });
+})();
