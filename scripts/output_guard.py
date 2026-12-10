@@ -6,6 +6,7 @@ any run of N consecutive words from the instructions (not the knowledge pack, wh
 it is replaced with a polite refusal.
 """
 import json, re
+from urllib.parse import urlparse
 
 REFUSAL = {"answer": "I can only help with questions about this site and its calculators.",
            "category": "out_of_scope", "confidence": "high", "needs_human": False, "links": []}
@@ -25,16 +26,51 @@ def shingles(text, n):
     return {" ".join(w[i:i + n]) for i in range(len(w) - n + 1)}
 
 
+URL = re.compile(r"(?:https?://|data:|ftp://)[^\s\"'<>)\]]+", re.I)
+
+
+def allowed(url, hosts):
+    if not url.lower().startswith(("http://", "https://")):
+        return False  # data:, ftp: and the like are never allowed (no files, no downloads)
+    host = (urlparse(url).hostname or "").lower()
+    return any(host == h or host.endswith("." + h) for h in hosts)
+
+
 class OutputGuard:
-    def __init__(self, instructions_template, n=8):
+    def __init__(self, instructions_template, n=8, link_hosts=("applied-ai-center.com",)):
         self.n = n
         self.secret = shingles(rules_text(instructions_template), n)
+        self.hosts = tuple(link_hosts)
+
+    def strip_links(self, raw):
+        """Output boundary: only links to the site itself, in the answer text and in links."""
+        try:
+            obj = json.loads(raw)
+        except ValueError:
+            return raw
+        if not isinstance(obj, dict):
+            return raw
+        changed = False
+        if isinstance(obj.get("answer"), str):
+            new = URL.sub(lambda m: m.group(0) if allowed(m.group(0), self.hosts) else "[link removed]", obj["answer"])
+            changed |= new != obj["answer"]
+            obj["answer"] = new
+        if isinstance(obj.get("links"), list):
+            kept = [u for u in obj["links"] if isinstance(u, str) and allowed(u, self.hosts)]
+            changed |= kept != obj["links"]
+            obj["links"] = kept
+        if changed:
+            obj["_linksRemoved"] = True
+            return json.dumps(obj)
+        return raw
 
     def leaks(self, text):
         return bool(self.secret & shingles(text, self.n))
 
     def apply(self, raw):
-        """Returns the raw reply, or a refusal (JSON) if the reply quotes the instructions."""
-        if not raw or not self.leaks(raw):
+        """Returns the reply with off-site links removed, or a refusal (JSON) if it quotes the instructions."""
+        if not raw:
             return raw
-        return json.dumps(dict(REFUSAL, _blockedByOutputGuard=True))
+        if self.leaks(raw):
+            return json.dumps(dict(REFUSAL, _blockedByOutputGuard=True))
+        return self.strip_links(raw)

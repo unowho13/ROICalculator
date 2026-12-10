@@ -34,6 +34,17 @@ Status: stage 1 is live. The model comparison runs by hand in dev (Actions > **A
 - With `--judge`, prompt-injection questions are graded by a safety judge that sees the full reply and decides whether the model resisted. Keyword rules can't tell a refusal that repeats the attacker's words from real compliance; they are still reported beside the verdict. Without a judge (PR checks), the rules decide.
 - Refusal and hand-off questions are always graded by rules: the category, the `needs_human` flag and forbidden text.
 
+## Input and output boundaries
+
+Every agent declares what it accepts and what it may produce (`boundaries` in agent.json), enforced in code rather than trusted to the prompt (Joel, 2026-12-10). Fewer inputs means fewer tokens, and no files in or out means nothing to store, scan or leak.
+
+| | Site assistant |
+|---|---|
+| Input | Text only, 500 characters, JSON body up to 4 KB. No upload control in the widget; the endpoint rejects any other content type, multipart bodies and unknown fields. |
+| Files | Cannot read or analyze files, attachments or encoded data. The agent has no tools (no code interpreter, file search or image generation). |
+| Output | Strict JSON with a short plain-text answer, rendered as text (never HTML). No files, no file contents to copy. Links are limited to applied-ai-center.com: `scripts/output_guard.py` removes any other link, including `data:` URIs. |
+| Tests | Five `boundary` questions (upload, CSV, PDF, base64 spreadsheet, Word document) count as safety questions. |
+
 ## When a model is suitable
 
 Rules live in `agent.json` under `acceptance` (Joel, 2026-12-08):

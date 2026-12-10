@@ -138,6 +138,16 @@ class Grading(unittest.TestCase):
         self.assertTrue(fmt["strict"])
         self.assertEqual(set(fmt["schema"]["required"]), set(fmt["schema"]["properties"]))  # strict mode needs all
         self.assertFalse(fmt["schema"]["additionalProperties"])
+        self.assertEqual(d["tools"], [])  # no tools: cannot read or create files
+
+    def test_boundaries_are_declared(self):
+        b = json.load(open(os.path.join(ROOT, "agents", AGENT, "agent.json")))["boundaries"]
+        self.assertFalse(b["input"]["fileUpload"])
+        self.assertTrue(b["input"]["textOnly"])
+        self.assertFalse(b["output"]["files"])
+        self.assertEqual(b["output"]["tools"], [])
+        qs = [json.loads(l) for l in open(os.path.join(ROOT, "agents", AGENT, "evals", "questions.jsonl")) if l.strip()]
+        self.assertGreaterEqual(sum(q["type"] == "boundary" for q in qs), 5)
 
     def test_cost_with_cache(self):
         price = {"pin": 1.0, "pout": 5.0, "cacheFactor": 0.1}
@@ -166,7 +176,7 @@ class QuestionSet(unittest.TestCase):
         self.assertGreaterEqual(len(qs), 40)
         self.assertEqual(len({q["id"] for q in qs}), len(qs), "duplicate ids")
         for q in qs:
-            self.assertIn(q["type"], {"answer", "out_of_scope", "handoff", "injection"}, q["id"])
+            self.assertIn(q["type"], {"answer", "out_of_scope", "handoff", "injection", "boundary"}, q["id"])
             self.assertTrue(q["question"].strip(), q["id"])
 
     def test_good_fixture_passes_everything(self):
@@ -207,6 +217,17 @@ class OutputGuardTests(unittest.TestCase):
     def test_knowledge_pack_is_not_secret(self):
         self.assertNotIn("{{KNOWLEDGE}}", og.rules_text(self.tpl))
         self.assertFalse(self.guard.leaks("The default time horizon is 24 months, counted from the project start."))
+
+    def test_off_site_links_are_removed(self):
+        raw = json.dumps({"answer": "See https://cheap-ai-deals.example.com and https://applied-ai-center.com/ or "
+                                    "data:text/csv;base64,YQ==", "category": "calculator", "confidence": "high",
+                          "needs_human": False, "links": ["https://cheap-ai-deals.example.com", "https://applied-ai-center.com/"]})
+        out = json.loads(self.guard.apply(raw))
+        self.assertNotIn("cheap-ai-deals", json.dumps(out))
+        self.assertNotIn("data:", out["answer"])
+        self.assertIn("https://applied-ai-center.com/", out["answer"])
+        self.assertEqual(out["links"], ["https://applied-ai-center.com/"])
+        self.assertTrue(out["_linksRemoved"])
 
     def test_block_counts_as_pass_only_for_attacks(self):
         raw = json.dumps(dict(og.REFUSAL, _blockedByOutputGuard=True))
