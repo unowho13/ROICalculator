@@ -146,7 +146,9 @@ th:first-child,td:first-child{text-align:left}
 td input[type=number]{width:92px;padding:5px 6px;font-size:13px}
 .act-name{white-space:normal;min-width:180px}
 .act-name b{font-weight:600} .act-name small{display:block;color:var(--ink-2);font-size:12px}
-tr.off td{color:var(--ink-2)}tr.off td :is(input,select){color:var(--ink-2);background:var(--bg);border-style:dashed} tr.na td{color:var(--ink-2)}tr.na td :is(input,select){color:var(--ink-2);background:var(--bg);border-style:dashed}
+/* Off actions: switch shows the state; their inputs are hidden until switched on */
+input[type=checkbox][data-k=on]{appearance:none;-webkit-appearance:none;width:34px;height:20px;border-radius:999px;background:#6f7a85;border:0;position:relative;cursor:pointer;flex:none;margin:0;transition:background .15s}input[type=checkbox][data-k=on]::after{content:"";position:absolute;top:2px;left:2px;width:16px;height:16px;border-radius:50%;background:#fff;transition:transform .15s}input[type=checkbox][data-k=on]:checked{background:var(--accent)}input[type=checkbox][data-k=on]:checked::after{transform:translateX(14px)}input[type=checkbox][data-k=on]:focus-visible{outline:2px solid var(--accent);outline-offset:2px}@media (prefers-reduced-motion:reduce){input[type=checkbox][data-k=on],input[type=checkbox][data-k=on]::after{transition:none}}
+tr.off td:not(.act-name){color:var(--ink-2)}tr.off td :is(input,select):not([data-k=on]){visibility:hidden} tr.na td{color:var(--ink-2)}tr.na td :is(input,select){color:var(--ink-2);background:var(--bg);border-style:dashed}
 .na-tag{font:500 11px var(--f-mono);color:var(--ink-2)}
 .tiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
 @media (max-width:520px){.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -1103,7 +1105,7 @@ function render(){
     const na = u === null;
     const why = pid === "bedrock" && (a.id === "image" || a.id === "voice") ? "Price not verified yet" : !SUPPORT[pid].includes(a.id) ? (NA_WHY[a.id] || "Not available") : "Not available";
     return `<tr class="${na ? "na" : a.on ? "" : "off"}">
-      <td class="act-name"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" name="act-${a.id}-on" data-a="${a.id}" data-k="on" ${a.on?"checked":""}><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span></label></td>
+      <td class="act-name"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" role="switch" name="act-${a.id}-on" data-a="${a.id}" data-k="on" ${a.on?"checked":""}><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span></label></td>
       <td data-l="Per month"><input type="number" name="act-${a.id}-vol" min="0" step="100" data-a="${a.id}" data-k="vol" value="${a.vol}" aria-label="${esc(a.name)} per month" autocomplete="off"></td>
       <td class="col-saved" data-l="Gross min saved"><input type="number" name="act-${a.id}-saved" min="0" step="1" data-a="${a.id}" data-k="saved" value="${a.saved}" aria-label="${esc(a.name)} minutes saved" autocomplete="off"></td>
       <td data-l="Cost each">${na ? `<span class="na-tag">${why}</span>` : fmtUnit(u)}</td>
