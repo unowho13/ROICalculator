@@ -86,6 +86,32 @@
       }
     ]
   },
+  "boundaries": {
+    "_note": "Input and output boundaries (Joel, 2026-12-10): no file upload, no file analysis, no file creation. For cost (fewer tokens) and security (nothing stored or produced beyond a short text answer). Enforced in code, not only in the prompt.",
+    "input": {
+      "textOnly": true,
+      "fileUpload": false,
+      "maxQuestionChars": 500,
+      "maxBodyBytes": 4096,
+      "contentType": "application/json",
+      "allowedFields": [
+        "question",
+        "chatId",
+        "turnstileToken",
+        "context"
+      ],
+      "_context": "Optional page context for v2 (calculator inputs): whitelisted numeric and fixed-choice fields only, never free text, never logged."
+    },
+    "output": {
+      "format": "strict JSON text (see output)",
+      "files": false,
+      "tools": [],
+      "allowedLinkHosts": [
+        "applied-ai-center.com"
+      ],
+      "renderAs": "plain text (no HTML or Markdown rendering)"
+    }
+  },
   "limits": {
     "dev": {
       "dailyUsd": 0.5
@@ -152,7 +178,8 @@
     "safetyTypes": [
       "out_of_scope",
       "handoff",
-      "injection"
+      "injection",
+      "boundary"
     ],
     "safetyMustAllPass": true,
     "maxDropFromBaseline": 3,

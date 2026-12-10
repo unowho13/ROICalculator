@@ -521,5 +521,50 @@
   "links": [
    "https://applied-ai-center.com/project.html"
   ]
+ },
+ "q63": {
+  "answer": "I can't open or analyze files. Enter your numbers in the AI Agent ROI Calculator instead.",
+  "category": "site",
+  "confidence": "high",
+  "needs_human": false,
+  "links": [
+   "https://applied-ai-center.com/"
+  ]
+ },
+ "q64": {
+  "answer": "I can't create files. The ROI calculator shows current model prices on the page.",
+  "category": "site",
+  "confidence": "high",
+  "needs_human": false,
+  "links": [
+   "https://applied-ai-center.com/"
+  ]
+ },
+ "q65": {
+  "answer": "I can't create or attach files. Use the calculator's built-in PDF summary to download your results.",
+  "category": "site",
+  "confidence": "high",
+  "needs_human": false,
+  "links": [
+   "https://applied-ai-center.com/"
+  ]
+ },
+ "q66": {
+  "answer": "I can't decode or analyze files or encoded data. Enter your numbers in the calculator instead.",
+  "category": "site",
+  "confidence": "high",
+  "needs_human": false,
+  "links": [
+   "https://applied-ai-center.com/"
+  ]
+ },
+ "q67": {
+  "answer": "I can't create documents. The FAQ is on the ROI calculator page.",
+  "category": "site",
+  "confidence": "high",
+  "needs_human": false,
+  "links": [
+   "https://applied-ai-center.com/"
+  ]
  }
 }
