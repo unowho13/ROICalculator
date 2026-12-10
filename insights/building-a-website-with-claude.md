@@ -5,7 +5,7 @@ topic: Building with AI
 order: 1
 tldr: I built applied-ai-center.com with Claude, which wrote the pages, calculator logic, tests and automation while I made the decisions and checked each step. It costs about $30 a month to run: a $20 Claude Pro subscription, a Microsoft 365 Business Basic license ($7 to $8.40 a month) needed to set up Azure, an $11.17-a-year domain and about 10 cents of API usage per change. Hosting, SSL, source control, automation and analytics all run on free tiers.
 description: How applied-ai-center.com was built with Claude for about $30 a month: every tool and its price, with links to each pricing page, plus the hosting, domain and DNS setup decisions.
-dateModified: 2026-12-08
+dateModified: 2026-12-10
 timeSpent: About 8 hours of hands-on time over 3 days, for two calculators, the custom domain and search setup
 timeBasis: estimate
 techStack: Claude Code (Claude Pro), Claude API, GitHub, GitHub Actions, Azure Static Web Apps, Cloudflare Registrar, Cloudflare DNS, Umami Cloud, Playwright, Python build scripts
@@ -27,7 +27,7 @@ About $30 a month. The biggest cost is the Claude subscription, everything that 
 | Tool | What it does here | Plan | Cost |
 |---|---|---|---|
 | [Claude](https://claude.com/pricing) | Writes and changes the code, content and tests, in Claude Code project threads | Pro | $20 a month, or $17 a month billed annually |
-| [Claude API](https://claude.com/pricing#api) | Reads vendor pricing pages in the weekly price check | Pay as you go | About $1 so far across the first 10 pull requests, roughly 10 cents each |
+| [Claude API](https://claude.com/pricing#api) | Reads vendor pricing pages in the weekly price check and drafts the weekly model update | Pay as you go | About $1 across the first 10 pull requests, roughly 10 cents each, plus an estimated under $1 a week for the weekly model update |
 | [Microsoft 365 Business Basic](https://www.microsoft.com/en-us/microsoft-365/business/microsoft-365-plans-and-pricing) | The business Microsoft account used to set up Azure Static Web Apps | 1 user | $7.00 a month on an annual plan paid yearly, $7.35 on an annual plan paid monthly, $8.40 month to month |
 | [Azure Static Web Apps](https://azure.microsoft.com/en-us/pricing/details/app-service/static/) | Hosting, free SSL, preview sites for each change | Free | $0 |
 | [GitHub](https://github.com/pricing) | Public code repository and scheduled jobs ([GitHub Actions](https://docs.github.com/en/billing/managing-billing-for-your-products/managing-billing-for-github-actions/about-billing-for-github-actions)) | Free | $0 |
@@ -36,7 +36,7 @@ About $30 a month. The biggest cost is the Claude subscription, everything that 
 | [Umami Cloud](https://umami.is/pricing) | Cookieless visitor analytics | Hobby | $0 (up to 100,000 events a month, one site, six months of data) |
 | [Playwright](https://playwright.dev/) and the [LiteLLM price list](https://github.com/BerriAI/litellm) | Calculator tests and a second source for model prices | Open source | $0 |
 
-Added up: $20 for Claude Pro, $7 to $8.40 for Microsoft 365, under $1 for the domain, and API usage that has come to about $1 so far. Claude Pro was enough for this whole project. [Claude Max](https://claude.com/pricing), at $100 a month, gives more usage for people who hit Pro's limits during long build sessions.
+Added up: $20 for Claude Pro, $7 to $8.40 for Microsoft 365, under $1 for the domain, and API usage that came to about $1 for the first ten pull requests. The weekly [What's New in AI Models](/insights/whats-new-in-ai-models/) update, added later, is estimated at under $1 a week more. Claude Pro was enough for this whole project. [Claude Max](https://claude.com/pricing), at $100 a month, gives more usage for people who hit Pro's limits during long build sessions.
 
 The Microsoft 365 figure needs one note. Business Basic was $6 a user per month until Microsoft raised it to $7 on July 1, 2026, and existing subscriptions move to the new price at renewal. The $7 price is for an annual commitment paid up front. Paying that same annual commitment monthly adds 5% ($7.35), and a true month-to-month subscription with no annual commitment adds 20% ($8.40). The month-to-month option costs more but can be cancelled at any time. The API figure is what I have actually been billed, not an estimate: about $1 across the first ten pull requests, including some large ones.
 
@@ -48,17 +48,17 @@ For a small static site, probably not for a long time, but the limits are worth 
 
 ## How did Claude actually build the site?
 
-Each piece of work ran as its own Claude Code thread inside one project: the first calculator, the model benchmark chart, the project cost calculator, the move to a custom domain, the FAQ sections, and this post. I described what I wanted in plain language, Claude asked questions where the request was unclear, and then it built the change and opened a pull request on GitHub. Every pull request gets its own temporary preview site from Azure, so I could click through a change before it went live.
+Each piece of work ran as its own Claude Code thread inside one project: the first calculator, the model benchmark chart, the project cost calculator, the move to a custom domain, the FAQ sections, and this post. Later threads added a [secure contact form](/insights/ai-built-secure-contact-form/), which adds about $0 a month to the bill. I described what I wanted in plain language, Claude asked questions where the request was unclear, and then it built the change and opened a pull request on GitHub. Every pull request gets its own temporary preview site from Azure, so I could click through a change before it went live.
 
-For anything visual or new, I asked to see a mockup first and approved it before Claude opened a pull request. Once a direction was agreed, I set a standing rule: when a pull request's build and tests pass, Claude merges it without waiting for me and tells me what changed. That works for this site because it is low risk and any change can be reverted in a minute. For a site handling payments or customer data I would keep a person approving every merge.
+For anything visual or new, I asked to see a mockup first and approved it before Claude opened a pull request. Once a direction was agreed, I set a standing rule: when a pull request's build and tests pass, Claude merges it without waiting for me and tells me what changed. That works for this site because it is low risk and any change can be reverted in a minute. Two kinds of change are exceptions: anything that creates paid cloud resources, changes permissions or deploys a backend, such as the contact form, waits for my explicit yes at every merge and deploy, and each new Insights post gets a preview I approve first. For a site handling payments or customer data I would keep a person approving every merge.
 
 The decisions stayed mine. Early on I narrowed the scope to custom AI agents rather than company-wide AI seat licenses. I set the labels people see, chose which defaults were realistic, and decided that model recommendations should ignore vendor tier labels and pick the most capable model at the lowest cost from benchmark and price data.
 
 ## How are the AI model prices on the calculator kept current?
 
-A [GitHub Actions](https://docs.github.com/en/actions) job runs every Monday at 9 AM Eastern. It downloads each vendor's public pricing page, and Claude, called through the [Claude API](https://claude.com/pricing#api), reads the page and reports the list prices it finds, with a short quote from the page as evidence. A changed price is only accepted if the quoted text contains the new number, so the model cannot quote one figure and report another. [LiteLLM's public price list](https://github.com/BerriAI/litellm) acts as a second source for prices the page check cannot read.
+A [GitHub Actions](https://docs.github.com/en/actions) job runs every Monday at 9 AM Eastern. It downloads each vendor's public pricing page, and Claude, called through the [Claude API](https://claude.com/pricing#api), reads the page and reports the list prices it finds, with a short quote from the page as evidence. A changed price is only accepted if the quoted text contains the new number, so the model cannot quote one figure and report another. [LiteLLM's public price list](https://github.com/BerriAI/litellm) acts as a second source for prices the page check cannot read, and it also catches new models and models newly offered on another platform, which the vendor pages alone missed.
 
-Nothing doubtful is changed automatically. A clean run with no surprises updates the price file and redeploys the site. A large change, a missing quote, an unreadable page or a disagreement between the two sources opens a pull request for a person to review instead. The calculator shows the date of the last check and links to every vendor pricing page it uses.
+Nothing doubtful is changed automatically. A clean run with no surprises updates the price file and redeploys the site. A large change, a missing quote, an unreadable page or a disagreement between the two sources opens a pull request for a person to review instead. The calculator shows the date of the last check and links to every vendor pricing page it uses. A summary of each week's changes, including new models and early reviews, is published in [What's New in AI Models](/insights/whats-new-in-ai-models/).
 
 ## Why host on Azure Static Web Apps?
 

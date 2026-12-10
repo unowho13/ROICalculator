@@ -5,7 +5,7 @@ topic: Building with AI
 order: 2
 tldr: Claude built a production contact form for this site on Azure, with a CAPTCHA, rate limiting, a passwordless insert-only database login, a queue so no message is lost while the free database sleeps, dev and prod environments, a deploy approval gate and email alerts. It should cost $0 a month. It took about 4 hours 12 minutes of my time, and most of that was not coding: it was decisions, cloud setup, reviews and testing. About 90% of that time was one-time setup that a second form would not repeat.
 description: How an AI-built contact form on Azure Static Web Apps, Azure Functions and the Azure SQL free offer was planned, secured, tested and shipped for about $0 a month, with every service and its pricing, a time log, a reusable prompt and what changes at app scale.
-dateModified: 2026-12-08
+dateModified: 2026-12-10
 timeSpent: About 4 h 12 min of hands-on time over 3 days, about 90% of it one-time setup a second form would not repeat
 timeBasis: logged
 techStack: Claude Code, Azure Static Web Apps, Azure Functions (Flex Consumption), Azure SQL Database free offer, Azure Storage queues, Azure Key Vault, Application Insights, Azure Communication Services Email, Cloudflare Turnstile, GitHub Actions
@@ -16,7 +16,7 @@ takeawayPrompt: Add a secure contact form with name, email and message to my sta
 
 ## What did it take to add a contact form with AI?
 
-The [Contact](/contact.html) page on this site looks like three boxes and a button. Behind it is a small production system that Claude designed, wrote and tested while I made the decisions and did every step that needed my own Azure, GitHub and Cloudflare accounts. My rule for the project was "as cheap as possible for as long as possible", with nothing in the design that would have to be thrown away if the site ever grows.
+The [Contact](/contact.html) page on this site, which [Claude built](/insights/building-a-website-with-claude/) on free tiers, looks like three boxes and a button. Behind it is a small production system that Claude designed, wrote and tested while I made the decisions and did every step that needed my own Azure, GitHub and Cloudflare accounts. My rule for the project was "as cheap as possible for as long as possible", with nothing in the design that would have to be thrown away if the site ever grows.
 
 Here is what a visitor's message goes through: the page asks [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) to confirm a person is sending it; an Azure Functions API checks the origin, the Turnstile token, the field rules and a rate limit; the API puts the message on a storage queue and answers "received"; a second function writes it to an Azure SQL database through a login that can only insert; and I get an email saying a new message is waiting. The email carries no visitor data, only the steps to read it in the database.
 
@@ -74,7 +74,7 @@ $0 a month at contact-form volume, plus a few cents if anything at all. Every pi
 | [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) | Bot check | Free |
 | [GitHub](https://github.com/pricing) | Code, tests, deploys, security scans | Free |
 
-The guardrails matter more than the prices. A $5 budget emails me at 50%, 100% and a forecast 100%, and a cost anomaly alert flags any unusual day. Neither stops spending; on a pay-as-you-go subscription nothing does. Their job is to make sure a surprise shows up within a day, not on the monthly bill. I also left the paid Microsoft Defender plans off; the SQL one alone is about $15 a month.
+The guardrails matter more than the prices. A $5 budget emails me at 50%, 100% and a forecast 100%, and a cost anomaly alert flags any unusual day. Neither stops spending, and a pay-as-you-go subscription has no built-in spending stop. Their job is to make sure a surprise shows up within a day, not on the monthly bill. Hard limits have to come from caps you set yourself, such as the 2-instance cap on the Functions app and the daily logging cap; for anything that calls a paid AI model, a spending cap in code, as covered in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/#how-do-you-keep-the-agent-s-cost-under-control). I also left the paid Microsoft Defender plans off; the SQL one alone is about $15 a month.
 
 For the email I skipped [Power Automate](https://www.microsoft.com/en-us/power-platform/products/power-automate/pricing), which I already know how to use. Its SQL trigger needs a Premium license, and like any "watch the table" approach it polls the database on a timer, which would keep waking the free database and burn its allowance. Sending the email from the code that saves the row costs nothing extra and wakes nothing. Microsoft has [announced the retirement of Azure Communication Services](https://office365itpros.com/2026/09/29/acs-retirement-sept-2028/), email included, for September 2028, so the plan is to switch the sender to my Microsoft 365 mailbox before then. It is one small file.
 
@@ -100,7 +100,7 @@ A few things worked differently from what the documentation or the portal sugges
 
 - **CORS on Flex Consumption.** The Functions host answers the browser's preflight check itself, from the CORS list in the portal. With the list empty, the request is blocked before the code, which also checks origins, ever sees it. The site's address has to be listed in both places.
 - **Region limits.** New SQL servers were blocked in two US East regions on this subscription; Central US worked.
-- **Portal defaults.** The Function App wizard offered a new user-assigned identity instead of the app's own, and going back to edit the app name silently reset the Application Insights name. Most Azure resources cannot be renamed.
+- **Portal defaults.** The Function App wizard offered a new user-assigned identity instead of the app's own, and going back to edit the app name silently reset the Application Insights name. Most Azure resources cannot be renamed, which is why [Organizing Azure resources at scale](/insights/organizing-azure-resources-at-scale/) recommends fixing the naming pattern before the first resource exists.
 - **Free-plan limits.** Static Web Apps Free allows three preview environments, and turning on dependency updates opened five pull requests at once and filled them.
 
 ## What prompt can I reuse to build one?
@@ -157,7 +157,7 @@ Send it from the code that saves the submission. This site uses Azure Communicat
 
 ### Does a budget alert stop Azure spending?
 
-No. Azure budgets and cost anomaly alerts only send email; a pay-as-you-go subscription has no hard spending stop. They make sure an unexpected charge is noticed within about a day, so it can be stopped and disputed early.
+No. Azure budgets and cost anomaly alerts only send email; a pay-as-you-go subscription has no built-in spending stop. Hard limits come from instance caps, logging caps and spending caps in your own code. They make sure an unexpected charge is noticed within about a day, so it can be stopped and disputed early.
 
 ### Do you need dev and prod environments for something this small?
 

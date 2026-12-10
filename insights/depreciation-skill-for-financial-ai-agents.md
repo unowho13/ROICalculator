@@ -5,7 +5,7 @@ topic: Financial AI agents
 order: 1
 tldr: Just because an AI agent can do everything itself doesn't mean it should. For numbers people make decisions on, such as depreciation, I give the function its own skill with explicit definitions, formulas, timing rules and data sources, so finance can review it and say "yes, that's how we do it." The free depreciation skill below is a starting point to agree on with your accounting team, not a finished policy.
 description: Why business calculations like depreciation should be their own reviewable AI agent skill, what that skill should define, and a free depreciation skill (PDF) to adapt with your finance team.
-dateModified: 2026-12-09
+dateModified: 2026-12-10
 timeSpent: About 2 to 4 hours of review with finance to adapt the free skill, plus time to wire the data tools
 timeBasis: estimate
 techStack: Agent skill or sub-agent instructions, Code Interpreter with Python decimal, fixed-asset system and general-ledger data tools, separate evaluator agent
@@ -24,7 +24,7 @@ Building financial agents has reinforced this for me: just because an AI agent c
 
 ## What is an AI agent skill?
 
-A skill is a self-contained set of instructions, and sometimes scripts and reference data, that an agent loads when a specific task comes up. Anthropic's [Agent Skills](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) are one implementation. The same idea works as a specialized sub-agent or a separate agent in [Azure AI Foundry](https://azure.microsoft.com/en-us/products/ai-foundry), Copilot Studio or any other agent platform: one clearly defined capability, with its own instructions, that a larger agent calls when it needs that job done.
+A skill is a self-contained set of instructions, and sometimes scripts and reference data, that an agent loads when a specific task comes up. Anthropic's [Agent Skills](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) are one implementation. The same idea works as a specialized sub-agent or a separate agent in [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) (formerly Azure AI Foundry), Copilot Studio or any other agent platform: one clearly defined capability, with its own instructions, that a larger agent calls when it needs that job done.
 
 I've started treating functions like depreciation as their own skills or agents rather than burying them inside the general instructions of a larger financial agent. The larger agent can still reason across forecasting, assets, projects, sites and financial health. When depreciation comes up, there is one clearly defined capability responsible for getting that part right.
 
@@ -45,6 +45,8 @@ The free skill below is about 28 pages and covers 15 sections. The parts that ma
 | Policy configuration | One block of settings (methods, conventions, asset lives, thresholds, escalation contact) that a company replaces with its own policy |
 
 Two guardrails are worth calling out. The skill tells the agent to run every calculation in code using Python's [decimal module](https://docs.python.org/3/library/decimal.html), because floating-point math and math written out in prose both drift. And it tells the agent to label every number with its source, so a reader always knows whether a figure came from the ledger or from the model.
+
+Those guardrails are also the agent's input and output boundary. This agent does need code execution and large data extracts, because that is its job, and it is deliberately barred from producing journal entries. Deciding what an agent may accept and produce before building it, and enforcing that in code, is covered in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/#what-should-the-agent-accept-and-what-should-it-produce).
 
 ## How much difference does one assumption make?
 
@@ -78,7 +80,7 @@ Any calculation where the company has a policy, an owner and an audit trail. Goo
 
 This pattern becomes more important as AI agents move beyond answering questions and start producing numbers people use to make decisions. Specialized skills aren't necessarily about making the AI smarter. They're about making important business logic intentional, reviewable, testable and agreed upon by the people responsible for it. If you are estimating whether a financial agent like this is worth building, the [AI Agent ROI Calculator](/) and the [AI Project Cost Calculator](/project.html) can help size it.
 
-## Download the free depreciation skill
+## Where can you download the free depreciation skill?
 
 [Download the depreciation agent skill (PDF)](/depreciation-agent-skill.pdf). It is free to use and adapt. It is written for book depreciation used in planning, forecasting and management analysis, not for tax depreciation, lease right-of-use amortization or intangible amortization, and it never creates journal entries. Treat it as a draft for your finance team to review, not as accounting advice.
 
