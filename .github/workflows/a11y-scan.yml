@@ -7,11 +7,29 @@ on:
   schedule:
     - cron: "43 14 * * 1" # Mondays ~9:45-10:45 AM ET, after the weekly price check
   workflow_dispatch:
+    inputs:
+      test_notify:
+        description: "Only send a test notification (opens a test issue assigned to unowho13); skips the scan"
+        type: boolean
+        default: false
 permissions:
   contents: read
   issues: write
 jobs:
+  test-notify:
+    if: ${{ inputs.test_notify }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const i = await github.rest.issues.create({ owner, repo, title: "TEST: weekly site check notification",
+              body: "@unowho13 This is a test of the weekly site check notification. If you got an email about it, notifications work. Close this issue any time.",
+              assignees: ["unowho13"] });
+            core.notice(`Opened test issue #${i.data.number}`);
   a11y:
+    if: ${{ !inputs.test_notify }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
