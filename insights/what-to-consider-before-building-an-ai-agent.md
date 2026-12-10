@@ -105,6 +105,8 @@ Budgets in cloud billing only send alerts; they do not stop spending. Put the li
 - **A hard daily cap in code.** Count spend per day and stop answering, with a polite message, when the cap is reached. This site's assistant starts at $0.25 a day in production.
 - **Quotas.** Set a low tokens-per-minute quota on the model deployment so a spike cannot run up a large bill before anyone notices.
 - **A kill switch.** One setting that turns the agent off without a deployment.
+- **An expiry for forgotten agents.** A rule that turns the agent off, or down to a minimum, if its owner has not confirmed it is still wanted within a set period. This site's agents will use 90 days, so an agent nobody remembers cannot run up a bill years later.
+- **A budget alert as a backstop.** A cloud budget can trigger an [action group](https://learn.microsoft.com/azure/cost-management-billing/manage/cost-management-budget-scenario) that runs your own shutdown automation, but cost data arrives hours late, so it backs up the cap in code rather than replacing it.
 
 ## How will you know the agent works?
 
@@ -151,7 +153,7 @@ Only if creating files is the agent's purpose. Generated files cost tokens and o
 
 ### How do you cap the cost of an AI agent?
 
-Choose the cheapest model that meets your quality floor, limit question and answer length, enforce a daily spending cap in the application code, set a low model quota and keep a kill switch. Cloud budgets only alert; they do not stop spending.
+Choose the cheapest model that meets your quality floor, limit question and answer length, enforce a daily spending cap in the application code, set a low model quota, keep a kill switch and turn the agent off automatically if no one confirms it is still needed. Cloud budgets only alert; they do not stop spending on their own.
 
 ### How many test questions does an AI agent need?
 
