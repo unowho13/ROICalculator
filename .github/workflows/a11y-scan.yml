@@ -1,17 +1,35 @@
 # Weekly accessibility scan (axe-core, WCAG 2.2 AA + best practice, plus Chrome's form-field checks) of every page
-# in site/, at desktop, phone and dark mode. Never blocks a build or deploy. When it finds issues, it opens one
+# in site/, at desktop, phone and dark mode, plus Lighthouse on the live site (performance 90+, other scores 100). Never blocks a build or deploy. When it finds issues, it opens one
 # GitHub issue assigned to unowho13 asking yes or no on fixing them; it only comments again when the findings change,
 # and closes the issue by itself once a later scan comes back clean. Also runnable by hand from the Actions tab.
-name: Accessibility scan
+name: Accessibility and performance scan
 on:
   schedule:
     - cron: "43 14 * * 1" # Mondays ~9:45-10:45 AM ET, after the weekly price check
   workflow_dispatch:
+    inputs:
+      test_notify:
+        description: "Only send a test notification (opens a test issue assigned to unowho13); skips the scan"
+        type: boolean
+        default: false
 permissions:
   contents: read
   issues: write
 jobs:
+  test-notify:
+    if: ${{ inputs.test_notify }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/github-script@v8
+        with:
+          script: |
+            const { owner, repo } = context.repo;
+            const i = await github.rest.issues.create({ owner, repo, title: "TEST: weekly site check notification",
+              body: "@unowho13 This is a test of the weekly site check notification. If you got an email about it, notifications work. Close this issue any time.",
+              assignees: ["unowho13"] });
+            core.notice(`Opened test issue #${i.data.number}`);
   a11y:
+    if: ${{ !inputs.test_notify }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7
@@ -20,11 +38,14 @@ jobs:
           node-version: 22
       - name: Install scanner
         run: |
-          npm i --no-save --no-package-lock playwright@1 axe-core@4
+          npm i --no-save --no-package-lock playwright@1 axe-core@4 lighthouse@12
           npx playwright install --with-deps chromium
       - name: Scan
         continue-on-error: true
         run: node scripts/a11y-scan.mjs
+      - name: Lighthouse (live site)
+        continue-on-error: true
+        run: node scripts/lighthouse-scan.mjs
       - name: Notify Joel if there are issues
         continue-on-error: true
         uses: actions/github-script@v8
@@ -36,7 +57,7 @@ jobs:
             const md = fs.readFileSync("a11y-report.md", "utf8");
             const sig = rep.issues.map(i => `${i.page}|${i.id}|${i.count}`).sort().join("\n");
             const hash = require("crypto").createHash("sha1").update(sig).digest("hex").slice(0, 12);
-            const title = "Accessibility scan found issues";
+            const title = "Weekly site check found issues";
             const { owner, repo } = context.repo;
             const open = (await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: "accessibility", per_page: 100 })).data
               .filter(i => !i.pull_request && i.title === title);

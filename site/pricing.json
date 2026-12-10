@@ -7,7 +7,7 @@
   "platforms": [
     {
       "id": "foundry",
-      "name": "Azure AI Foundry",
+      "name": "Microsoft Foundry",
       "vendor": "Microsoft",
       "billing": "tokens",
       "blurb": "Build your own agent on Azure. Pay per token for the model you pick, plus hosting.",

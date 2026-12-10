@@ -38,7 +38,7 @@ const readJSON = async f => JSON.parse(await fs.readFile(f, "utf8"));
 const exists = f => fs.access(f).then(() => true, () => false);
 const longDate = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const money = v => (v == null ? "?" : Number.isInteger(+v) ? `$${v}` : v < 0.1 ? `$${+(+v).toFixed(3)}` : `$${(+v).toFixed(2)}`);
-const PLATFORM_NAMES = { foundry: "Azure AI Foundry", copilotstudio: "Copilot Studio", github: "GitHub Copilot", anthropic: "Claude API", bedrock: "AWS Bedrock", openai: "OpenAI API", google: "Gemini API / Vertex AI" };
+const PLATFORM_NAMES = { foundry: "Microsoft Foundry", copilotstudio: "Copilot Studio", github: "GitHub Copilot", anthropic: "Claude API", bedrock: "AWS Bedrock", openai: "OpenAI API", google: "Gemini API / Vertex AI" };
 const ORDER = Object.keys(PLATFORM_NAMES);
 
 // ---------- LiteLLM keys -> platform and model ----------
@@ -180,7 +180,7 @@ async function research(models) {
   const { default: Anthropic } = await import("@anthropic-ai/sdk");
   const client = new Anthropic();
   const list = models.map(m => `- ${m.name} (${m.vendor}; API id ${m.key}; list price ${money(m.pin)} in / ${money(m.pout)} out per 1M tokens)`).join("\n");
-  const ask = `Today is ${today}. For each AI model below, search the web and write: what it is for (one sentence), when it was released, and the early consensus from independent reviewers and developers (not the vendor's own claims), in 2-3 plain sentences. Say how confident you are in the consensus (High, Medium or Low): Low when only vendor claims or one or two reviews exist. Also say which of these platforms offer it today, from vendor documentation: Azure AI Foundry, GitHub Copilot, AWS Bedrock, Gemini API or Vertex AI, OpenAI API, Claude API, Microsoft Copilot Studio. Finally, check Microsoft Learn's Copilot Studio "select agent model" page and list any model added or retired there in the last 7 days. Cite the pages you used.\n\nModels:\n${list}`;
+  const ask = `Today is ${today}. For each AI model below, search the web and write: what it is for (one sentence), when it was released, and the early consensus from independent reviewers and developers (not the vendor's own claims), in 2-3 plain sentences. Say how confident you are in the consensus (High, Medium or Low): Low when only vendor claims or one or two reviews exist. Also say which of these platforms offer it today, from vendor documentation: Microsoft Foundry, GitHub Copilot, AWS Bedrock, Gemini API or Vertex AI, OpenAI API, Claude API, Microsoft Copilot Studio. Finally, check Microsoft Learn's Copilot Studio "select agent model" page and list any model added or retired there in the last 7 days. Cite the pages you used.\n\nModels:\n${list}`;
   const stream = client.messages.stream({
     model: "claude-opus-5-5", max_tokens: 32000, output_config: { effort: "medium" },
     tools: [{ type: "web_search_20260318", name: "web_search", max_uses: 6 + 3 * models.length }],
@@ -263,7 +263,7 @@ slug: whats-new-in-ai-models
 topic: AI model updates
 order: 1
 tldr: ${d.tldr}
-description: Weekly update on new AI models, price changes, capability scores and which agent platforms (Copilot Studio, GitHub Copilot, Azure AI Foundry, AWS Bedrock, Vertex AI, Claude and OpenAI APIs) can use each one. As of ${longDate(d.date)}.
+description: Weekly update on new AI models, price changes, capability scores and which agent platforms (Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Vertex AI, Claude and OpenAI APIs) can use each one. As of ${longDate(d.date)}.
 dateModified: ${d.date}
 timeSpent: About 15 minutes of automated checks each week, plus a few minutes of human review
 timeBasis: estimate
@@ -289,7 +289,7 @@ Every week, after the Monday price and benchmark checks. The newest week is at t
 
 ### Which platforms does the update cover?
 
-Microsoft Copilot Studio, GitHub Copilot, Azure AI Foundry, AWS Bedrock, Google's Gemini API and Vertex AI, the Claude API and the OpenAI API: the same platforms as the [AI Agent ROI Calculator](/).
+Microsoft Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Google's Gemini API and Vertex AI, the Claude API and the OpenAI API: the same platforms as the [AI Agent ROI Calculator](/).
 
 ### Why isn't every new model added to the calculator?
 

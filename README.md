@@ -31,7 +31,7 @@ Rough, suggestive estimate of what building an agent takes. Pick the same 8 buil
 ## Platforms and how each is billed
 | Platform | Billing model in the calculator | Price confidence |
 |---|---|---|
-| Azure AI Foundry | Tokens for the chosen model + hosting | Medium (OpenAI rates used as proxy for Azure) |
+| Microsoft Foundry | Tokens for the chosen model + hosting | Medium (OpenAI rates used as proxy for Azure) |
 | Copilot Studio | Copilot Credits per action × $0.01; optional M365 Copilot waiver | Medium (credit rates High, $/credit third-party) |
 | GitHub Copilot | Seats ($19/$39) include equal AI credits; overage at model API rates | High |
 | Claude API | Tokens + hosting | High |
@@ -86,7 +86,7 @@ Test offline: `node scripts/update-pricing.mjs --dry-run --fixtures test/fixture
 
 ## Accessibility checks
 
-`node scripts/a11y-scan.mjs` scans every page in `site/` with axe-core (WCAG 2.2 AA + best practice) plus Chrome's two form-field checks (every field has an id or name; text fields have autocomplete), at desktop, phone and dark mode. Needs `npm i --no-save playwright axe-core`. It never fails a build. The weekly `Accessibility scan` workflow (Mondays after the price check) runs it and, only when it finds issues, opens a GitHub issue labeled `accessibility` and assigned to unowho13 asking yes or no on fixing them. It comments again only when findings change and closes the issue once a scan is clean. Calculator form fields need a `name` (or id) and `autocomplete="off"`; scrolling tables get a tab stop from a small script on each page.
+`node scripts/a11y-scan.mjs` scans every page in `site/` with axe-core (WCAG 2.2 AA + best practice) plus Chrome's two form-field checks (every field has an id or name; text fields have autocomplete), at desktop, phone and dark mode. Needs `npm i --no-save playwright axe-core`. `node scripts/lighthouse-scan.mjs` runs Lighthouse (mobile, median of 3) on every page of the live site and adds pages under target (performance 90, others 100) to the same report. Neither ever fails a build. The weekly `Accessibility and performance scan` workflow (Mondays after the price check) runs both and, only when it finds issues, opens a GitHub issue labeled `accessibility` and assigned to unowho13 asking yes or no on fixing them. It comments again only when findings change and closes the issue once a scan is clean. Calculator form fields need a `name` (or id) and `autocomplete="off"`; scrolling tables get a tab stop from a small script on each page.
 
 ## Insights posts
 

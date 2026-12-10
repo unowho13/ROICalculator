@@ -3,8 +3,8 @@ title: What's New in AI Models as of December 9, 2026
 slug: whats-new-in-ai-models
 topic: AI model updates
 order: 1
-tldr: First weekly edition. Google's Gemini 4 family (Neon, Hydrogen and Carbon) and Amazon's open-weight Ergo 1.0 are now in the calculator, and Google doubled Gemini 4 Carbon and Argon to $4 / $20 per million tokens on December 1. A platform audit found 25 places where a model the calculator lists was already offered on another tracked platform: Claude Fable 5.2 and OpenAI's GPT-6 family are now on Azure AI Foundry, AWS Bedrock and GitHub Copilot, and three older models have left GitHub Copilot.
-description: Weekly update on new AI models, price changes, capability scores and which agent platforms (Copilot Studio, GitHub Copilot, Azure AI Foundry, AWS Bedrock, Vertex AI, Claude and OpenAI APIs) can use each one. As of December 9, 2026.
+tldr: First weekly edition. Google's Gemini 4 family (Neon, Hydrogen and Carbon) and Amazon's open-weight Ergo 1.0 are now in the calculator, and Google doubled Gemini 4 Carbon and Argon to $4 / $20 per million tokens on December 1. A platform audit found 25 places where a model the calculator lists was already offered on another tracked platform: Claude Fable 5.2 and OpenAI's GPT-6 family are now on Microsoft Foundry, AWS Bedrock and GitHub Copilot, and three older models have left GitHub Copilot.
+description: Weekly update on new AI models, price changes, capability scores and which agent platforms (Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Vertex AI, Claude and OpenAI APIs) can use each one. As of December 9, 2026.
 dateModified: 2026-12-09
 timeSpent: About 15 minutes of automated checks each week, plus a few minutes of human review
 timeBasis: estimate
@@ -65,20 +65,20 @@ The calculator showed several models on fewer platforms than actually offer them
 
 | Model | Now available on | Retired from |
 |---|---|---|
-| Claude Fable 5.2 | Azure AI Foundry, GitHub Copilot, AWS Bedrock, Vertex AI | None |
+| Claude Fable 5.2 | Microsoft Foundry, GitHub Copilot, AWS Bedrock, Vertex AI | None |
 | Claude Opus 5.5 | Vertex AI | None |
 | Claude Sonnet 5.5 | Vertex AI | None |
 | Claude Haiku 5.5 | GitHub Copilot, Vertex AI | None |
-| GPT-6.2 Astra | Azure AI Foundry, GitHub Copilot, AWS Bedrock | None |
-| GPT-6.2 Sol | Azure AI Foundry, GitHub Copilot, AWS Bedrock | None |
-| GPT-6.1 Terra | Azure AI Foundry, GitHub Copilot, AWS Bedrock | None |
-| GPT-6 Luna | Azure AI Foundry, GitHub Copilot, AWS Bedrock | None |
+| GPT-6.2 Astra | Microsoft Foundry, GitHub Copilot, AWS Bedrock | None |
+| GPT-6.2 Sol | Microsoft Foundry, GitHub Copilot, AWS Bedrock | None |
+| GPT-6.1 Terra | Microsoft Foundry, GitHub Copilot, AWS Bedrock | None |
+| GPT-6 Luna | Microsoft Foundry, GitHub Copilot, AWS Bedrock | None |
 | GPT-6 Astra | AWS Bedrock, OpenAI API | None |
 | GPT-5.6 Terra | AWS Bedrock, OpenAI API | GitHub Copilot (Nov 16) |
 | GPT-5.4 mini | OpenAI API | GitHub Copilot (Oct 19) |
 | Gemini 3.5 Flash | None | GitHub Copilot (Oct 2) |
 
-GPT-5.6 Sol is also on OpenAI's API and AWS Bedrock, but at $5 / $30 rather than the $4 / $20 that GitHub Copilot and Azure charge, so the calculator keeps it on GitHub Copilot and Azure AI Foundry only.
+GPT-5.6 Sol is also on OpenAI's API and AWS Bedrock, but at $5 / $30 rather than the $4 / $20 that GitHub Copilot and Azure charge, so the calculator keeps it on GitHub Copilot and Microsoft Foundry only.
 
 **Copilot Studio.** Copilot Studio bills in credits, so the model doesn't change the calculator's estimate. Its [model list](https://learn.microsoft.com/microsoft-copilot-studio/authoring-select-agent-model) now offers GPT-6 Luna (quick response and think deeper) as generally available, and GPT Chat Latest (November 2026) is the default. Claude Opus 4.8 is the newest Claude model there. Claude Sonnet 4.6 retires on January 15, 2027, with GPT-6 Luna Think deeper as its replacement.
 
@@ -96,7 +96,7 @@ Every week, after the Monday price and benchmark checks. The newest week is at t
 
 ### Which platforms does the update cover?
 
-Microsoft Copilot Studio, GitHub Copilot, Azure AI Foundry, AWS Bedrock, Google's Gemini API and Vertex AI, the Claude API and the OpenAI API: the same platforms as the [AI Agent ROI Calculator](/).
+Microsoft Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Google's Gemini API and Vertex AI, the Claude API and the OpenAI API: the same platforms as the [AI Agent ROI Calculator](/).
 
 ### Why isn't every new model added to the calculator?
 
