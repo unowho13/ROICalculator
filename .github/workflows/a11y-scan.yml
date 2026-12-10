@@ -20,7 +20,7 @@ jobs:
     if: ${{ inputs.test_notify }}
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/github-script@v8
+      - uses: actions/github-script@v9
         with:
           script: |
             const { owner, repo } = context.repo;
@@ -48,7 +48,7 @@ jobs:
         run: node scripts/lighthouse-scan.mjs
       - name: Notify Joel if there are issues
         continue-on-error: true
-        uses: actions/github-script@v8
+        uses: actions/github-script@v9
         with:
           script: |
             const fs = require("fs");
