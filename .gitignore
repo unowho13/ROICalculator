@@ -4,6 +4,5 @@ node_modules/
 artifact.html
 __pycache__/
 site/sitemap.xml
-agents/*/build/
 a11y-report.json
 a11y-report.md
