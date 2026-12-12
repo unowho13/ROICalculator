@@ -383,6 +383,21 @@ const locMult = id => (LOCS.find(l => l[0] === id) || LOCS[0])[2];
 const suggest = (role, loc) => Math.round(roleOf(role).rate * locMult(loc) / 5) * 5;
 
 let team = [], last = {};
+// Scenario mode for the site assistant (v2, 2026-12-12): the visitor's current estimate, computed here, plus one
+// what-if (the whole team full time). Numbers and fixed ids only; the assistant explains them, never recalculates.
+window.aacContext = function(){
+  const L = last, r2 = v => Math.round(v * 100) / 100;
+  if (!L.fte || !(L.hours > 0)) return null;
+  const cur = {hours: r2(L.hours), blendedRate: r2(L.blended), buildCost: r2(L.cost), weeks: r2(L.weeks), weeklyCost: r2(L.wk),
+    teamSize: team.length, fte: r2(L.fte)};
+  if (!L.own) { cur.costLow = r2(L.cost * .7); cur.costHigh = r2(L.cost * 1.4); }
+  const alts = [];
+  if (L.fte < team.length - 1e-9) {
+    const wkFull = team.reduce((s, m) => s + m.rate * 40, 0), weeksFull = L.hours / (40 * team.length);
+    alts.push({kind: "full_time_team", weeks: r2(weeksFull), weeklyCost: r2(wkFull), buildCost: r2(L.hours * wkFull / 40 / team.length)});
+  }
+  return {page: "project", buildTypes: TYPES.filter(t => t.on).map(t => t.id), current: cur, alternatives: alts};
+};
 const addRow = (role = "aieng", loc = "us", pct = 100) => team.push({role, loc, pct, name:"", custom:"", rate:suggest(role, loc), edited:false});
 
 $("types").innerHTML = TYPES.map((t, i) => `<tr id="tr-${t.id}"><td class="act-name"><b>${esc(t.name)}</b><small>${esc(t.desc)}</small></td>

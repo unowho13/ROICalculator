@@ -38,12 +38,23 @@
   panel.id = "aa-panel"; panel.hidden = true; panel.setAttribute("aria-label", "AI-Powered Site Assistant");
   panel.innerHTML = `<div id="aa-head"><span>AI-Powered Site Assistant</span><button id="aa-close" type="button" aria-label="Close">×</button></div>
 <div id="aa-log" aria-live="polite"></div>
-<p class="aa-note">Answers come only from this site's content and are planning estimates, not advice. Text only: no files. Please don't enter personal information. <a href="/#about">Privacy</a></p>
+<p class="aa-note">Answers come only from this site's content and are planning estimates, not advice. Text only: no files. Please don't enter personal information.<span id="aa-ctx-note" hidden> Your calculator numbers are sent with each question and not stored.</span> <a href="/#about">Privacy</a></p>
 <form id="aa-form"><label for="aa-in" class="visually-hidden" style="position:absolute;left:-9999px">Your question</label>
 <textarea id="aa-in" maxlength="${MAX}" placeholder="Ask about the calculators, prices or Insights"></textarea>
 <button id="aa-send" type="submit">Send</button></form><div id="aa-ts"></div>`;
   document.body.append(btn, panel);
   const $ = id => document.getElementById(id);
+
+  // Scenario mode (v2): calculator pages expose window.aacContext(), the visitor's current numbers and what-if
+  // alternatives computed by the page. Only numbers and fixed ids are sent; the endpoint refuses anything else.
+  const ctx = () => { try { return typeof window.aacContext === "function" ? window.aacContext() : null; } catch (e) { return null; } };
+  const ROI = location.pathname === "/" || /\/index\.html$/.test(location.pathname);
+  const HELP = typeof window.aacContext !== "function" && !ROI && !/\/project\.html$/.test(location.pathname) ? null
+    : /\/project\.html$/.test(location.pathname)
+      ? { intro: "I can see your estimate on this page. Ask about your build cost, team or how to finish sooner.", ph: "Ask about your estimate" }
+      : { intro: "I can see your numbers on this page. Ask about your ROI, a cheaper model or platform, or how to cut costs.", ph: "Ask about your results, models or costs" };
+  if (HELP) { $("aa-in").placeholder = HELP.ph; $("aa-ctx-note").hidden = false; }
+  let greeted = false;
 
   function add(cls, text, links) {
     const d = document.createElement("div"); d.className = cls; d.textContent = text;
@@ -86,7 +97,10 @@
 
   function toggle(open) {
     panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
-    if (open) { loadTurnstile(); $("aa-in").focus(); } else btn.focus();
+    if (open) {
+      if (HELP && !greeted) { add("aa-a", HELP.intro); greeted = true; }
+      loadTurnstile(); $("aa-in").focus();
+    } else btn.focus();
   }
   btn.addEventListener("click", () => toggle(panel.hidden));
   $("aa-close").addEventListener("click", () => toggle(false));
@@ -102,7 +116,7 @@
       const t = await token();
       if (!t) { add("aa-a", "Sorry, I couldn't check that you're a visitor and not a bot. Please try again."); return; }
       const r = await fetch(env.api, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
-        body: JSON.stringify({ question: q, chatId, turnstileToken: t }) });
+        body: JSON.stringify(Object.assign({ question: q, chatId, turnstileToken: t }, (c => c ? { context: c } : {})(ctx()))) });
       const d = await r.json().catch(() => ({}));
       if (d.answer) add("aa-a", d.answer, d.links);
       else if (r.status === 403) add("aa-a", "Sorry, I couldn't check that you're a visitor and not a bot. Please reload the page and try again.");
