@@ -3,7 +3,7 @@
 // only links to this site are made clickable. Appears only where an endpoint is configured.
 (() => {
   const ENVS = {
-    prod: { api: "", siteKey: "" },   // filled in at go-live (build step 6)
+    prod: { api: "https://func-agents-prod-eus2-001.azurewebsites.net/api/chat", siteKey: "0x4AAAAAAGsuUkqy8fgLXV3t" },
     dev:  { api: "https://func-agents-dev-eus2-001-eebwd7exgec9gnbv.eastus2-01.azurewebsites.net/api/chat", siteKey: "0x4AAAAAAGsePK4bBaCDDmFs" },   // dev endpoint + Turnstile widget agents-dev (public key)
   };
   const host = location.hostname;
