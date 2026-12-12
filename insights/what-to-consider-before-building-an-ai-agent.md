@@ -5,7 +5,7 @@ topic: Working with AI agents
 order: 2
 tldr: Most of the cost and risk of an AI agent is decided before anyone builds it: what it is for, which data it may see, what it accepts and produces, what it can do, how much it may spend and how you will know it works. Settle those in writing first. The requirement teams skip most is the input and output boundary: if an agent doesn't need files, it should not accept them, analyze them or create them, because every file adds tokens to pay for and data to protect.
 description: A pre-build checklist for any AI agent: business goal and value, data sources, input and output boundaries (file uploads and file creation), tools and permissions, security, cost caps, evaluations, dev-to-prod releases and operations, with links to free ROI and project cost calculators.
-dateModified: 2026-12-10
+dateModified: 2026-12-12
 timeSpent: About 2 to 4 hours of planning for a small agent, before any build work
 timeBasis: estimate
 techStack: AI Agent ROI Calculator, AI Project Cost Calculator, an agent config file in the repository, a test question set, Microsoft Foundry Agent Service (example), Copilot Studio (comparison)
@@ -122,6 +122,8 @@ Automated grading by a second model helps, as described in [Using multiple AI mo
 
 Treat the agent like any other software. Keep its model, instructions, data sources, boundaries and limits in a config file in the repository, so every change is a reviewed pull request. Run each change in a development environment against the test set before it reaches users, then promote the same version to production with an approval. Keep previous versions so rollback is one step. Separate environments, ideally in separate subscriptions, also stop a test run from using up the model quota that production needs, as explained in [Organizing Azure resources at scale](/insights/organizing-azure-resources-at-scale/).
 
+Decide how the cloud resources will be built, too. If there is more than one environment, the resources will live more than about a month, someone else will review or rebuild them, or permissions and secrets are involved, define them as infrastructure as code (such as Bicep or Terraform) from the first resource, not halfway through. With AI writing the templates the extra effort is small, and you get repeatable rebuilds, permission changes reviewed in a pull request and drift you can see. Use the portal only for a single resource or a throwaway test, and download the template it offers. [Building a public AI assistant for this site](/insights/ai-built-public-site-assistant-agent/) shows what switching halfway cost.
+
 Plan for model retirements too. Every model has an end date, so decide now how a replacement will be chosen and tested, and what happens if nothing passes in time.
 
 ## Who runs the agent after launch?
@@ -158,6 +160,10 @@ Choose the cheapest model that meets your quality floor, limit question and answ
 ### How many test questions does an AI agent need?
 
 For a small agent, 50 to 100 real questions with expected answers, including safety questions for off-topic requests, hand-offs, prompt injection and file requests. Every safety question should pass, and the rest should stay above an agreed floor.
+
+### Should an AI agent be built with infrastructure as code?
+
+Yes, in most real projects. Use it when there is more than one environment, the agent will live more than about a month, permissions or secrets are involved, or someone else will review or rebuild it. Keep the portal for single resources and throwaway tests.
 
 ### How long does planning an AI agent take?
 
