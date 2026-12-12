@@ -26,7 +26,7 @@
 .aa-a a{color:#1d4ed8}
 .aa-note{font-size:12.5px;color:#475569;padding:0 12px 6px}
 #aa-form{display:flex;gap:6px;padding:8px 12px 12px;border-top:1px solid #e2e8f0}
-#aa-in{flex:1;resize:none;height:44px;border:1px solid #94a3b8;border-radius:8px;padding:6px 8px;font:inherit}
+#aa-in{flex:1;resize:none;height:64px;border:1px solid #94a3b8;border-radius:8px;padding:6px 8px;font:inherit}
 #aa-send{background:#1d4ed8;color:#fff;border:0;border-radius:8px;padding:0 14px;font-weight:600;cursor:pointer}
 #aa-send:disabled{background:#94a3b8;cursor:default}`;
   const style = document.createElement("style"); style.textContent = css; document.head.appendChild(style);
@@ -65,7 +65,7 @@
     window.onAaTurnstile = () => {
       widget = turnstile.render("#aa-ts", { sitekey: env.siteKey, action: "assistant", execution: "execute", appearance: "interaction-only",
         callback: t => { if (pending) { pending.resolve(t); pending = null; } },
-        "error-callback": () => { if (pending) { pending.resolve(""); pending = null; } } });
+        "error-callback": code => { console.warn("Turnstile error", code); if (pending) { pending.resolve(""); pending = null; } return true; } });
     };
     const s = document.createElement("script"); s.id = "aa-ts-js"; s.async = true; s.defer = true;
     s.src = "https://challenges.cloudflare.com/turnstile/v0/api.js?render=explicit&onload=onAaTurnstile";
@@ -73,8 +73,13 @@
   }
   function token() {
     return new Promise(resolve => {
-      if (!window.turnstile || widget === undefined) return resolve("");
-      pending = { resolve }; turnstile.reset(widget); turnstile.execute(widget);
+      let waited = 0;
+      const go = () => {
+        // The script loads when the panel opens; give it up to 5 seconds if the first question is quick.
+        if (!window.turnstile || widget === undefined) { if ((waited += 200) > 5000) return resolve(""); return setTimeout(go, 200); }
+        pending = { resolve }; turnstile.reset(widget); turnstile.execute(widget);
+      };
+      go();
       setTimeout(() => { if (pending) { pending.resolve(""); pending = null; } }, 15000);
     });
   }
