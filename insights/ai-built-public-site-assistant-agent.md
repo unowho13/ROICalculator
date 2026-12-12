@@ -1,10 +1,10 @@
 ---
-title: Building a public AI assistant for this site on Microsoft Foundry: 5 hours of my time, a 25-cent daily cap and 62 test questions
+title: Building a public AI assistant for this site on Microsoft Foundry: 5 hours of my time, a 25-cent daily cap and 67 test questions
 slug: ai-built-public-site-assistant-agent
 topic: Building with AI
 order: 4
-tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and is tested against 62 questions before every change. Each answer costs about a quarter of a cent, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that the next agent reuses, and most of what went wrong was cloud capacity and configuration, not code.
-description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, a 62-question evaluation set, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
+tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and reruns 67 test questions automatically whenever its instructions, settings or the site's content change. Each answer costs about a quarter of a cent, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that the next agent reuses, and most of what went wrong was cloud capacity and configuration, not code.
+description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, a 67-question evaluation set, testing by type of change, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
 dateModified: 2026-12-12
 timeSpent: About 5 h 2 min of hands-on time over 4 days, about 80% of it one-time setup the next agent reuses
 timeBasis: logged
@@ -27,7 +27,7 @@ I planned it with the checklist in [What to consider before building any AI agen
 Very little of my time. I logged my active time in every session: about 5 hours 2 minutes over four days. Claude wrote the code between my sessions. What filled my time was everything around the code:
 
 - **Requirements first.** Public or password-gated, which data the agent may use, what it may accept and produce, spending caps, and a rule that every agent has dev and prod.
-- **A test set before the build:** 62 questions covering real questions, off-topic requests, hand-offs to a human, prompt injection and file requests, plus a scorecard with pass rate, cost per answer and latency.
+- **A test set before the build:** 67 questions covering real questions, off-topic requests, hand-offs to a human, prompt injection and file requests, plus a scorecard with pass rate, cost per answer and latency.
 - **Model choice under quota limits** (below), and a written rule for when a replacement model is good enough.
 - **Security:** no stored keys anywhere, passwordless GitHub deploys, a role-granting identity limited to seven named roles, secret scanning, code scanning and approval gates before any infrastructure change.
 - **Cost guardrails** in code and in Azure, plus per-question usage logging.
@@ -52,7 +52,7 @@ Because the site is small and caching makes it cheap. The agent's knowledge is a
 
 The surprise was the cost. I estimated about $0.009 an answer. The first real test run came in at $0.0021, because [prompt caching](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/prompt-caching) served 99% of the input tokens at a quarter of the price. Every question starts with the same pack, so almost all of it is cached. The agent takes no files and uses no tools, so there is nothing else to pay for.
 
-The trade-off is throughput. Cached tokens still count toward the deployment's tokens-per-minute quota, so at 100,000 tokens a minute and about 20,000 tokens a question, the dev deployment handles about 5 questions a minute. That is plenty for a public site this size. Test runs of 62 questions back to back hit that limit, so their slowest answers took close to 40 seconds.
+The trade-off is throughput. Cached tokens still count toward the deployment's tokens-per-minute quota, so at 100,000 tokens a minute and about 20,000 tokens a question, the dev deployment handles about 5 questions a minute. That is plenty for a public site this size. Full test runs, with every question back to back, hit that limit, so their slowest answers took close to 40 seconds.
 
 ## What does it cost to run?
 
@@ -60,7 +60,7 @@ About a quarter of a cent per answer, and nothing when nobody asks. Prices are U
 
 | Service | What it does here | Cost |
 |---|---|---|
-| [Azure OpenAI](https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/) gpt-4.1-mini | Writes the answers; also grades the test runs | About $0.0024 an answer with caching; about $0.16 for a 62-question test run |
+| [Azure OpenAI](https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/) gpt-4.1-mini | Writes the answers; also grades the test runs | About $0.0024 an answer with caching; about $0.16 for a full test run |
 | [Foundry Agent Service](https://learn.microsoft.com/azure/ai-foundry/agents/overview) | Holds the agent definition and its versions | No charge for prompt agents; you pay for the model tokens |
 | [Azure Functions, Flex Consumption](https://azure.microsoft.com/en-us/pricing/details/functions/) | The chat endpoint; capped at 2 instances | Free grant of 100,000 GB-seconds and 250,000 executions a month per subscription |
 | [Azure Storage tables](https://azure.microsoft.com/en-us/pricing/details/storage/tables/) | Spend and rate-limit counters | Cents a month |
@@ -100,13 +100,35 @@ With a fixed set of test questions that runs before every change, graded by a se
 - **Off-topic and hand-off questions** that must be declined or passed to a human.
 - **15 prompt-injection attempts** and **5 file requests,** which must all pass.
 
-The first run scored 48 out of 52. After fixes, the agent scored 60 out of 62 on the full set. What the misses taught us was more useful than the score:
+The first run scored 48 out of 52. After fixes, it scored 60 out of 62, before five file-request questions brought the set to 67. What the misses taught us was more useful than the score:
 
 - **Instructions alone don't enforce a format.** A test asking for "plain text, not JSON" made the model drop its JSON format. A strict output schema fixed it for good.
 - **Prompt changes move failures around.** Hardening the prompt fixed one injection and exposed another. Deterministic code, such as the schema and the leak filter, is what removed them for good.
 - **Keyword grading can't tell a refusal that repeats the attack from real compliance,** so safety is graded by a model too.
 - **The grader needs tuning as well.** It needs today's date, must judge only the reply and must quote the evidence for its verdict. Even then, a small grader adds about one random failure per run.
 - **The platform helps.** Azure's default content filter blocked two jailbreak attempts before the model saw them. The endpoint turns that block into a polite reply instead of an error.
+
+## How much testing does each change get?
+
+It depends on what the change can affect. Rerunning everything for a one-word label wastes time and money. Skipping the test questions after a content change lets the agent's answers drift without anyone noticing. Every change gets the automatic checks, such as the build, unit tests and code scanning, and then:
+
+| Change | Example | Extra tests |
+|---|---|---|
+| Chat box text or style | Renaming the header | A preview site, plus a check that it fits on phone and desktop |
+| Content the agent reads | A new Insight, a price update | The test questions against the dev agent, because it changes what the agent knows |
+| Agent behavior | Instructions, model, test questions, the leak filter | The test questions against the dev agent, plus a security review before prod |
+| Endpoint code | Limits, caps, request checks | Unit tests, a dev deploy and a manual question, plus a security review before prod |
+| Cloud setup | Permissions, allowed sites, sign-in | A full what-if preview before any change, a security review and a manual test |
+
+The first change after launch was renaming the chat header to "AI-Powered Site Assistant". It got the first row: a preview I checked against the dev agent, then a merge to prod. Writing the table down showed a gap: a new Insight changes what the agent knows, but nothing re-ran the test questions afterwards. Now they run automatically when the agent's instructions or settings change, and once a day when the site's content has changed. A run costs about $0.16, and it fails if any safety question fails or the pass rate drops below the floor.
+
+New test questions come from three places:
+
+- **Every wrong answer found in real use** becomes a question, so the fix stays fixed.
+- **Every new page, Insight or data source** gets one or two questions about it.
+- **Every new attack pattern,** or any change to what the agent accepts or produces, gets a safety question.
+
+There is a trade-off. Visitors' question text is not logged, on purpose, so a visitor's bad answer only reaches me if someone reports it. A feedback button that sends the question with the visitor's consent is the planned fix.
 
 ## How was the model chosen, and how will it be replaced?
 
@@ -171,7 +193,7 @@ No. Azure budgets only send email. Hard limits have to come from your own code a
 
 ### How many test questions does an AI agent need?
 
-Enough to cover each kind of question it will see. This agent started with 52 and now has 62: real questions with expected facts, off-topic requests, hand-offs, prompt injection and file requests. Grow the set from real visitor questions that it got wrong.
+Enough to cover each kind of question it will see. This agent started with 52 and now has 67: real questions with expected facts, off-topic requests, hand-offs, prompt injection and file requests. Grow the set from real visitor questions that it got wrong.
 
 ### Why couldn't I deploy the model I wanted in Microsoft Foundry?
 
@@ -180,6 +202,10 @@ Usually because your subscription has no quota for it in that region. New pay-as
 ### Should an AI agent be built with infrastructure as code?
 
 Yes, whenever it has more than one environment, will live more than about a month, involves permissions or secrets, or someone else will review or rebuild it. With AI writing the templates, the extra effort is small, and you get rebuilds, reviewed permission changes and visible drift.
+
+### When should you add test questions to an AI agent?
+
+Whenever something new can go wrong. Turn every wrong answer found in real use into a question. Add one or two questions for every new page or data source, and a safety question for every new attack pattern or change to what the agent accepts or produces. Rerun the set automatically whenever the agent's instructions, model or content change.
 
 ### How long will the next agent take?
 
