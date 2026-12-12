@@ -35,8 +35,8 @@
   btn.id = "aa-btn"; btn.type = "button"; btn.textContent = "Ask about this site";
   btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "aa-panel");
   const panel = document.createElement("section");
-  panel.id = "aa-panel"; panel.hidden = true; panel.setAttribute("aria-label", "Site assistant");
-  panel.innerHTML = `<div id="aa-head"><span>Site assistant</span><button id="aa-close" type="button" aria-label="Close">×</button></div>
+  panel.id = "aa-panel"; panel.hidden = true; panel.setAttribute("aria-label", "AI-Powered Site Assistant");
+  panel.innerHTML = `<div id="aa-head"><span>AI-Powered Site Assistant</span><button id="aa-close" type="button" aria-label="Close">×</button></div>
 <div id="aa-log" aria-live="polite"></div>
 <p class="aa-note">Answers come only from this site's content and are planning estimates, not advice. Text only: no files. Please don't enter personal information. <a href="/#about">Privacy</a></p>
 <form id="aa-form"><label for="aa-in" class="visually-hidden" style="position:absolute;left:-9999px">Your question</label>
