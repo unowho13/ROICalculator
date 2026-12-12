@@ -100,15 +100,18 @@
     $("aa-send").disabled = true; add("aa-q", q); $("aa-in").value = "";
     try {
       const t = await token();
-      if (!t) throw new Error("check");
+      if (!t) { add("aa-a", "Sorry, I couldn't check that you're a visitor and not a bot. Please try again."); return; }
       const r = await fetch(env.api, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
         body: JSON.stringify({ question: q, chatId, turnstileToken: t }) });
       const d = await r.json().catch(() => ({}));
       if (d.answer) add("aa-a", d.answer, d.links);
+      else if (r.status === 403) add("aa-a", "Sorry, I couldn't check that you're a visitor and not a bot. Please reload the page and try again.");
       else if (r.status === 429) add("aa-a", "You've reached the question limit for now. The FAQ on each calculator page covers the most common questions.");
       else add("aa-a", "Sorry, I couldn't answer that just now. Please try again in a minute.");
     } catch (err) {
-      add("aa-a", "Sorry, I couldn't check that you're a visitor and not a bot. Please try again.");
+      // Network or CORS failure: the request never got an answer.
+      console.warn("Site assistant request failed", err && err.name);
+      add("aa-a", "Sorry, I couldn't reach the assistant just now. Please try again in a minute.");
     } finally { $("aa-send").disabled = false; }
   });
 })();
