@@ -324,7 +324,7 @@ warning   = total hours over 5,000 are flagged as larger than a single agent bui
     <div><a class="btn primary" href="ai-project-cost-calculator.xlsx" download="AI-Project-Cost-Calculator.xlsx" data-umami-event="Project workbook download">Download the Excel workbook (.xlsx)</a></div>
   </section>
   </main>
-  <footer>AI Project Cost Calculator 1.4 · part of the AI Agent ROI Calculator 1.8 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page</footer>
+  <footer>AI Project Cost Calculator 1.5 · part of the AI Agent ROI Calculator 1.8 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page</footer>
 </div>
 <div id="report"></div>
 
@@ -440,6 +440,8 @@ $("preset").onclick = () => {
 $("team").addEventListener("change", e => { if (e.target.dataset.k === "rate" && +e.target.value < 0) { e.target.value = 0; } });
 $("useown").onchange = () => { $("ownhours").disabled = !$("useown").checked; if ($("useown").checked) $("ownhours").focus(); calc(); };
 
+// Duration to one decimal so team weekly cost × weeks ties out to build cost (rounding up hid that)
+const fmtWk = w => w > 0 && w < .1 ? "0.1" : w.toFixed(1);
 function calc(){
   const on = TYPES.filter(t => t.on).map(t => ({t, h: t.h}));
   TYPES.forEach(t => $("tr-" + t.id).classList.toggle("off", !t.on));
@@ -463,12 +465,13 @@ function calc(){
   $("o-range").textContent = own ? `Your figure · suggested ${fmtH(sugg)}` : on.length ? `Range ${fmtH(sugg * .7)} to ${fmtH(sugg * 1.4)}` : "Turn on a build type";
   $("o-cost").textContent = ready(fte) ? fmt$(cost) : "—";
   $("o-cost-sub").textContent = !fte ? "Add at least one team member" : !(hours > 0) ? noHours : own ? "your hours × blended rate" : `Range ${fmt$(cost * .7)} to ${fmt$(cost * 1.4)}`;
-  $("o-weeks").textContent = ready(fte) ? (weeks < 1 ? "<1" : Math.ceil(weeks)) + " wks" : "—";
-  const months = Math.ceil(weeks) / 4.33; // from the weeks shown, so "5 wks" never reads as "less than a month"
+  $("o-weeks").textContent = ready(fte) ? fmtWk(weeks) + " wks" : "—";
+  const months = +fmtWk(weeks) / 4.33; // from the weeks shown, so the tile and its sub-line agree
   $("o-weeks-sub").textContent = !ready(fte) ? "" : months < 1 ? "less than a month at current staffing" : `about ${Math.round(months)} month${Math.round(months) > 1 ? "s" : ""} at current staffing`;
   $("o-rate").textContent = fte ? fmt$(blended) + "/hr" : "—";
   $("o-week").textContent = fmt$(wk);
-  $("o-week-sub").textContent = fmt$(wk * 4.33) + " a month";
+  // Shows how weekly cost ties to build cost: weekly × exact weeks = cost (duration is no longer rounded up to whole weeks)
+  $("o-week-sub").textContent = ready(fte) ? `× ${fmtWk(weeks)} wks ≈ ${fmt$(cost)} build cost` : fmt$(wk * 4.33) + " a month";
 
   const max = Math.max(...PHASES.map(p => p.share));
   $("phases").innerHTML = PHASES.map(p => `<div class="bar-row"><span>${esc(p.name)}</span><div class="track"><div class="fill" style="width:${p.share / max * 100}%"></div></div><span class="v">${fmtH(hours * p.share)} h</span><span class="v">${fmt$(hours * p.share * blended)}</span></div>`).join("");
@@ -546,7 +549,7 @@ $("btn-text").onclick = () => {
   const L = last, lines = ["AI Project Cost estimate", ""];
   lines.push(`Estimated build cost: ${L.fte ? fmt$(L.cost) : "n/a"}${L.own || !L.fte ? "" : ` (range ${fmt$(L.cost * .7)} to ${fmt$(L.cost * 1.4)})`}`,
     `Hours: ${fmtH(L.hours)}${L.own ? " (own figure)" : ` (range ${fmtH(L.sugg * .7)} to ${fmtH(L.sugg * 1.4)})`}`,
-    `Estimated duration: ${L.fte ? Math.ceil(L.weeks) + " weeks" : "n/a"} · Team weekly cost: ${fmt$(L.wk)} · Blended rate: ${fmt$(L.blended)}/hr`, "",
+    `Estimated duration: ${L.fte ? fmtWk(L.weeks) + " weeks" : "n/a"} · Team weekly cost: ${fmt$(L.wk)} (× ${L.fte ? fmtWk(L.weeks) : 0} weeks ≈ build cost) · Blended rate: ${fmt$(L.blended)}/hr`, "",
     "BUILD (" + NOTE_FX + ")", ...onTypes().map(t => `- ${t.name}: ${CX.find(c => c[0] === t.cx)[1]}, ${t.h} base hours`),
     `- Project-wide factors: systems connected ${label("systems")} · ${label("approach")} · ${label("data")} · ${label("risk")} · ${label("exp")} · Contingency ${label("cont")}%`, "",
     "TEAM", ...team.map(m => `- ${roleName(m)}${m.name ? " (" + m.name + ")" : ""}, ${locName(m.loc)}: $${m.rate}/hr × ${m.pct}% = ${fmt$(m.rate * 40 * m.pct / 100)}/week`), "",
@@ -558,7 +561,7 @@ $("btn-pdf").onclick = async () => {
   let code = ""; try { code = await encodeState(); } catch {}
   const L = last, kpi = (k, v, sub) => `<div class="kpi"><span>${esc(k)}</span><b>${esc(v)}</b>${sub ? `<i>${esc(sub)}</i>` : ""}</div>`;
   $("report").innerHTML = `<h1>AI Project Cost estimate</h1><p class="meta">${esc(new Date().toLocaleDateString("en-US", {day:"numeric", month:"short", year:"numeric"}))} · ${esc(disclaimer)}</p>
-    <div class="kpis">${kpi("Estimated build cost", L.fte ? fmt$(L.cost) : "—", L.fte && !L.own ? `${fmt$(L.cost * .7)} to ${fmt$(L.cost * 1.4)}` : "")}${kpi("Hours", fmtH(L.hours))}${kpi("Estimated duration", L.fte ? Math.ceil(L.weeks) + " wks" : "—")}${kpi("Blended rate", fmt$(L.blended) + "/hr")}${kpi("Team weekly", fmt$(L.wk))}</div>
+    <div class="kpis">${kpi("Estimated build cost", L.fte ? fmt$(L.cost) : "—", L.fte && !L.own ? `${fmt$(L.cost * .7)} to ${fmt$(L.cost * 1.4)}` : "")}${kpi("Hours", fmtH(L.hours))}${kpi("Estimated duration", L.fte ? fmtWk(L.weeks) + " wks" : "—")}${kpi("Blended rate", fmt$(L.blended) + "/hr")}${kpi("Team weekly", fmt$(L.wk), L.fte ? `× ${fmtWk(L.weeks)} wks ≈ build cost` : "")}</div>
     <p class="small">${L.own ? "Hours entered by the user." : `Range: ${fmtH(L.sugg * .7)} to ${fmtH(L.sugg * 1.4)} hours, ${fmt$(L.cost * .7)} to ${fmt$(L.cost * 1.4)}.`} Estimated duration is based on overall team capacity and does not model role dependencies, approval delays or phase-by-phase scheduling.</p>
     <div class="cols"><div><h2>What will be built</h2><table><thead><tr><th>Build type</th><th>Complexity</th><th>Base hours</th></tr></thead><tbody>${onTypes().map(t => `<tr><td>${esc(t.name)}</td><td>${CX.find(c => c[0] === t.cx)[1]}</td><td>${t.h}</td></tr>`).join("")}</tbody></table>
       <h2>Effort factors (whole project)</h2><p class="small">${esc(NOTE_FX)}</p><table><tbody>${[["Systems connected", label("systems")], ["Build approach", label("approach")], ["Data readiness", label("data")], ["Audience and risk", label("risk")], ["AI experience", label("exp")], ["Contingency", label("cont") + "%"]].map(r => `<tr><td>${esc(r[0])}</td><td>${esc(r[1])}</td></tr>`).join("")}</tbody></table></div>
