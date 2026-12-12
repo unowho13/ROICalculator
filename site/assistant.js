@@ -4,7 +4,7 @@
 (() => {
   const ENVS = {
     prod: { api: "", siteKey: "" },   // filled in at go-live (build step 6)
-    dev:  { api: "", siteKey: "" },   // filled in after the dev endpoint exists (build step 4)
+    dev:  { api: "https://func-agents-dev-eus2-001-eebwd7exgec9gnbv.eastus2-01.azurewebsites.net/api/chat", siteKey: "0x4AAAAAAGsePK4bBaCDDmFs" },   // dev endpoint + Turnstile widget agents-dev (public key)
   };
   const host = location.hostname;
   const env = host === "applied-ai-center.com" || host === "www.applied-ai-center.com" ? ENVS.prod
@@ -38,7 +38,7 @@
   panel.id = "aa-panel"; panel.hidden = true; panel.setAttribute("aria-label", "Site assistant");
   panel.innerHTML = `<div id="aa-head"><span>Site assistant</span><button id="aa-close" type="button" aria-label="Close">×</button></div>
 <div id="aa-log" aria-live="polite"></div>
-<p class="aa-note">Answers come only from this site's content and are planning estimates, not advice. Text only: no files. Please don't enter personal information.</p>
+<p class="aa-note">Answers come only from this site's content and are planning estimates, not advice. Text only: no files. Please don't enter personal information. <a href="/#about">Privacy</a></p>
 <form id="aa-form"><label for="aa-in" class="visually-hidden" style="position:absolute;left:-9999px">Your question</label>
 <textarea id="aa-in" maxlength="${MAX}" placeholder="Ask about the calculators, prices or Insights"></textarea>
 <button id="aa-send" type="submit">Send</button></form><div id="aa-ts"></div>`;
