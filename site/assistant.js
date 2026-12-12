@@ -1,4 +1,5 @@
 // Site assistant chat widget (agent #1). Answers come only from this site's content.
+// Dev test preview (2026-12-12): this PR exists only to get a preview site for testing the dev assistant; close without merging.
 // Boundaries (Joel, 2026-12-10): text only, no upload control, no files; answers shown as plain text;
 // only links to this site are made clickable. Appears only where an endpoint is configured.
 (() => {
