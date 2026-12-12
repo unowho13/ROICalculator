@@ -22,7 +22,7 @@
 #aa-close{background:none;border:0;font-size:20px;cursor:pointer;color:#334155}
 #aa-log{overflow:auto;padding:10px 12px;flex:1;display:flex;flex-direction:column;gap:8px}
 .aa-q{align-self:flex-end;background:#dbeafe;border-radius:10px;padding:7px 10px;max-width:85%;white-space:pre-wrap}
-.aa-a{align-self:flex-start;background:#f1f5f9;border-radius:10px;padding:7px 10px;max-width:92%;white-space:pre-wrap}
+.aa-a{align-self:flex-start;background:#f1f5f9;border-radius:10px;padding:7px 10px;max-width:92%}.aa-a p{margin:0 0 6px}.aa-a p:last-of-type{margin-bottom:0}.aa-a ul{margin:0 0 6px;padding-left:18px}.aa-a li{margin:2px 0}
 .aa-a a{color:#1d4ed8}
 .aa-note{font-size:12.5px;color:#475569;padding:0 12px 6px}
 #aa-form{display:flex;gap:6px;padding:8px 12px 12px;border-top:1px solid #e2e8f0}
@@ -57,7 +57,21 @@
   let greeted = false;
 
   function add(cls, text, links) {
-    const d = document.createElement("div"); d.className = cls; d.textContent = text;
+    const d = document.createElement("div"); d.className = cls;
+    if (cls === "aa-a") {
+      // Plain text only: blank-line paragraphs and "- " bullet lines become <p>/<ul> via textContent (no HTML from the model).
+      let ul = null;
+      for (const line of String(text).split("\n")) {
+        const t = line.trim();
+        if (!t) { ul = null; continue; }
+        if (/^[-•*]\s+/.test(t)) {
+          if (!ul) { ul = document.createElement("ul"); d.appendChild(ul); }
+          const li = document.createElement("li"); li.textContent = t.replace(/^[-•*]\s+/, ""); ul.appendChild(li);
+        } else {
+          ul = null; const para = document.createElement("p"); para.textContent = t; d.appendChild(para);
+        }
+      }
+    } else { d.textContent = text; }
     for (const u of links || []) {
       try {
         const url = new URL(u);
