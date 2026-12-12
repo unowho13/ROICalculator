@@ -3,13 +3,13 @@ title: Building a public AI assistant for this site on Microsoft Foundry: 5 hour
 slug: ai-built-public-site-assistant-agent
 topic: Building with AI
 order: 4
-tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and reruns 67 test questions automatically whenever its instructions, settings or the site's content change. Each answer costs about a quarter of a cent, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that the next agent reuses, and most of what went wrong was cloud capacity and configuration, not code.
+tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and reruns 67 test questions automatically whenever its instructions, settings or the site's content change. Each answer costs about 0.4 cents, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that the next agent reuses, and most of what went wrong was cloud capacity and configuration, not code.
 description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, a 67-question evaluation set, testing by type of change, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
 dateModified: 2026-12-12
 timeSpent: About 5 h 2 min of hands-on time over 4 days, about 80% of it one-time setup the next agent reuses
 timeBasis: logged
 techStack: Claude Code, Microsoft Foundry Agent Service (prompt agent), Azure OpenAI gpt-4.1-mini, Azure Functions (Flex Consumption), Azure Storage tables, Azure Key Vault, Application Insights, Bicep, GitHub Actions with OIDC, Cloudflare Turnstile
-runningCost: About $0.0024 an answer; hard caps of $0.25 a day for this agent and $10 a month for all agents, plus a $5 budget alert
+runningCost: About $0.004 an answer; hard caps of $0.25 a day for this agent and $10 a month for all agents, plus a $5 budget alert
 skillLevel: Intermediate: comfortable clicking through the Azure portal from a checklist and reading a deployment preview
 takeawayPrompt: Build a public assistant for my website that answers only from the site's own content, as a Microsoft Foundry prompt agent defined in my repository, behind an Azure Functions endpoint and an invisible Cloudflare Turnstile check. Text in, short text out: no file uploads, no file creation, no tools, links only to my own site. Put hard spending caps in code (per day, per month across all agents, and a shutoff if nobody checks in for 90 days), plus per-chat and per-visitor limits, and log tokens, cost and topic per question but never the question text. Write a test set of real questions, off-topic and prompt-injection attempts, with a scorecard and a rule for when a model is good enough. Build dev and prod with Bicep run by GitHub Actions with no stored keys, show me a full what-if before every apply, and ask me your questions first.
 ---
@@ -48,19 +48,19 @@ About 80% of that was one-time platform setup: Foundry projects, the Functions a
 
 ## Why does the whole site fit in the prompt?
 
-Because the site is small and caching makes it cheap. The agent's knowledge is a pack built from the site's own pages, FAQs, Insights and current model prices, about 20,000 tokens. Each question sends the whole pack, and there is no search index to build or pay for. The build fails if the pack grows past a budget of 80,000 tokens, and that is the signal to move to retrieval, which is planned as a later agent.
+Because the site is small and caching makes it cheap. The agent's knowledge is a pack built from the site's own pages, FAQs, Insights and current model prices. It started at about 20,000 tokens and is now about 38,000, because every new Insight adds 3,000 to 5,000. Each question sends the whole pack, and there is no search index to build or pay for. The build fails if the pack grows past a budget of 80,000 tokens, and that is the signal to move to retrieval, which is planned as a later agent.
 
-The surprise was the cost. I estimated about $0.009 an answer. The first real test run came in at $0.0021, because [prompt caching](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/prompt-caching) served 99% of the input tokens at a quarter of the price. Every question starts with the same pack, so almost all of it is cached. The agent takes no files and uses no tools, so there is nothing else to pay for.
+The surprise was the cost. I estimated about $0.009 an answer. The first real test run came in at $0.0021, because [prompt caching](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/prompt-caching) served 99% of the input tokens at a quarter of the price. Every question starts with the same pack, so almost all of it is cached. As the pack grew, so did the cost: it is about $0.004 an answer now, still well under the first estimate. The agent takes no files and uses no tools, so there is nothing else to pay for.
 
-The trade-off is throughput. Cached tokens still count toward the deployment's tokens-per-minute quota, so at 100,000 tokens a minute and about 20,000 tokens a question, the dev deployment handles about 5 questions a minute. That is plenty for a public site this size. Full test runs, with every question back to back, hit that limit, so their slowest answers took close to 40 seconds.
+The trade-off is throughput. Cached tokens still count toward the deployment's tokens-per-minute quota, so at about 38,000 tokens a question, the dev deployment (100,000 tokens a minute) handles about 2 questions a minute and prod (50,000) about 1. That is enough while traffic is light, and it is the first limit to raise as traffic grows. Full test runs, with every question back to back, hit that limit, so their slowest answers took close to 40 seconds.
 
 ## What does it cost to run?
 
-About a quarter of a cent per answer, and nothing when nobody asks. Prices are US list prices as checked for this post; follow each link for the current figure.
+About 0.4 cents per answer, and nothing when nobody asks. Prices are US list prices as checked for this post; follow each link for the current figure.
 
 | Service | What it does here | Cost |
 |---|---|---|
-| [Azure OpenAI](https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/) gpt-4.1-mini | Writes the answers; also grades the test runs | About $0.0024 an answer with caching; about $0.16 for a full test run |
+| [Azure OpenAI](https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/) gpt-4.1-mini | Writes the answers; also grades the test runs | About $0.004 an answer with caching; about $0.16 for a full test run |
 | [Foundry Agent Service](https://learn.microsoft.com/azure/ai-foundry/agents/overview) | Holds the agent definition and its versions | No charge for prompt agents; you pay for the model tokens |
 | [Azure Functions, Flex Consumption](https://azure.microsoft.com/en-us/pricing/details/functions/) | The chat endpoint; capped at 2 instances | Free grant of 100,000 GB-seconds and 250,000 executions a month per subscription |
 | [Azure Storage tables](https://azure.microsoft.com/en-us/pricing/details/storage/tables/) | Spend and rate-limit counters | Cents a month |
@@ -69,7 +69,7 @@ About a quarter of a cent per answer, and nothing when nobody asks. Prices are U
 | [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) | Invisible bot check | Free |
 | [GitHub](https://github.com/pricing) | Code, tests, deploys, approvals | Free for a public repository |
 
-At $0.0024 an answer, the $0.25 daily cap allows about 100 answers a day. All of the test runs for this build, including the ones that tuned the grading, cost a few dollars in total.
+At about $0.004 an answer, the $0.25 daily cap allows about 60 answers a day. All of the test runs for this build, including the ones that tuned the grading, cost a few dollars in total.
 
 ## What stops a forgotten agent from running up a bill?
 
@@ -181,11 +181,11 @@ The starter prompt is in the Applied AI Highlights box at the top of this page. 
 
 ### How much does a website AI assistant cost to run?
 
-This one costs about $0.0024 an answer with gpt-4.1-mini, because prompt caching serves 99% of the site content at a quarter of the price. Hosting sits inside free allowances. Hard caps in code stop it at $0.25 a day and $10 a month for all agents, whatever the traffic.
+This one costs about $0.004 an answer with gpt-4.1-mini, because prompt caching serves 99% of the site content at a quarter of the price. Hosting sits inside free allowances. Hard caps in code stop it at $0.25 a day and $10 a month for all agents, whatever the traffic.
 
 ### Can you put a whole website in an AI agent's prompt?
 
-Yes, if the site is small. This one is about 20,000 tokens, and caching makes repeating it cheap. Set a token budget, and move to retrieval (searching an index for the relevant pages) when the content outgrows it.
+Yes, if the site is small. This one is about 38,000 tokens, and caching makes repeating it cheap. Set a token budget, and move to retrieval (searching an index for the relevant pages) when the content outgrows it.
 
 ### Does an Azure budget stop an AI agent from spending?
 
