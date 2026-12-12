@@ -215,9 +215,9 @@ bar(pc, 3, "G", "I", "Estimate")
 tiles = [
  ("Estimated build cost", '=IF(OR(FTE=0,Hours<=0),"—",Cost)', USD, f'=IF(FTE=0,"Add at least one team member",IF(Hours<=0,IF($H$11="Yes","Enter your hours","Turn on a build type"),IF($H$11="Yes","your hours × blended rate","Range "&TEXT(Cost*{LO},"$#,##0")&" to "&TEXT(Cost*{HI},"$#,##0"))))'),
  ('=IF($H$11="Yes","Your hours","Suggested hours")', '=IF(Hours<=0,"—",Hours)', HRS, '=IF($H$11="Yes","Your figure · suggested "&TEXT(Sugg,"#,##0"),IF(Types_On=0,"Turn on a build type","Range "&TEXT(Range_Lo,"#,##0")&" to "&TEXT(Range_Hi,"#,##0")))'),
- ("Estimated duration", '=IF(OR(FTE=0,Hours<=0),"—",IF(Weeks<1,"<1",ROUNDUP(Weeks,0))&" wks")', None, f'=IF(OR(FTE=0,Hours<=0),"",IF(ROUNDUP(Weeks,0)/{WPM}<1,"less than a month at current staffing","about "&ROUND(ROUNDUP(Weeks,0)/{WPM},0)&" month"&IF(ROUND(ROUNDUP(Weeks,0)/{WPM},0)>1,"s","")&" at current staffing"))'),
+ ("Estimated duration", '=IF(OR(FTE=0,Hours<=0),"—",TEXT(MAX(ROUND(Weeks,1),0.1),"0.0")&" wks")', None, f'=IF(OR(FTE=0,Hours<=0),"",IF(MAX(ROUND(Weeks,1),0.1)/{WPM}<1,"less than a month at current staffing","about "&ROUND(MAX(ROUND(Weeks,1),0.1)/{WPM},0)&" month"&IF(ROUND(MAX(ROUND(Weeks,1),0.1)/{WPM},0)>1,"s","")&" at current staffing"))'),
  ("Blended rate", '=IF(FTE=0,"—",TEXT(Blended,"$#,##0")&"/hr")', None, ""),
- ("Team weekly cost", f"={WEEKLY}", USD, f'=TEXT({WEEKLY}*{WPM},"$#,##0")&" a month"'),
+ ("Team weekly cost", f"={WEEKLY}", USD, f'=IF(OR(FTE=0,Hours<=0),TEXT({WEEKLY}*{WPM},"$#,##0")&" a month","× "&TEXT(MAX(ROUND(Weeks,1),0.1),"0.0")&" wks ≈ "&TEXT(Cost,"$#,##0")&" build cost")'),
 ]
 for i, (l, v, fmt, sub) in enumerate(tiles):
     r = 4 + i

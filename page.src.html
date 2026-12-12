@@ -1800,7 +1800,7 @@ function applyProjectBuild(){
   const mo = +d.weeks > 0 ? Math.max(1, Math.ceil(+d.weeks / 4.33)) : 0;
   if (mo) $("duration").value = mo;
   const n = $("build-from-project"); n.hidden = false;
-  n.textContent = `From the AI Project Cost Calculator: ${Math.round(+d.hours || 0).toLocaleString("en-US")} hours at a blended $${Math.round(+d.rate || 0)}/hr${mo ? `, about ${Math.ceil(+d.weeks)} weeks, so project duration is set to ${mo} month${mo > 1 ? "s" : ""}` : ""}. It is a starting point, not a quote; adjust any of it below.`;
+  n.textContent = `From the AI Project Cost Calculator: ${Math.round(+d.hours || 0).toLocaleString("en-US")} hours at a blended $${Math.round(+d.rate || 0)}/hr${mo ? `, about ${(+d.weeks).toFixed(1)} weeks, so project duration is set to ${mo} month${mo > 1 ? "s" : ""}` : ""}. It is a starting point, not a quote; adjust any of it below.`;
   return d.weeks > 0 ? "dur" : true;
 }
 document.querySelector('a[href="#how-calculated"]').addEventListener("click", () => { $("how-calculated").open = true; });
