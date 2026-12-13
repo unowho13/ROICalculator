@@ -4,7 +4,7 @@ slug: ai-built-public-site-assistant-agent
 topic: Building with AI
 order: 4
 tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and reruns 81 test questions automatically whenever its instructions, settings or the site's content change. Each answer costs about 0.4 cents, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that the next agent reuses, and most of what went wrong was cloud capacity and configuration, not code.
-description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, an 81-question evaluation set, testing by type of change, an agent checklist grid, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
+description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, an 81-question evaluation set, testing by type of change, how it covers every stage, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
 dateModified: 2026-12-13
 timeSpent: About 5 h 2 min of hands-on time over 4 days, about 80% of it one-time setup the next agent reuses
 timeBasis: logged
@@ -165,26 +165,7 @@ One lesson from the first preview: it showed only resource names. Switching it t
 
 ## What should every AI agent cover at every stage?
 
-Every requirement carries through every stage. Every agent should consider the following concerns, from a small internal helper to a public assistant like this one. A prototype can cover each one lightly, but none of them can be skipped. When I sketched this build as stages, everything in the first column showed up again in every other column: security is an identity design at build time, attack questions in testing, an approval gate at deploy and a rerun of those questions on a schedule. So the useful picture is a grid. Each concern is a row, and each cell says what it looks like at that stage. A good test of any agent plan is to fill in the grid and look for empty cells.
-
-{.grid}
-| Concern | Build | Test | Deploy | Ongoing |
-|---|---|---|---|---|
-| Infrastructure | Infrastructure as code for every environment | Preview every change before it runs | A human approves each production change | Regular drift check |
-| Security and identity | Its own identity per environment, least privilege, no stored keys | Safety questions that must all pass | Approval gate before production, and a filter on every reply | Safety questions rerun on every test run |
-| Included content | Only the data the agent needs, with a size budget | Answers graded against expected facts | Knowledge rebuilt from its source on deploy | Content changes trigger tests, then a deploy |
-| Excluded content | No uploads, file output or tools unless required | Off-topic and file-request questions | Request shape and size enforced in code | The same questions on every run |
-| Data privacy and retention | Decide what is logged and for how long; no personal data unless needed | Check that logs hold only what was agreed | Privacy notice and retention settings in production | Periodic review of logs and retention |
-| Model and cost | Model chosen by a quality floor, quota and cost per answer | Cost per answer and per test run | Hard spending caps in code, plus budget alerts | Actual cost in every report, and a shutoff if nobody checks in |
-| Performance | Token budget and quota sized for the load | Pass rate and response time | Capacity sized for expected traffic | Score and response-time trend |
-| Automation | Every pull request builds and tests | A full test run on every agent change | A merge deploys dev; production needs one approval | Scheduled tests and checks |
-| Observability | One log line per request: tokens, cost and topic | Every test reply recorded | Alerts on errors and traffic spikes | Usage totals reviewed |
-| Human hand-off | Topics the agent must pass to a person, and where they go | Hand-off questions | The hand-off path works in production | Unanswered questions become test questions |
-| Rollback and incidents | Versioned releases and a written runbook | Rollback and kill switch rehearsed | Any earlier version redeployed in minutes | Each incident becomes a test question |
-| Model lifecycle | The model's retirement date recorded | Replacements tested on the same questions | A model swap is a reviewed change plus one approval | An alert well before retirement |
-| Abuse protection | Bot check and origin check | Prompt-injection questions | Per-user and daily limits, plus a kill switch | Traffic-spike alert |
-
-The same grid closes [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/), which covers the decisions behind each row. For this agent, the rows map to the sections of this post: the caps and the kill switch, the input and output boundaries, the test questions, the model rules, infrastructure as code and the incident runbook below.
+Every requirement carries through every stage. Security, for example, is an identity design at build time, attack questions in testing, an approval gate at deploy and a rerun of those questions on a schedule. The full 13-row checklist grid, with what each concern needs at build, test, deploy and in ongoing checks, is in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/#how-do-these-requirements-carry-through-every-stage). This agent fills in every cell. The rows map to the sections of this post: the caps and the kill switch, the input and output boundaries, the test questions, the model rules, infrastructure as code and the incident runbook below.
 
 ## What happens when something goes wrong?
 
@@ -229,10 +210,6 @@ No. Azure budgets only send email. Hard limits have to come from your own code a
 ### How many test questions does an AI agent need?
 
 Enough to cover each kind of question it will see. This agent started with 52 and now has 81: real questions with expected facts, off-topic requests, hand-offs, prompt injection, file requests and questions about a visitor's own calculator numbers. Grow the set from real visitor questions that it got wrong.
-
-### What should every AI agent plan cover?
-
-The same concerns at every stage: infrastructure, security and identity, included content, excluded content, data privacy and retention, model and cost, performance, automation, observability, human hand-off, rollback and incidents, model lifecycle and abuse protection. Each needs something at build time, in testing, at deploy and in ongoing checks. Fill in that grid for your agent and look for empty cells.
 
 ### Why couldn't I deploy the model I wanted in Microsoft Foundry?
 
