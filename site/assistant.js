@@ -22,7 +22,7 @@
 #aa-close{background:none;border:0;font-size:20px;cursor:pointer;color:#334155}
 #aa-log{overflow:auto;padding:10px 12px;flex:1;display:flex;flex-direction:column;gap:8px}
 .aa-q{align-self:flex-end;background:#dbeafe;border-radius:10px;padding:7px 10px;max-width:85%;white-space:pre-wrap}
-.aa-a{align-self:flex-start;background:#f1f5f9;border-radius:10px;padding:7px 10px;max-width:92%}.aa-a p{margin:0 0 6px}.aa-a p:last-of-type{margin-bottom:0}.aa-a ul{margin:0 0 6px;padding-left:18px}.aa-a li{margin:2px 0}
+.aa-a{align-self:flex-start;background:#f1f5f9;border-radius:10px;padding:7px 10px;max-width:92%}.aa-a p{margin:0 0 6px}.aa-a p:last-of-type{margin-bottom:0}.aa-a ul{margin:0 0 6px;padding-left:18px}.aa-a li{margin:2px 0}.aa-thinking{color:#475569;font-style:italic}.aa-dots{display:inline-flex;gap:3px;margin-left:5px}.aa-dots i{width:5px;height:5px;border-radius:50%;background:#475569;animation:aa-b 1.2s infinite ease-in-out}.aa-dots i:nth-child(2){animation-delay:.2s}.aa-dots i:nth-child(3){animation-delay:.4s}@keyframes aa-b{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}@media (prefers-reduced-motion:reduce){.aa-dots i{animation:none;opacity:.6}}
 .aa-a a{color:#1d4ed8}
 .aa-note{font-size:12.5px;color:#475569;padding:0 12px 6px}
 #aa-form{display:flex;gap:6px;padding:8px 12px 12px;border-top:1px solid #e2e8f0}
@@ -56,7 +56,17 @@
   if (HELP) { $("aa-in").placeholder = HELP.ph; $("aa-ctx-note").hidden = false; }
   let greeted = false;
 
+  // **bold** becomes <strong>; everything else stays text (textContent only, never HTML from the model).
+  function rich(el, t) {
+    String(t).split(/\*\*/).forEach((part, i) => {
+      if (!part) return;
+      if (i % 2) { const b = document.createElement("strong"); b.textContent = part; el.appendChild(b); }
+      else el.appendChild(document.createTextNode(part));
+    });
+  }
+
   function add(cls, text, links) {
+    const th = $("aa-thinking"); if (th) th.remove();
     const d = document.createElement("div"); d.className = cls;
     if (cls === "aa-a") {
       // Plain text only: blank-line paragraphs and "- " bullet lines become <p>/<ul> via textContent (no HTML from the model).
@@ -66,9 +76,9 @@
         if (!t) { ul = null; continue; }
         if (/^[-•*]\s+/.test(t)) {
           if (!ul) { ul = document.createElement("ul"); d.appendChild(ul); }
-          const li = document.createElement("li"); li.textContent = t.replace(/^[-•*]\s+/, ""); ul.appendChild(li);
+          const li = document.createElement("li"); rich(li, t.replace(/^[-•*]\s+/, "")); ul.appendChild(li);
         } else {
-          ul = null; const para = document.createElement("p"); para.textContent = t; d.appendChild(para);
+          ul = null; const para = document.createElement("p"); rich(para, t); d.appendChild(para);
         }
       }
     } else { d.textContent = text; }
@@ -126,6 +136,10 @@
     const q = $("aa-in").value.trim().slice(0, MAX);
     if (!q) return;
     $("aa-send").disabled = true; add("aa-q", q); $("aa-in").value = "";
+    const th = document.createElement("div"); th.id = "aa-thinking"; th.className = "aa-a aa-thinking";
+    th.setAttribute("role", "status"); th.textContent = "Thinking"; const dots = document.createElement("span"); dots.className = "aa-dots";
+    dots.setAttribute("aria-hidden", "true"); for (let i = 0; i < 3; i++) dots.appendChild(document.createElement("i"));
+    th.appendChild(dots); $("aa-log").appendChild(th); $("aa-log").scrollTop = $("aa-log").scrollHeight;
     try {
       const t = await token();
       if (!t) { add("aa-a", "Sorry, I couldn't check that you're a visitor and not a bot. Please try again."); return; }
@@ -140,6 +154,6 @@
       // Network or CORS failure: the request never got an answer.
       console.warn("Site assistant request failed", err && err.name);
       add("aa-a", "Sorry, I couldn't reach the assistant just now. Please try again in a minute.");
-    } finally { $("aa-send").disabled = false; }
+    } finally { const th2 = $("aa-thinking"); if (th2) th2.remove(); $("aa-send").disabled = false; }
   });
 })();
