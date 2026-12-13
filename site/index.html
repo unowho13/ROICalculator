@@ -1832,6 +1832,15 @@ window.aacContext = function(){
     if (!B2.missing.length && B2.monthly < S.monthly && (!best || B2.monthly < best.S.monthly)) best = {x, S: B2};
   });
   if (best) alts.push({kind: "cheapest_platform", platform: best.x.id, model: modelId(best.x.id, best.S.m), ...sum(best.S), monthlySavings: r2(S.monthly - best.S.monthly)});
+  // Same agent with every action's monthly volume changed, so "what if usage grows 50%?" gets calculator numbers.
+  const vols = ACTIONS.map(a => a.vol);
+  try {
+    for (const pct of [-50, 50, 100]) {
+      ACTIONS.forEach((a, i) => { a.vol = vols[i] * (1 + pct / 100); });
+      const V = scenario(pid, p, pk);
+      alts.push({kind: "volume_change", volumeChangePct: pct, interactionsPerMonth: r2(V.vol), ...sum(V), monthlyValue: r2(V.value)});
+    }
+  } finally { ACTIONS.forEach((a, i) => { a.vol = vols[i]; }); }
   return {page: "roi", platform: pid, model: modelId(pid, pk.m), mode: state.mode === "outcome" ? "outcome" : "time",
     actions: ACTIONS.filter(a => a.on).map(a => a.id),
     current: {...sum(S), monthlyValue: r2(S.value), build: r2(S.build), npvRisk: r2(S.npvRisk), horizonMonths: p.horizon, interactionsPerMonth: r2(S.vol)},
