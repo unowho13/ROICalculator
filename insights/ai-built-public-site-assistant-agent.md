@@ -174,6 +174,7 @@ There is a written runbook, and the first steps are each one click:
 - **Stop it.** A kill-switch workflow turns the agent off in seconds, with no portal visit. An infrastructure run resets app settings, so it also turns the agent back on, and the runbook says to check the switch after one.
 - **Roll back.** Every deploy can target any earlier commit, and the agent's versions in Foundry never change once published. Going back to a known good version takes about 4 minutes. It needs the full commit ID, because a short one fails.
 - **Get told.** Two email alerts cover more than 5 failed requests in 15 minutes and more than 300 requests in an hour. They cost about $0.10 a month each.
+- **Know it can answer.** A health check confirms the endpoint has its settings, its Key Vault secret, storage and the agent, without a model call. Every deploy ends with it and fails if the endpoint can't answer, and an hourly check of prod opens an issue after two failures in a row. Both are free.
 - **Learn from it.** Each incident becomes a test question, so the same failure can't return unnoticed.
 
 Both the kill switch and the rollback were rehearsed in dev before going live.
@@ -184,6 +185,7 @@ Both the kill switch and the rollback were rehearsed in dev before going live.
 - **The catalog shows models you can't deploy.** Zero quota looks the same as available until you try to deploy.
 - **The Functions host handles CORS itself on Flex Consumption,** and its allowed-origins list did not match a wildcard for preview sites. Only the exact preview address worked.
 - **Some resource names are global.** The first prod storage name was already taken by someone else somewhere in Azure, and so the deployment failed before creating anything.
+- **An infrastructure deploy replaces every app setting.** Bicep writes the Function app's whole settings list, so the settings the code deploy adds disappear. Prod answered every question with an error after an infrastructure change until the code was redeployed. Now every infrastructure run triggers a code deploy for the same environment, and the deploy's health check proves the endpoint works.
 - **Foundry accepts one change at a time per account.** Creating the project and the model deployment in parallel failed until one was made to wait for the other.
 - **Turnstile's invisible mode needs a privacy notice.** Cloudflare requires the site's privacy policy to link its Turnstile privacy addendum.
 - **Approval gates on a private repository need a paid GitHub plan.** I made the agents repository public instead: it holds no secrets, and it doubles as proof of the work.
@@ -222,6 +224,10 @@ Yes, whenever it has more than one environment, will live more than about a mont
 ### When should you add test questions to an AI agent?
 
 Whenever something new can go wrong. Turn every wrong answer found in real use into a question. Add one or two questions for every new page or data source, and a safety question for every new attack pattern or change to what the agent accepts or produces. Rerun the set automatically whenever the agent's instructions, model or content change.
+
+### Should a person test an AI agent after every deploy?
+
+Not to see whether it is up. That check has a clear pass or fail, so automate it: a health check at the end of every deploy and on a schedule, with an alert when it fails. Keep people for judgment, such as whether answers read well and new features feel right, and for a periodic hands-on re-baseline, because what the AI builds can drift from what you meant.
 
 ### How long will the next agent take?
 
