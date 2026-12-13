@@ -184,7 +184,7 @@ Every requirement carries through every stage. Every agent should consider the f
 | Model lifecycle | The model's retirement date recorded | Replacements tested on the same questions | A model swap is a reviewed change plus one approval | An alert well before retirement |
 | Abuse protection | Bot check and origin check | Prompt-injection questions | Per-user and daily limits, plus a kill switch | Traffic-spike alert |
 
-For this agent, the rows map to the sections of this post: the caps and the kill switch, the input and output boundaries, the test questions, the model rules, infrastructure as code and the incident runbook below.
+The same grid closes [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/), which covers the decisions behind each row. For this agent, the rows map to the sections of this post: the caps and the kill switch, the input and output boundaries, the test questions, the model rules, infrastructure as code and the incident runbook below.
 
 ## What happens when something goes wrong?
 

@@ -4,8 +4,8 @@ slug: what-to-consider-before-building-an-ai-agent
 topic: Working with AI agents
 order: 2
 tldr: Most of the cost and risk of an AI agent is decided before anyone builds it: what it is for, which data it may see, what it accepts and produces, what it can do, how much it may spend and how you will know it works. Settle those in writing first. The requirement teams skip most is the input and output boundary: if an agent doesn't need files, it should not accept them, analyze them or create them, because every file adds tokens to pay for and data to protect.
-description: A pre-build checklist for any AI agent: business goal and value, data sources, input and output boundaries (file uploads and file creation), tools and permissions, security, cost caps, evaluations, dev-to-prod releases and operations, with links to free ROI and project cost calculators.
-dateModified: 2026-12-12
+description: A pre-build checklist for any AI agent: business goal and value, data sources, input and output boundaries (file uploads and file creation), tools and permissions, security, cost caps, evaluations, dev-to-prod releases, operations, a stage-by-stage agent checklist grid, with links to free ROI and project cost calculators.
+dateModified: 2026-12-13
 timeSpent: About 2 to 4 hours of planning for a small agent, before any build work
 timeBasis: estimate
 techStack: AI Agent ROI Calculator, AI Project Cost Calculator, an agent config file in the repository, a test question set, Microsoft Foundry Agent Service (example), Copilot Studio (comparison)
@@ -135,6 +135,29 @@ Name the owner and agree on:
 - **Retention.** How long conversations and logs are kept, and where.
 - **Review.** A regular check of quality, cost and model availability, and a date to decide whether the agent is still worth running.
 
+## How do these requirements carry through every stage?
+
+The checklist above is settled before the build, but none of it is finished there. Every requirement carries through every stage. Security, for example, is an identity design at build time, a set of attack questions in testing, an approval gate at deploy and a rerun of those questions on a schedule. Every agent should consider the following concerns at each stage. A prototype can cover each one lightly, but none of them should be skipped. Fill in the grid for your own agent and look for empty cells.
+
+{.grid}
+| Concern | Build | Test | Deploy | Ongoing |
+|---|---|---|---|---|
+| Infrastructure | Infrastructure as code for every environment | Preview every change before it runs | A human approves each production change | Regular drift check |
+| Security and identity | Its own identity per environment, least privilege, no stored keys | Safety questions that must all pass | Approval gate before production, and a filter on every reply | Safety questions rerun on every test run |
+| Included content | Only the data the agent needs, with a size budget | Answers graded against expected facts | Knowledge rebuilt from its source on deploy | Content changes trigger tests, then a deploy |
+| Excluded content | No uploads, file output or tools unless required | Off-topic and file-request questions | Request shape and size enforced in code | The same questions on every run |
+| Data privacy and retention | Decide what is logged and for how long; no personal data unless needed | Check that logs hold only what was agreed | Privacy notice and retention settings in production | Periodic review of logs and retention |
+| Model and cost | Model chosen by a quality floor, quota and cost per answer | Cost per answer and per test run | Hard spending caps in code, plus budget alerts | Actual cost in every report, and a shutoff if nobody checks in |
+| Performance | Token budget and quota sized for the load | Pass rate and response time | Capacity sized for expected traffic | Score and response-time trend |
+| Automation | Every pull request builds and tests | A full test run on every agent change | A merge deploys dev; production needs one approval | Scheduled tests and checks |
+| Observability | One log line per request: tokens, cost and topic | Every test reply recorded | Alerts on errors and traffic spikes | Usage totals reviewed |
+| Human hand-off | Topics the agent must pass to a person, and where they go | Hand-off questions | The hand-off path works in production | Unanswered questions become test questions |
+| Rollback and incidents | Versioned releases and a written runbook | Rollback and kill switch rehearsed | Any earlier version redeployed in minutes | Each incident becomes a test question |
+| Model lifecycle | The model's retirement date recorded | Replacements tested on the same questions | A model swap is a reviewed change plus one approval | An alert well before retirement |
+| Abuse protection | Bot check and origin check | Prompt-injection questions | Per-user and daily limits, plus a kill switch | Traffic-spike alert |
+
+[Building a public AI assistant for this site](/insights/ai-built-public-site-assistant-agent/#what-should-every-ai-agent-cover-at-every-stage) shows how one agent filled in every cell, including the incident runbook, the rollback and the alerts.
+
 ## Frequently asked questions
 
 ### What should you decide before building an AI agent?
@@ -164,6 +187,10 @@ For a small agent, 50 to 100 real questions with expected answers, including saf
 ### Should an AI agent be built with infrastructure as code?
 
 Yes, in most real projects. Use it when there is more than one environment, the agent will live more than about a month, permissions or secrets are involved, or someone else will review or rebuild it. Keep the portal for single resources and throwaway tests.
+
+### Which concerns carry through every stage of an AI agent?
+
+Thirteen: infrastructure, security and identity, included content, excluded content, data privacy and retention, model and cost, performance, automation, observability, human hand-off, rollback and incidents, model lifecycle and abuse protection. Each needs something at build time, in testing, at deploy and in ongoing checks.
 
 ### How long does planning an AI agent take?
 
