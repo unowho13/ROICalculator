@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Azure portal vs CLI vs Bicep: three ways to do the same thing, and when to use each | Insights</title>
+<meta name="description" content="A plain-English guide to the Azure portal, Azure CLI, Azure Cloud Shell, Bash vs PowerShell, Microsoft Graph via az rest, and Bicep infrastructure as code, with when to use each, using a real security audit as the worked example.">
+<link rel="canonical" href="https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f5f78">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Applied AI Center">
+<meta property="og:title" content="Azure portal vs CLI vs Bicep: three ways to do the same thing, and when to use each | Insights">
+<meta property="og:description" content="A plain-English guide to the Azure portal, Azure CLI, Azure Cloud Shell, Bash vs PowerShell, Microsoft Graph via az rest, and Bicep infrastructure as code, with when to use each, using a real security audit as the worked example.">
+<meta property="og:url" content="https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/">
+<meta property="og:image" content="https://applied-ai-center.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://applied-ai-center.com/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Azure portal vs CLI vs Bicep: three ways to do the same thing, and when to use each", "description": "A plain-English guide to the Azure portal, Azure CLI, Azure Cloud Shell, Bash vs PowerShell, Microsoft Graph via az rest, and Bicep infrastructure as code, with when to use each, using a real security audit as the worked example.", "abstract": "The Azure portal is clicking, the Azure CLI is the same actions typed as commands, and Bicep is a file that declares the end state you want Azure to match. Use the portal to look around and for one-off settings, the CLI for repeatable checks and quick reads, and Bicep for anything you build more than once or need to review before it changes. Azure Cloud Shell gives you the CLI in the browser, already signed in, with nothing to install.", "url": "https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/", "mainEntityOfPage": "https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/", "image": "https://applied-ai-center.com/og-image.png", "inLanguage": "en", "author": {"@type": "Person", "name": "Joel Hill", "url": "https://applied-ai-center.com/"}, "publisher": {"@type": "Person", "name": "Joel Hill", "url": "https://applied-ai-center.com/"}, "articleSection": "Building with AI", "dateModified": "2026-12-13", "keywords": ["Azure portal", "Azure Cloud Shell", "Azure CLI", "Azure PowerShell", "Microsoft Graph", "Bicep", "GitHub Actions"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://applied-ai-center.com/"}, {"@type": "ListItem", "position": 2, "name": "Insights", "item": "https://applied-ai-center.com/insights/"}, {"@type": "ListItem", "position": 3, "name": "Azure portal vs CLI vs Bicep: three ways to do the same thing, and when to use each", "item": "https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "url": "https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/#faq", "mainEntity": [{"@type": "Question", "name": "What is the difference between the Azure portal and the Azure CLI?", "acceptedAnswer": {"@type": "Answer", "text": "The portal is the website you click through. The CLI is a command-line tool that performs the same actions as typed commands. The CLI is better for anything you want to repeat, script or record, and the portal is better for exploring and for one-off settings."}}, {"@type": "Question", "name": "What is Bicep in Azure?", "acceptedAnswer": {"@type": "Answer", "text": "Bicep is Microsoft's language for infrastructure as code. You write a file that describes the Azure resources you want, and Azure creates or updates resources to match it. Running the same file again changes nothing if Azure already matches it."}}, {"@type": "Question", "name": "Is Azure Cloud Shell free?", "acceptedAnswer": {"@type": "Answer", "text": "Using Cloud Shell is free. If you choose to keep files between sessions, it stores them in an Azure storage account in your subscription, which costs a few cents a month. You can also use it without storage, but your files are lost when the session ends."}}, {"@type": "Question", "name": "Should I learn Bash or PowerShell for Azure?", "acceptedAnswer": {"@type": "Answer", "text": "Either works, and Cloud Shell offers both. Bash with the az command matches most online examples. PowerShell suits people who already use it on Windows. Choose the one you can read well enough to check what a script does before you run it."}}, {"@type": "Question", "name": "Why does az rest return access denied for some Microsoft Graph requests?", "acceptedAnswer": {"@type": "Answer", "text": "The Azure CLI signs in with a fixed set of permissions that does not include every Graph permission. Reads such as security defaults or Conditional Access policies need permissions it does not carry. Check those in the Microsoft Entra admin center, or use the Microsoft Graph PowerShell module."}}, {"@type": "Question", "name": "What does Bicep what-if do?", "acceptedAnswer": {"@type": "Answer", "text": "It shows every resource a Bicep deployment would create, modify or delete, without changing anything. Read it before every deployment and compare it with what you expected. A surprise delete or modify is the signal to stop."}}]}</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" data-domains="applied-ai-center.com,www.applied-ai-center.com,proud-sand-0d8d5250f.5.azurestaticapps.net"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+:root{--bg:#f3f5f7;--panel:#fff;--ink:#15202b;--ink-2:#56636f;--line:#dde3e9;--accent:#0f5f78;--accent-soft:#e1eff3;
+--f-display:"Manrope",system-ui,sans-serif;--f-body:"IBM Plex Sans",system-ui,sans-serif;--f-mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1419;--panel:#161e25;--ink:#e8edf1;--ink-2:#97a4af;--line:#27323c;--accent:#5fb6d1;--accent-soft:#16303a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-body);padding:28px 16px 48px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25}
+h1{font-size:clamp(26px,4.4vw,36px);letter-spacing:-.02em;margin:4px 0 0}
+h2{font-size:21px;margin:34px 0 8px;scroll-margin-top:12px} h3{font-size:16.5px;margin:22px 0 4px;scroll-margin-top:12px}
+p{margin:10px 0} a{color:var(--accent)} li{margin:4px 0}
+.eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.byline{color:var(--ink-2);font-size:14px;margin:6px 0 0}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{font:600 13px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink-2);background:var(--panel)}
+.nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.nav a:hover{border-color:var(--accent);color:var(--accent)}
+.nav a[aria-current]:hover{color:var(--panel)}
+article,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px clamp(16px,4vw,34px)}
+.tldr{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:16px 0 6px}
+.tldr b{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
+.tldr p{margin:0}
+.toc{font-size:14px;color:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:14px 0}
+.toc ol{margin:6px 0 0;padding-left:20px} .toc li{margin:2px 0}
+.tablewrap{overflow-x:auto;margin:14px 0}.tablewrap:focus-visible,.formula:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+table.grid{min-width:640px;font-size:13.5px;border:1px solid var(--line)}table.grid th{background:var(--accent-soft);color:var(--ink);font-weight:600}
+table.grid td:first-child{font-weight:600;color:var(--ink);width:17%}table.grid tbody tr:nth-child(even){background:var(--bg)}
+.tag-co{display:inline-block;font:600 10.5px/1.5 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:#7a4300;background:#fbeccd;border:1px solid #e3b25c;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.tag-co{color:#f3c46a;background:#33260e;border-color:#7a5a1e}}
+code{font:13.5px var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:4px}
+.note{font-size:14px;color:var(--ink-2)}
+figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
+#faq~h3{border-top:1px solid var(--line);padding-top:14px}
+.list h2{font-size:13px;font-family:var(--f-mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 6px}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item h3{margin:0 0 4px;font-size:18px} .item h3 a{text-decoration:none} .item h3 a:hover{text-decoration:underline}
+.item p{margin:0;color:var(--ink-2)}
+footer{font-size:12.5px;color:var(--ink-2)}
+.highlights{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:14px 16px;margin:14px 0}
+.highlights h2{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.highlights dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0}
+.highlights .wide{grid-column:1/-1}
+.highlights dt{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.highlights dd{margin:2px 0 0;font-size:14.5px}
+.basis{font:500 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.basis-logged{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chips{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{margin:0;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.prompt{margin-top:12px;background:var(--bg);border-radius:6px;padding:10px 12px}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prompt b{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.prompt p{margin:6px 0 0;font:13.5px/1.6 var(--f-mono)}
+.copy{font:600 12px var(--f-body);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--accent);cursor:pointer}
+.copy:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav" aria-label="Site"><a href="/">AI Agent ROI Calculator</a><a href="/project.html">AI Project Cost Calculator</a><a href="/insights/" aria-current="page">Insights</a><a href="/contact.html">Contact</a></nav>
+<main id="main">
+<article>
+<div class="eyebrow">Insights · Building with AI</div>
+<h1>Azure portal vs CLI vs Bicep: three ways to do the same thing, and when to use each</h1>
+<p class="byline">By Joel Hill</p>
+<div class="tldr" role="note"><b>TL;DR</b><p>The Azure portal is clicking, the Azure CLI is the same actions typed as commands, and Bicep is a file that declares the end state you want Azure to match. Use the portal to look around and for one-off settings, the CLI for repeatable checks and quick reads, and Bicep for anything you build more than once or need to review before it changes. Azure Cloud Shell gives you the CLI in the browser, already signed in, with nothing to install.</p></div>
+<aside class="highlights" aria-labelledby="applied-ai-highlights">
+<h2 id="applied-ai-highlights">Applied AI Highlights</h2>
+<dl>
+<div><dt>Time spent</dt><dd>About 10 minutes to read; no build time <span class="basis basis-estimate">Estimate</span></dd></div>
+<div><dt>Running cost</dt><dd>$0: the portal, CLI and Bicep are free; Cloud Shell may create a small storage account if you choose to keep files between sessions</dd></div>
+<div><dt>Skill level</dt><dd>Beginner: you have signed in to the Azure portal at least once</dd></div>
+<div class="wide"><dt>Tech stack</dt><dd><ul class="chips"><li>Azure portal</li><li>Azure Cloud Shell</li><li>Azure CLI</li><li>Azure PowerShell</li><li>Microsoft Graph</li><li>Bicep</li><li>GitHub Actions</li></ul></dd></div>
+</dl>
+<div class="prompt"><div class="prompt-head"><b>Takeaway prompt</b><button type="button" class="copy" hidden>Copy</button></div>
+<p>I am new to managing Azure from the command line. For the task I describe next, tell me whether it is best done in the portal, with Azure CLI commands in Cloud Shell, or as a Bicep file, and why. If it is a check, write it as read-only CLI commands with a comment above each one saying what it reads and why it matters. If it creates or changes resources I will build more than once, write it as Bicep, give me the what-if command to preview it, and tell me what the preview should show before I run it for real. Explain every command in plain English, and never mix reads and changes in the same script.</p></div>
+</aside>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#what-are-the-portal-the-cli-and-bicep">What are the portal, the CLI and Bicep?</a></li><li><a href="#what-is-azure-cloud-shell">What is Azure Cloud Shell?</a></li><li><a href="#should-you-use-bash-or-powershell">Should you use Bash or PowerShell?</a></li><li><a href="#what-is-az-rest-and-when-do-you-need-microsoft-graph">What is az rest, and when do you need Microsoft Graph?</a></li><li><a href="#when-should-you-use-each-one">When should you use each one?</a></li><li><a href="#how-did-all-three-work-together-in-a-real-audit">How did all three work together in a real audit?</a></li><li><a href="#why-preview-with-what-if-before-deploying-bicep">Why preview with what-if before deploying Bicep?</a></li><li><a href="#who-should-run-bicep-you-or-a-pipeline">Who should run Bicep: you or a pipeline?</a></li><li><a href="#faq">Frequently asked questions</a></li></ol></nav>
+<h2 id="what-are-the-portal-the-cli-and-bicep">What are the portal, the CLI and Bicep?</h2>
+<p>They are three ways to do the same work in Azure:</p>
+<div class="tablewrap"><table class="grid"><thead><tr><th scope="col">Tool</th><th scope="col">What it is</th><th scope="col">Feels like</th></tr></thead><tbody><tr><td><a href="https://portal.azure.com" rel="noopener">Azure portal</a></td><td>The website: menus, forms and buttons</td><td>Clicking through settings</td></tr><tr><td><a href="https://learn.microsoft.com/cli/azure/" rel="noopener">Azure CLI</a> (<code>az</code>)</td><td>A command-line tool that does what the portal does</td><td>Typing <code>az role assignment list</code> instead of opening the Access control page</td></tr><tr><td><a href="https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview" rel="noopener">Bicep</a></td><td>A file that describes the resources you want and their settings</td><td>Writing down the end state and letting Azure make it so</td></tr></tbody></table></div>
+<p>The portal and the CLI are instructions: do this, then that. Bicep is a declaration: this is what should exist. Run the same Bicep file twice and the second run changes nothing, because Azure already matches it. That makes Bicep reviewable in a pull request and repeatable across development and production.</p>
+<h2 id="what-is-azure-cloud-shell">What is Azure Cloud Shell?</h2>
+<p><a href="https://learn.microsoft.com/azure/cloud-shell/overview" rel="noopener">Cloud Shell</a> is a small Linux machine that Microsoft runs for you, opened from the <code>&gt;_</code> icon at the top of the portal. It is already signed in as you, and the Azure CLI, Bicep, PowerShell, Git and common tools are installed. Nothing goes on your own computer. It also has an upload and download button, which is how you get a script in and a results file out.</p>
+<p>Because it is signed in as you, every command runs with your permissions. A read-only script is safe to run as an admin. A script that changes things deserves the same care as clicking the buttons yourself.</p>
+<h2 id="should-you-use-bash-or-powershell">Should you use Bash or PowerShell?</h2>
+<p>Either. Cloud Shell offers both. They are two command languages that can drive the same Azure tools:</p>
+<ul><li><strong>Bash</strong> is the standard on Linux and macOS. Azure CLI commands start with <code>az</code>, and most examples on the web use it.</li><li><strong>PowerShell</strong> is Microsoft's language, familiar to Windows administrators. Its Azure commands look like <code>Get-AzRoleAssignment</code>, and it can also run <code>az</code> commands.</li></ul>
+<p>Pick the one your examples are written in. AI assistants write both well, so the real question is which one you can read and check.</p>
+<h2 id="what-is-az-rest-and-when-do-you-need-microsoft-graph">What is az rest, and when do you need Microsoft Graph?</h2>
+<p>The Azure CLI covers Azure resources: subscriptions, resource groups, storage, functions, policies and budgets. Tenant settings such as users, admin roles, app consent and sign-in methods belong to Microsoft Entra ID and Microsoft 365, and they live behind a different API, <a href="https://learn.microsoft.com/graph/overview" rel="noopener">Microsoft Graph</a>.</p>
+<p><code>az rest</code> sends a raw web request using the CLI's sign-in, so one tool can read both:</p>
+<p>``<code> az rest --method GET --url https://graph.microsoft.com/v1.0/policies/authorizationPolicy </code>``</p>
+<p>The catch is permissions. The CLI's token does not include every Graph permission, so some reads, such as security defaults or Conditional Access, return "access denied" even for a Global Administrator. Check those in the portal, or use the Microsoft Graph PowerShell module, which asks for the permissions it needs.</p>
+<h2 id="when-should-you-use-each-one">When should you use each one?</h2>
+<div class="tablewrap"><table class="grid"><thead><tr><th scope="col">Use</th><th scope="col">For</th><th scope="col">Example</th></tr></thead><tbody><tr><td>Portal</td><td>Looking around, learning what exists, one-off settings, anything with no CLI or Bicep support</td><td>Turning off user consent to apps in Microsoft Entra ID</td></tr><tr><td>CLI in Cloud Shell</td><td>Repeatable checks, quick reads, one-time fixes you want written down</td><td>A read-only audit script that lists role assignments, budgets and policies</td></tr><tr><td>Bicep</td><td>Anything you build more than once, need to review, or want identical in development and production</td><td>A budget and Azure Policy guardrails for a whole subscription</td></tr></tbody></table></div>
+<p>A simple rule: if you would want to know later exactly what was changed and why, it belongs in a Bicep file in a repository. The <a href="/insights/organizing-azure-resources-at-scale/">organizing Azure resources</a> post explains why that matters more as the number of resources grows.</p>
+<h2 id="how-did-all-three-work-together-in-a-real-audit">How did all three work together in a real audit?</h2>
+<p>The <a href="/insights/hardening-cloud-environment-for-ai/">environment hardening audit</a> used all three, each for what it does best:</p>
+<ol><li><strong>CLI to read.</strong> One read-only Bash script in Cloud Shell listed role assignments, policies, budgets, resources by region, licenses and tenant settings (through <code>az rest</code> and Graph), plus DNS records. The same script ran again at the end to prove every fix was in place.</li><li><strong>Portal to change tenant settings.</strong> App consent, guest invites and passkeys were changed by hand, from step-by-step instructions. They are one-time settings in a single tenant.</li><li><strong>Bicep for the guardrails.</strong> The subscription budget and the Azure Policy assignments went into a Bicep file in the repository, previewed with <code>what-if</code>, then deployed.</li></ol>
+<h2 id="why-preview-with-what-if-before-deploying-bicep">Why preview with what-if before deploying Bicep?</h2>
+<p><code>az deployment sub what-if</code> (or <code>az deployment group what-if</code> for a resource group) shows every resource Bicep would create, change or delete, and changes nothing. Read it before every deployment. In the audit above, the preview said "4 to create", with nothing modified or deleted. That matched the plan, so the real deployment was safe to run.</p>
+<p>The other habit is to keep reads and changes in separate scripts. A script that only reads can be run by anyone at any time. One that changes things should be a reviewed Bicep file, or a short command you run on purpose.</p>
+<h2 id="who-should-run-bicep-you-or-a-pipeline">Who should run Bicep: you or a pipeline?</h2>
+<p>Usually a pipeline. In this site's setup, GitHub Actions deploy each agent's Bicep using an identity that can touch only one resource group, with a human approval before production.</p>
+<p>Subscription-wide guardrails are the exception. Deploying them from a pipeline would mean giving that pipeline rights over the whole subscription, which is exactly what least privilege avoids. So the subscription owner runs that one file from Cloud Shell, after the what-if, and the pipelines keep their narrow scope.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<h3 id="what-is-the-difference-between-the-azure-portal-and-the-azur">What is the difference between the Azure portal and the Azure CLI?</h3>
+<p>The portal is the website you click through. The CLI is a command-line tool that performs the same actions as typed commands. The CLI is better for anything you want to repeat, script or record, and the portal is better for exploring and for one-off settings.</p>
+<h3 id="what-is-bicep-in-azure">What is Bicep in Azure?</h3>
+<p>Bicep is Microsoft's language for infrastructure as code. You write a file that describes the Azure resources you want, and Azure creates or updates resources to match it. Running the same file again changes nothing if Azure already matches it.</p>
+<h3 id="is-azure-cloud-shell-free">Is Azure Cloud Shell free?</h3>
+<p>Using Cloud Shell is free. If you choose to keep files between sessions, it stores them in an Azure storage account in your subscription, which costs a few cents a month. You can also use it without storage, but your files are lost when the session ends.</p>
+<h3 id="should-i-learn-bash-or-powershell-for-azure">Should I learn Bash or PowerShell for Azure?</h3>
+<p>Either works, and Cloud Shell offers both. Bash with the <code>az</code> command matches most online examples. PowerShell suits people who already use it on Windows. Choose the one you can read well enough to check what a script does before you run it.</p>
+<h3 id="why-does-az-rest-return-access-denied-for-some-microsoft-gra">Why does az rest return access denied for some Microsoft Graph requests?</h3>
+<p>The Azure CLI signs in with a fixed set of permissions that does not include every Graph permission. Reads such as security defaults or Conditional Access policies need permissions it does not carry. Check those in the Microsoft Entra admin center, or use the Microsoft Graph PowerShell module.</p>
+<h3 id="what-does-bicep-what-if-do">What does Bicep what-if do?</h3>
+<p>It shows every resource a Bicep deployment would create, modify or delete, without changing anything. Read it before every deployment and compare it with what you expected. A surprise delete or modify is the signal to stop.</p>
+</article>
+<script>document.querySelectorAll('.highlights .copy').forEach(function(b){if(!navigator.clipboard)return;b.hidden=false;
+b.addEventListener('click',function(){navigator.clipboard.writeText(b.closest('.prompt').querySelector('p').textContent).then(function(){
+b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},2000)})})});</script>
+</main>
+<footer>Insights from building the AI Agent ROI Calculator and AI Project Cost Calculator · Written and maintained by Joel Hill · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
+</div>
+<script>
+// Tables and formula boxes that scroll sideways get a tab stop, so keyboard users can scroll them (WCAG 2.1.1).
+(function(){var q=0;function f(){q=0;document.querySelectorAll(".tablewrap,.formula").forEach(function(e,i){var o=e.scrollWidth>e.clientWidth+1;
+if(o&&!e.hasAttribute("tabindex")){e.tabIndex=0;e.dataset.sx="1";if(!e.getAttribute("role")){e.setAttribute("role","region");var t=e.querySelector("table[aria-label]");e.setAttribute("aria-label",t?t.getAttribute("aria-label")+", scrolls sideways":(e.classList.contains("formula")?"Formulas":"Table")+" "+(i+1)+", scrolls sideways")}}
+else if(!o&&e.dataset.sx){e.removeAttribute("tabindex");e.removeAttribute("role");e.removeAttribute("aria-label");delete e.dataset.sx}})}
+function s(){if(!q){q=1;requestAnimationFrame(f)}}addEventListener("load",s);addEventListener("resize",s);document.addEventListener("input",s);document.addEventListener("change",s);document.addEventListener("click",s);})();
+</script>
+<script src="/assistant.js" defer></script>
+</body>
+</html>
