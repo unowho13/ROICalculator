@@ -83,11 +83,14 @@ def inline(s):
     s = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])", r"<em>\1</em>", s)
+    # "{company}" marks an item that a one-person build can skip but a company agent needs (Joel, 2026-12-13).
+    s = s.replace("{company}", '<span class="tag-co">Company</span>')
     return s
 
 
 def plain(s):
     """Markdown inline -> plain text (for meta tags and JSON-LD)."""
+    s = s.replace("{company}", "(company agent)")
     s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
     s = re.sub(r"\*\*(.+?)\*\*|\*(.+?)\*|`([^`]+)`", lambda m: next(g for g in m.groups() if g), s)
     return re.sub(r"\s+", " ", s).strip()
@@ -236,6 +239,8 @@ th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
 th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 table.grid{min-width:640px;font-size:13.5px;border:1px solid var(--line)}table.grid th{background:var(--accent-soft);color:var(--ink);font-weight:600}
 table.grid td:first-child{font-weight:600;color:var(--ink);width:17%}table.grid tbody tr:nth-child(even){background:var(--bg)}
+.tag-co{display:inline-block;font:600 10.5px/1.5 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:#7a4300;background:#fbeccd;border:1px solid #e3b25c;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.tag-co{color:#f3c46a;background:#33260e;border-color:#7a5a1e}}
 code{font:13.5px var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:4px}
 .note{font-size:14px;color:var(--ink-2)}
 figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}

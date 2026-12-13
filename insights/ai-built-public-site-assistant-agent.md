@@ -165,7 +165,7 @@ One lesson from the first preview: it showed only resource names. Switching it t
 
 ## What should every AI agent cover at every stage?
 
-Every requirement carries through every stage. Security, for example, is an identity design at build time, attack questions in testing, an approval gate at deploy and a rerun of those questions on a schedule. The full checklist grid, with what each concern needs at build, test, deploy and in ongoing checks, is in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/#how-do-these-requirements-carry-through-every-stage). This agent fills in every cell. The rows map to the sections of this post: the caps and the kill switch, the input and output boundaries, the test questions, the model rules, infrastructure as code and the incident runbook below.
+Every requirement carries through every stage. Security, for example, is an identity design at build time, attack questions in testing, an approval gate at deploy and a rerun of those questions on a schedule. The full checklist grid, with what each concern needs at build, test, deploy and in ongoing checks, is in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/#how-do-these-requirements-carry-through-every-stage). This agent fills in every cell a one-person build needs. The grid tags the items it leaves out on purpose, such as group-based access and a second approver, because a company agent needs them. The rows map to the sections of this post: the caps and the kill switch, the input and output boundaries, the test questions, the model rules, infrastructure as code and the incident runbook below.
 
 ## What happens when something goes wrong?
 
