@@ -33,6 +33,7 @@ SITE = "https://applied-ai-center.com"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "insights")
 OUT = os.path.join(ROOT, "site", "insights")
+OUT_ROOT = os.path.join(ROOT, "site")
 AUTHOR = {"@type": "Person", "name": "Joel Hill", "url": SITE + "/"}
 FAQ_HEADING = "frequently asked questions"
 HIGHLIGHTS = ("timeSpent", "timeBasis", "techStack", "runningCost", "skillLevel", "takeawayPrompt")
@@ -123,6 +124,19 @@ def render(md):
             if rest:
                 out.append(f"<p>{inline(rest)}</p>")
                 if section == FAQ_HEADING: faq[-1][1].append(plain(rest))
+        elif len(lines) == 1 and re.match(r'^!\[[^\]]+\]\(\S+ "[^"]+"\)$', first):
+            # Image (Joel, 2026-12-13): alt text AND a caption are required, and the text around it must make the
+            # same points, so nothing is lost for screen readers, AI answer engines or anyone who can't see it.
+            alt, src, cap = re.match(r'^!\[([^\]]+)\]\((\S+) "([^"]+)"\)$', first).groups()
+            size = ""
+            local = os.path.join(OUT_ROOT, src.lstrip("/")) if src.startswith("/") else None
+            if local and local.endswith(".svg") and os.path.exists(local):
+                m = re.search(r'viewBox="0 0 (\d+) (\d+)"', open(local, encoding="utf-8").read(2000))
+                if m: size = f' width="{m.group(1)}" height="{m.group(2)}"'
+            out.append(f'<figure><img src="{html.escape(src)}" alt="{html.escape(alt)}"{size} loading="lazy" decoding="async">'
+                       f"<figcaption>{inline(cap)}</figcaption></figure>")
+        elif first.startswith("!["):
+            raise SystemExit(f"image needs alt text and a caption: ![alt](src \"caption\"): {first[:80]}")
         elif all(l.lstrip().startswith("- ") for l in lines):
             out.append("<ul>" + "".join(f"<li>{inline(l.lstrip()[2:])}</li>" for l in lines) + "</ul>")
         elif all(re.match(r"\s*\d+\. ", l) for l in lines):
@@ -216,6 +230,7 @@ th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertic
 th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
 code{font:13.5px var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:4px}
 .note{font-size:14px;color:var(--ink-2)}
+figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
 #faq~h3{border-top:1px solid var(--line);padding-top:14px}
 .list h2{font-size:13px;font-family:var(--f-mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 6px}
 .item{border-top:1px solid var(--line);padding:14px 0}
