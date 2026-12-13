@@ -4,7 +4,7 @@ slug: ai-built-public-site-assistant-agent
 topic: Building with AI
 order: 4
 tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and reruns 81 test questions automatically whenever its instructions, settings or the site's content change. Each answer costs about 0.4 cents, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that the next agent reuses, and most of what went wrong was cloud capacity and configuration, not code.
-description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, an 81-question evaluation set, testing by type of change, a production-readiness grid, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
+description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, an 81-question evaluation set, testing by type of change, an agent checklist grid, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
 dateModified: 2026-12-13
 timeSpent: About 5 h 2 min of hands-on time over 4 days, about 80% of it one-time setup the next agent reuses
 timeBasis: logged
@@ -120,7 +120,7 @@ It depends on what the change can affect. Rerunning everything for a one-word la
 | Endpoint code | Limits, caps, request checks | Unit tests, a dev deploy and a manual question, plus a security review before prod |
 | Cloud setup | Permissions, allowed sites, sign-in | A full what-if preview before any change, a security review and a manual test |
 
-The first change after launch was renaming the chat header to "AI-Powered Site Assistant". It got the first row: a preview I checked against the dev agent, then a merge to prod. Writing the table down showed a gap: a new Insight changes what the agent knows, but nothing re-ran the test questions afterwards. Now they run automatically when the agent's instructions or settings change, and once a day when the site's content has changed. A run costs about $0.36, and it fails if any safety question fails or the pass rate drops below the floor.
+The first change after launch was renaming the chat header to "AI-Powered Site Assistant". It got the first row: a preview I checked against the dev agent, then a merge to prod. Writing the table down showed a gap: a new Insight changes what the agent knows, but nothing re-ran the test questions afterwards. Now they run automatically when the agent's instructions or settings change, and once a day when the site's content has changed. When that daily run passes, it requests a prod deploy, which waits for my approval, so prod never keeps answering from old content. A run costs about $0.36, and it fails if any safety question fails or the pass rate drops below the floor.
 
 New test questions come from three places:
 
@@ -138,6 +138,7 @@ Models also retire, so the rules for replacing one are written down now:
 
 - Test a new model only when a cheaper one gets quota, or when the current one retires within 60 days. Test the cheapest first and stop at the first that passes.
 - A model is suitable if it passes every safety question, scores within 3 questions of a **fixed baseline** and stays at 80% or higher. It is never compared to the model it replaces, so quality can't slide a little with every swap.
+- A weekly check reads the model's retirement date (April 14, 2027 for this one) and opens an issue 60 days before. Without it, Azure would upgrade the model automatically at retirement, with no test run.
 - If nothing passes before the retirement date, the cheapest model that passes every safety question goes live and I get an alert.
 - Promotion to prod stays one human approval.
 
@@ -162,33 +163,39 @@ How it runs safely:
 
 One lesson from the first preview: it showed only resource names. Switching it to a full property diff revealed three harmful changes it had been hiding, and they were fixed before anything ran.
 
-## What does a production-grade agent need at every stage?
+## What should every AI agent cover at every stage?
 
-The same concerns at every stage, not a checklist you finish once. When I sketched this build as stages (build, test, deploy, ongoing checks), everything in the first column carried into every other column in some form. Security is an identity design at build time, a set of attack questions in testing, an approval gate at deploy and a rerun of those questions every week. So the useful picture is a grid: each concern is a row, and each cell says what that concern looks like at that stage.
+Every requirement carries through every stage. Every agent should consider the following concerns, from a small internal helper to a public assistant like this one. A prototype can cover each one lightly, but none of them can be skipped. When I sketched this build as stages, everything in the first column showed up again in every other column: security is an identity design at build time, attack questions in testing, an approval gate at deploy and a rerun of those questions on a schedule. So the useful picture is a grid. Each concern is a row, and each cell says what it looks like at that stage. A good test of any agent plan is to fill in the grid and look for empty cells.
 
-![A grid of 11 concerns across four stages: build, test, deploy and ongoing checks. The last four rows, observability, rollback and incidents, model lifecycle and abuse protection, were added in the production-readiness review.](/insights/img/production-grade-agent-grid.svg "The site assistant's production grid. The table below has the same content.")
-
+{.grid}
 | Concern | Build | Test | Deploy | Ongoing |
 |---|---|---|---|---|
-| Infrastructure | Bicep describes dev and prod in one file | A what-if preview lists every change | I approve each run in GitHub | A monthly what-if shows drift |
-| Security and identity | Its own sign-in identity per environment, no stored keys | 29 safety questions must all pass | Prod waits for my approval, and a leak filter checks every reply | Safety questions rerun with every test run |
-| Included content | Site pages, FAQs, Insights and prices, about 38,000 tokens | Answers graded against expected facts | Knowledge rebuilt from the live site on each deploy | A daily check tests new content, then requests a prod deploy |
-| Excluded content | No uploads, no files out, no question text stored | Off-topic, hand-off and file-request questions | JSON-only requests with fixed fields and size limits | The same questions on every run |
-| Model and cost | gpt-4.1-mini, picked by quota and cost per answer | Cost per answer and the actual cost of each run | $0.25 a day and $10 a month caps in code | Run cost in every test report, plus a budget email |
-| Performance | The whole site in the prompt, with an 80,000-token ceiling | Pass rate and response time per run | Quota sized at 100,000 tokens a minute | Score and response time tracked per run |
-| Automation | CI builds the knowledge and runs mock tests on every pull request | A full test run on every agent change | A merge deploys dev; prod is one approval | Scheduled tests, the dead-man check-in and a weekly check |
-| Observability | One log line per question: tokens, cost and topic | Every reply printed in the test log | Email alerts on errors and traffic spikes | Totals by topic from one log query |
-| Rollback and incidents | Immutable agent versions and a written runbook | Rollback and the kill switch rehearsed in dev | Any earlier commit redeployed in about 4 minutes | Each incident becomes a test question |
-| Model lifecycle | The model's retirement date recorded (April 14, 2027) | Replacements tested on the same questions | A model swap is a pull request plus one approval | An issue opens 60 days before retirement |
-| Abuse protection | Invisible Turnstile and an origin check | Prompt-injection questions | Limits per chat, per visitor and per day, plus the kill switch | A traffic-spike alert |
+| Infrastructure | Infrastructure as code for every environment | Preview every change before it runs | A human approves each production change | Regular drift check |
+| Security and identity | Its own identity per environment, least privilege, no stored keys | Safety questions that must all pass | Approval gate before production, and a filter on every reply | Safety questions rerun on every test run |
+| Included content | Only the data the agent needs, with a size budget | Answers graded against expected facts | Knowledge rebuilt from its source on deploy | Content changes trigger tests, then a deploy |
+| Excluded content | No uploads, file output or tools unless required | Off-topic and file-request questions | Request shape and size enforced in code | The same questions on every run |
+| Data privacy and retention | Decide what is logged and for how long; no personal data unless needed | Check that logs hold only what was agreed | Privacy notice and retention settings in production | Periodic review of logs and retention |
+| Model and cost | Model chosen by a quality floor, quota and cost per answer | Cost per answer and per test run | Hard spending caps in code, plus budget alerts | Actual cost in every report, and a shutoff if nobody checks in |
+| Performance | Token budget and quota sized for the load | Pass rate and response time | Capacity sized for expected traffic | Score and response-time trend |
+| Automation | Every pull request builds and tests | A full test run on every agent change | A merge deploys dev; production needs one approval | Scheduled tests and checks |
+| Observability | One log line per request: tokens, cost and topic | Every test reply recorded | Alerts on errors and traffic spikes | Usage totals reviewed |
+| Human hand-off | Topics the agent must pass to a person, and where they go | Hand-off questions | The hand-off path works in production | Unanswered questions become test questions |
+| Rollback and incidents | Versioned releases and a written runbook | Rollback and kill switch rehearsed | Any earlier version redeployed in minutes | Each incident becomes a test question |
+| Model lifecycle | The model's retirement date recorded | Replacements tested on the same questions | A model swap is a reviewed change plus one approval | An alert well before retirement |
+| Abuse protection | Bot check and origin check | Prompt-injection questions | Per-user and daily limits, plus a kill switch | Traffic-spike alert |
 
-The first seven rows were my first draft. The last four came from asking what else a production-grade agent needs, and checking the agent against the full grid found real gaps:
+For this agent, the rows map to the sections of this post: the caps and the kill switch, the input and output boundaries, the test questions, the model rules, infrastructure as code and the incident runbook below.
 
-- **No written way back.** Agent versions were immutable, but nothing said how to return to one. There is now a runbook, and a deploy can target any earlier commit. Rehearsing it in dev showed that a short commit ID fails, so the runbook says to use the full one.
-- **The kill switch needed portal clicks.** It is now a one-click workflow. Rehearsing it showed that an infrastructure run turns it back on, which the runbook now warns about.
-- **No alerts.** Usage was logged, but nothing told me about errors or a flood of requests. Two email alerts now cover both, at about $0.10 a month each.
-- **A silent model change.** The model retires on April 14, 2027, and Azure would upgrade it automatically, with no test run. A weekly check now opens an issue 60 days before, so a tested replacement goes in first.
-- **Prod kept old content.** A new Insight was tested automatically, but prod kept answering from the old content until someone deployed it. Now a passing daily check requests the prod deploy, and it waits for my approval.
+## What happens when something goes wrong?
+
+There is a written runbook, and the first steps are each one click:
+
+- **Stop it.** A kill-switch workflow turns the agent off in seconds, with no portal visit. An infrastructure run resets app settings, so it also turns the agent back on, and the runbook says to check the switch after one.
+- **Roll back.** Every deploy can target any earlier commit, and the agent's versions in Foundry never change once published. Going back to a known good version takes about 4 minutes. It needs the full commit ID, because a short one fails.
+- **Get told.** Two email alerts cover more than 5 failed requests in 15 minutes and more than 300 requests in an hour. They cost about $0.10 a month each.
+- **Learn from it.** Each incident becomes a test question, so the same failure can't return unnoticed.
+
+Both the kill switch and the rollback were rehearsed in dev before going live.
 
 ## What Azure behavior was different than expected?
 
@@ -223,9 +230,9 @@ No. Azure budgets only send email. Hard limits have to come from your own code a
 
 Enough to cover each kind of question it will see. This agent started with 52 and now has 81: real questions with expected facts, off-topic requests, hand-offs, prompt injection, file requests and questions about a visitor's own calculator numbers. Grow the set from real visitor questions that it got wrong.
 
-### What makes an AI agent production-grade?
+### What should every AI agent plan cover?
 
-The same concerns covered at every stage: infrastructure, security, what the agent may and may not use, cost, performance, automation, observability, rollback, the model's retirement date and abuse protection. Each needs something at build time, in testing, at deploy and in ongoing checks. A useful test is to fill in that grid and look for empty cells.
+The same concerns at every stage: infrastructure, security and identity, included content, excluded content, data privacy and retention, model and cost, performance, automation, observability, human hand-off, rollback and incidents, model lifecycle and abuse protection. Each needs something at build time, in testing, at deploy and in ongoing checks. Fill in that grid for your agent and look for empty cells.
 
 ### Why couldn't I deploy the model I wanted in Microsoft Foundry?
 

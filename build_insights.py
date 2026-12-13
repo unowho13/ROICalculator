@@ -142,12 +142,18 @@ def render(md):
         elif all(re.match(r"\s*\d+\. ", l) for l in lines):
             items = [inline(re.sub(r"^\s*\d+\. ", "", l)) for l in lines]
             out.append("<ol>" + "".join(f"<li>{i}</li>" for i in items) + "</ol>")
-        elif all(l.strip().startswith("|") for l in lines):
+        elif all(l.strip().startswith("|") for l in lines) or (first.strip() == "{.grid}" and len(lines) > 2
+                                                              and all(l.strip().startswith("|") for l in lines[1:])):
+            # "{.grid}" on the line above a table styles it as a checklist grid (shaded header, bold first column,
+            # banded rows). It stays a real HTML table so screen readers and AI answer engines can read every cell.
+            cls = ""
+            if first.strip() == "{.grid}":
+                cls, lines = ' class="grid"', lines[1:]
             rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines]
             head, body = rows[0], [r for r in rows[1:] if not all(re.fullmatch(r":?-{3,}:?", c) for c in r)]
             t = "<thead><tr>" + "".join(f'<th scope="col">{inline(c)}</th>' if c else "<td></td>" for c in head) + "</tr></thead><tbody>"
             t += "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body)
-            out.append(f'<div class="tablewrap"><table>{t}</tbody></table></div>')
+            out.append(f'<div class="tablewrap"><table{cls}>{t}</tbody></table></div>')
         elif all(l.startswith(">") for l in lines):
             out.append(f'<p class="note">{inline(" ".join(l.lstrip("> ").strip() for l in lines))}</p>')
         else:
@@ -228,6 +234,8 @@ article,.panel{background:var(--panel);border:1px solid var(--line);border-radiu
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+table.grid{min-width:640px;font-size:13.5px;border:1px solid var(--line)}table.grid th{background:var(--accent-soft);color:var(--ink);font-weight:600}
+table.grid td:first-child{font-weight:600;color:var(--ink);width:17%}table.grid tbody tr:nth-child(even){background:var(--bg)}
 code{font:13.5px var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:4px}
 .note{font-size:14px;color:var(--ink-2)}
 figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
