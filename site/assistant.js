@@ -24,7 +24,7 @@
 #aa-close{background:none;border:0;font-size:20px;cursor:pointer;color:#334155}
 #aa-log{overflow:auto;padding:10px 12px;flex:1;display:flex;flex-direction:column;gap:8px}
 .aa-q{align-self:flex-end;background:#e1eff3;border-radius:10px;padding:7px 10px;max-width:85%;white-space:pre-wrap}
-.aa-a{align-self:flex-start;background:#f1f5f9;border-radius:10px;padding:7px 10px;max-width:92%;white-space:pre-wrap}
+.aa-a{align-self:flex-start;background:#f1f5f9;border-radius:10px;padding:7px 10px;max-width:92%}.aa-a p{margin:0 0 6px}.aa-a p:last-of-type{margin-bottom:0}.aa-a ul{margin:0 0 6px;padding-left:18px}.aa-a li{margin:2px 0}.aa-thinking{color:#475569;font-style:italic}.aa-dots{display:inline-flex;gap:3px;margin-left:5px}.aa-dots i{width:5px;height:5px;border-radius:50%;background:#475569;animation:aa-b 1.2s infinite ease-in-out}.aa-dots i:nth-child(2){animation-delay:.2s}.aa-dots i:nth-child(3){animation-delay:.4s}@keyframes aa-b{0%,80%,100%{opacity:.25;transform:translateY(0)}40%{opacity:1;transform:translateY(-3px)}}@media (prefers-reduced-motion:reduce){.aa-dots i{animation:none;opacity:.6}}
 .aa-a a{color:#0f5f78}
 .aa-note{font-size:12.5px;color:#475569;padding:0 12px 6px}
 #aa-form{display:flex;gap:6px;padding:8px 12px 12px;border-top:1px solid #e2e8f0}
@@ -40,15 +40,50 @@
   panel.id = "aa-panel"; panel.hidden = true; panel.setAttribute("aria-label", "AI-Powered Site Assistant");
   panel.innerHTML = `<div id="aa-head"><span>AI-Powered Site Assistant</span><button id="aa-close" type="button" aria-label="Close">×</button></div>
 <div id="aa-log" aria-live="polite"></div>
-<p class="aa-note">Answers come only from this site's content and are planning estimates, not advice. Text only: no files. Please don't enter personal information. <a href="/#about">Privacy</a></p>
+<p class="aa-note">You're chatting with an AI. Answers come only from this site's content, can be wrong, and are planning estimates, not advice. We log usage (tokens, cost, topic), never your question. Text only: no files. Please don't enter personal information.<span id="aa-ctx-note" hidden> Your calculator numbers are sent with each question and not stored.</span> <a href="/#about">Privacy</a></p>
 <form id="aa-form"><label for="aa-in" class="visually-hidden" style="position:absolute;left:-9999px">Your question</label>
 <textarea id="aa-in" maxlength="${MAX}" placeholder="Ask about the calculators, prices or Insights"></textarea>
 <button id="aa-send" type="submit">Send</button></form><div id="aa-ts"></div>`;
   document.body.append(btn, panel);
   const $ = id => document.getElementById(id);
 
+  // Scenario mode (v2): calculator pages expose window.aacContext(), the visitor's current numbers and what-if
+  // alternatives computed by the page. Only numbers and fixed ids are sent; the endpoint refuses anything else.
+  const ctx = () => { try { return typeof window.aacContext === "function" ? window.aacContext() : null; } catch (e) { return null; } };
+  const ROI = location.pathname === "/" || /\/index\.html$/.test(location.pathname);
+  const HELP = typeof window.aacContext !== "function" && !ROI && !/\/project\.html$/.test(location.pathname) ? null
+    : /\/project\.html$/.test(location.pathname)
+      ? { intro: "I can see your estimate on this page. Ask about your build cost, team or how to finish sooner.", ph: "Ask about your estimate" }
+      : { intro: "I can see your numbers on this page. Ask about your ROI, a cheaper model or platform, or how to cut costs.", ph: "Ask about your results, models or costs" };
+  if (HELP) { $("aa-in").placeholder = HELP.ph; $("aa-ctx-note").hidden = false; }
+  let greeted = false;
+
+  // **bold** becomes <strong>; everything else stays text (textContent only, never HTML from the model).
+  function rich(el, t) {
+    String(t).split(/\*\*/).forEach((part, i) => {
+      if (!part) return;
+      if (i % 2) { const b = document.createElement("strong"); b.textContent = part; el.appendChild(b); }
+      else el.appendChild(document.createTextNode(part));
+    });
+  }
+
   function add(cls, text, links) {
-    const d = document.createElement("div"); d.className = cls; d.textContent = text;
+    const th = $("aa-thinking"); if (th) th.remove();
+    const d = document.createElement("div"); d.className = cls;
+    if (cls === "aa-a") {
+      // Plain text only: blank-line paragraphs and "- " bullet lines become <p>/<ul> via textContent (no HTML from the model).
+      let ul = null;
+      for (const line of String(text).split("\n")) {
+        const t = line.trim();
+        if (!t) { ul = null; continue; }
+        if (/^[-•*]\s+/.test(t)) {
+          if (!ul) { ul = document.createElement("ul"); d.appendChild(ul); }
+          const li = document.createElement("li"); rich(li, t.replace(/^[-•*]\s+/, "")); ul.appendChild(li);
+        } else {
+          ul = null; const para = document.createElement("p"); rich(para, t); d.appendChild(para);
+        }
+      }
+    } else { d.textContent = text; }
     for (const u of links || []) {
       try {
         const url = new URL(u);
@@ -88,7 +123,10 @@
 
   function toggle(open) {
     panel.hidden = !open; btn.setAttribute("aria-expanded", String(open));
-    if (open) { loadTurnstile(); $("aa-in").focus(); } else btn.focus();
+    if (open) {
+      if (HELP && !greeted) { add("aa-a", HELP.intro); greeted = true; }
+      loadTurnstile(); $("aa-in").focus();
+    } else btn.focus();
   }
   btn.addEventListener("click", () => toggle(panel.hidden));
   $("aa-close").addEventListener("click", () => toggle(false));
@@ -100,11 +138,15 @@
     const q = $("aa-in").value.trim().slice(0, MAX);
     if (!q) return;
     $("aa-send").disabled = true; add("aa-q", q); $("aa-in").value = "";
+    const th = document.createElement("div"); th.id = "aa-thinking"; th.className = "aa-a aa-thinking";
+    th.setAttribute("role", "status"); th.textContent = "Thinking"; const dots = document.createElement("span"); dots.className = "aa-dots";
+    dots.setAttribute("aria-hidden", "true"); for (let i = 0; i < 3; i++) dots.appendChild(document.createElement("i"));
+    th.appendChild(dots); $("aa-log").appendChild(th); $("aa-log").scrollTop = $("aa-log").scrollHeight;
     try {
       const t = await token();
       if (!t) { add("aa-a", "Sorry, I couldn't check that you're a visitor and not a bot. Please try again."); return; }
       const r = await fetch(env.api, { method: "POST", headers: { "Content-Type": "application/json" }, credentials: "omit",
-        body: JSON.stringify({ question: q, chatId, turnstileToken: t }) });
+        body: JSON.stringify(Object.assign({ question: q, chatId, turnstileToken: t }, (c => c ? { context: c } : {})(ctx()))) });
       const d = await r.json().catch(() => ({}));
       if (d.answer) add("aa-a", d.answer, d.links);
       else if (r.status === 403) add("aa-a", "Sorry, I couldn't check that you're a visitor and not a bot. Please reload the page and try again.");
@@ -114,6 +156,6 @@
       // Network or CORS failure: the request never got an answer.
       console.warn("Site assistant request failed", err && err.name);
       add("aa-a", "Sorry, I couldn't reach the assistant just now. Please try again in a minute.");
-    } finally { $("aa-send").disabled = false; }
+    } finally { const th2 = $("aa-thinking"); if (th2) th2.remove(); $("aa-send").disabled = false; }
   });
 })();

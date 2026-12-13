@@ -1,0 +1,7 @@
+{
+  "_note": "Insights consistency review trigger (Joel 2026-12-10/13). A review is due every `every` new posts after lastReviewPostCount. Counts insights/*.md except the generated What's New post. After each review, set lastReviewPostCount to the post count at that time and lastReviewDate to the review date; that closes the open review issue.",
+  "every": 5,
+  "lastReviewPostCount": 6,
+  "lastReviewDate": "2026-12-10",
+  "exclude": ["whats-new-in-ai-models.md"]
+}

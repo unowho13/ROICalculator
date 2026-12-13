@@ -4,8 +4,8 @@ slug: what-to-consider-before-building-an-ai-agent
 topic: Working with AI agents
 order: 2
 tldr: Most of the cost and risk of an AI agent is decided before anyone builds it: what it is for, which data it may see, what it accepts and produces, what it can do, how much it may spend and how you will know it works. Settle those in writing first. The requirement teams skip most is the input and output boundary: if an agent doesn't need files, it should not accept them, analyze them or create them, because every file adds tokens to pay for and data to protect.
-description: A pre-build checklist for any AI agent: business goal and value, data sources, input and output boundaries (file uploads and file creation), tools and permissions, security, cost caps, evaluations, dev-to-prod releases and operations, with links to free ROI and project cost calculators.
-dateModified: 2026-12-12
+description: A pre-build checklist for any AI agent: business goal and value, data sources, input and output boundaries (file uploads and file creation), tools and permissions, security, cost caps, evaluations, dev-to-prod releases, operations, a stage-by-stage agent checklist grid, with links to free ROI and project cost calculators.
+dateModified: 2026-12-13
 timeSpent: About 2 to 4 hours of planning for a small agent, before any build work
 timeBasis: estimate
 techStack: AI Agent ROI Calculator, AI Project Cost Calculator, an agent config file in the repository, a test question set, Microsoft Foundry Agent Service (example), Copilot Studio (comparison)
@@ -94,6 +94,7 @@ Match the controls to the audience you chose:
 - **Prompt injection.** Assume users will try to make the agent ignore its instructions, reveal them, or act outside its job. Test for it, and back the prompt with code: a strict output format, a filter that blocks answers repeating the instructions, and the input and output boundaries above.
 - **Identities and secrets.** Use managed identities instead of keys where the platform allows, and keep any remaining secrets in a vault.
 - **Logging.** Log enough to debug and measure cost, but not users' personal data or full conversations unless there is a reason and a retention period.
+- **The environment around it.** Harden the subscription, tenant, domain and repositories before the first agent: a subscription-wide budget, policies that block unused regions and expensive resource types, no user consent to apps, phishing-resistant admin sign-in with an emergency account, and anti-spoofing email records. The [environment hardening Insight](/insights/hardening-cloud-environment-for-ai/) walks through the audit and each fix.
 - **Threat model.** List what could go wrong and the control for each before building. The [secure contact form Insight](/insights/ai-built-secure-contact-form/) shows this done for a small feature.
 
 ## How do you keep the agent's cost under control?
@@ -135,6 +136,36 @@ Name the owner and agree on:
 - **Retention.** How long conversations and logs are kept, and where.
 - **Review.** A regular check of quality, cost and model availability, and a date to decide whether the agent is still worth running.
 
+## How do these requirements carry through every stage?
+
+The checklist above is settled before the build, but none of it is finished there. Every requirement carries through every stage. Security, for example, is an identity design at build time, a set of attack questions in testing, an approval gate at deploy and a rerun of those questions on a schedule. Every agent should consider the following concerns at each stage. A prototype can cover each one lightly, but none of them should be skipped. Fill in the grid for your own agent and look for empty cells. Items tagged {company} are ones a one-person build like this site's can skip, but an agent that a company runs needs them.
+
+{.grid}
+| Concern | Build | Test | Deploy | Ongoing |
+|---|---|---|---|---|
+| Infrastructure | Infrastructure as code for every environment, with cost tags and an owner on every resource | Preview every change before it runs | A human approves each production change | Regular drift check |
+| Security and identity | Its own identity per environment, least privilege, no stored keys, and a written threat model {company} | Safety questions that must all pass, plus red-teaming beyond them {company} | Approval gate before production, and a filter on every reply | Safety questions on every test run, plus code, secret and dependency scanning |
+| Included content | Only the data the agent needs, with a size budget | Answers graded against expected facts | Knowledge rebuilt from its source on deploy | Content changes trigger tests, then a deploy |
+| Excluded content | No uploads, file output or tools unless required | Off-topic and file-request questions | Request shape and size enforced in code | The same questions on every run |
+| Data privacy and retention | Decide what is logged and for how long; no personal data unless needed | Check that logs hold only what was agreed | AI disclosure and a privacy notice at the chat, plus terms of use {company} | Periodic review of logs and retention, and an audit trail of who changed what, kept long enough {company} |
+| Model and cost | Model chosen by a quality floor, quota and cost per answer | Cost per answer and per test run | Hard spending caps in code, plus budget alerts | Actual cost in every report, and a shutoff if nobody checks in |
+| Performance | Token budget and quota sized for the load | Pass rate and response time | Capacity sized for expected traffic | Score and response-time trend |
+| Automation | Every pull request builds and tests | A full test run on every agent change | A merge deploys dev; production needs one approval | Scheduled tests and checks |
+| Observability | One log line per request: tokens, cost and topic, a health check, and targets for uptime, response time and answer quality {company} | Every test reply recorded | A smoke test after every deploy, and alerts on errors and traffic spikes | An hourly uptime check, and usage totals reviewed |
+| Human hand-off | Topics the agent must pass to a person, and where they go | Hand-off questions | The hand-off path works in production | Unanswered questions become test questions |
+| Rollback and incidents | Versioned releases, a written runbook, and a plan for a region outage {company} | Rollback and kill switch rehearsed | Any earlier version redeployed in minutes | Each incident becomes a test question |
+| Model lifecycle | The model's retirement date recorded | Replacements tested on the same questions | A model swap is a reviewed change plus one approval | An alert well before retirement |
+| Abuse protection | Bot check and origin check | Prompt-injection questions | Per-user and daily limits, plus a kill switch | Traffic-spike alert |
+| Ownership and access | People get access through groups (admins, developers, readers), with just-in-time admin rights and a break-glass admin account {company} | Access reviewed: each person and identity holds only what it needs {company} | A company code organization with required code owners, and two or more production approvers {company} | Alerts to a shared channel with on-call, and outside accounts owned by the company with two or more admins {company} |
+| Backlog | Every parked idea or known gap written down with its reason | Failed or skipped test questions become backlog items | Known limitations listed with each release | The backlog reviewed before each new build, then closed or re-ranked |
+| Lessons learned | Surprises noted as they happen, with the time they cost | What each test miss taught, recorded with its fix | Release notes: what changed in each version, and why | Lessons written up and fed into the next build's plan |
+
+The {company} items are mostly about people, not the agent. A solo build has one owner, one approver and one person on call, so the agent itself can already run on its own non-human identities while every human role is the same person. When a team takes over, access moves to groups with just-in-time admin rights, the code moves into a company organization, production needs more than one approver, alerts go to a shared channel, and the runbook has to work for whoever is on call. None of that changes the agent's code.
+
+The backlog and lessons-learned rows are the easiest to skip and the most useful on the next build. Teams track them differently, in a ticket system, a shared document or a team wiki, and the tool matters less than the habit. A backlog keeps "not now" from turning into "forgotten", and lessons learned keep the next agent from repeating this one's surprises. On this site, parked ideas are tracked and reviewed before each new build, and the lessons become Insights like this one.
+
+[Building a public AI assistant for this site](/insights/ai-built-public-site-assistant-agent/#what-should-every-ai-agent-cover-at-every-stage) shows how one agent filled in every cell, including the incident runbook, the rollback and the alerts.
+
 ## Frequently asked questions
 
 ### What should you decide before building an AI agent?
@@ -164,6 +195,14 @@ For a small agent, 50 to 100 real questions with expected answers, including saf
 ### Should an AI agent be built with infrastructure as code?
 
 Yes, in most real projects. Use it when there is more than one environment, the agent will live more than about a month, permissions or secrets are involved, or someone else will review or rebuild it. Keep the portal for single resources and throwaway tests.
+
+### Which concerns carry through every stage of an AI agent?
+
+Sixteen: infrastructure, security and identity, included content, excluded content, data privacy and retention, model and cost, performance, automation, observability, human hand-off, rollback and incidents, model lifecycle, abuse protection, ownership and access, the backlog and lessons learned. Each needs something at build time, in testing, at deploy and in ongoing checks.
+
+### What changes when a company, not one person, runs an AI agent?
+
+Mostly ownership and access. People get access through groups instead of personal accounts, production changes need two or more approvers, alerts go to a shared channel with an on-call rotation, and outside accounts belong to the company. A company agent also needs a written threat model, red-teaming, terms of use, uptime and quality targets, a long enough audit trail and a plan for a region outage.
 
 ### How long does planning an AI agent take?
 

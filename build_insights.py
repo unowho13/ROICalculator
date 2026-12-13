@@ -33,6 +33,7 @@ SITE = "https://applied-ai-center.com"
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "insights")
 OUT = os.path.join(ROOT, "site", "insights")
+OUT_ROOT = os.path.join(ROOT, "site")
 AUTHOR = {"@type": "Person", "name": "Joel Hill", "url": SITE + "/"}
 FAQ_HEADING = "frequently asked questions"
 HIGHLIGHTS = ("timeSpent", "timeBasis", "techStack", "runningCost", "skillLevel", "takeawayPrompt")
@@ -82,11 +83,14 @@ def inline(s):
     s = re.sub(r"\[([^\]]+)\]\(([^)\s]+)\)", link, s)
     s = re.sub(r"\*\*(.+?)\*\*", r"<strong>\1</strong>", s)
     s = re.sub(r"(?<![*\w])\*(?!\s)(.+?)(?<!\s)\*(?![*\w])", r"<em>\1</em>", s)
+    # "{company}" marks an item that a one-person build can skip but a company agent needs (Joel, 2026-12-13).
+    s = s.replace("{company}", '<span class="tag-co">Company</span>')
     return s
 
 
 def plain(s):
     """Markdown inline -> plain text (for meta tags and JSON-LD)."""
+    s = s.replace("{company}", "(company agent)")
     s = re.sub(r"\[([^\]]+)\]\([^)]+\)", r"\1", s)
     s = re.sub(r"\*\*(.+?)\*\*|\*(.+?)\*|`([^`]+)`", lambda m: next(g for g in m.groups() if g), s)
     return re.sub(r"\s+", " ", s).strip()
@@ -123,17 +127,36 @@ def render(md):
             if rest:
                 out.append(f"<p>{inline(rest)}</p>")
                 if section == FAQ_HEADING: faq[-1][1].append(plain(rest))
+        elif len(lines) == 1 and re.match(r'^!\[[^\]]+\]\(\S+ "[^"]+"\)$', first):
+            # Image (Joel, 2026-12-13): alt text AND a caption are required, and the text around it must make the
+            # same points, so nothing is lost for screen readers, AI answer engines or anyone who can't see it.
+            alt, src, cap = re.match(r'^!\[([^\]]+)\]\((\S+) "([^"]+)"\)$', first).groups()
+            size = ""
+            local = os.path.join(OUT_ROOT, src.lstrip("/")) if src.startswith("/") else None
+            if local and local.endswith(".svg") and os.path.exists(local):
+                m = re.search(r'viewBox="0 0 (\d+) (\d+)"', open(local, encoding="utf-8").read(2000))
+                if m: size = f' width="{m.group(1)}" height="{m.group(2)}"'
+            out.append(f'<figure><img src="{html.escape(src)}" alt="{html.escape(alt)}"{size} loading="lazy" decoding="async">'
+                       f"<figcaption>{inline(cap)}</figcaption></figure>")
+        elif first.startswith("!["):
+            raise SystemExit(f"image needs alt text and a caption: ![alt](src \"caption\"): {first[:80]}")
         elif all(l.lstrip().startswith("- ") for l in lines):
             out.append("<ul>" + "".join(f"<li>{inline(l.lstrip()[2:])}</li>" for l in lines) + "</ul>")
         elif all(re.match(r"\s*\d+\. ", l) for l in lines):
             items = [inline(re.sub(r"^\s*\d+\. ", "", l)) for l in lines]
             out.append("<ol>" + "".join(f"<li>{i}</li>" for i in items) + "</ol>")
-        elif all(l.strip().startswith("|") for l in lines):
+        elif all(l.strip().startswith("|") for l in lines) or (first.strip() == "{.grid}" and len(lines) > 2
+                                                              and all(l.strip().startswith("|") for l in lines[1:])):
+            # "{.grid}" on the line above a table styles it as a checklist grid (shaded header, bold first column,
+            # banded rows). It stays a real HTML table so screen readers and AI answer engines can read every cell.
+            cls = ""
+            if first.strip() == "{.grid}":
+                cls, lines = ' class="grid"', lines[1:]
             rows = [[c.strip() for c in l.strip().strip("|").split("|")] for l in lines]
             head, body = rows[0], [r for r in rows[1:] if not all(re.fullmatch(r":?-{3,}:?", c) for c in r)]
             t = "<thead><tr>" + "".join(f'<th scope="col">{inline(c)}</th>' if c else "<td></td>" for c in head) + "</tr></thead><tbody>"
             t += "".join("<tr>" + "".join(f"<td>{inline(c)}</td>" for c in r) + "</tr>" for r in body)
-            out.append(f'<div class="tablewrap"><table>{t}</tbody></table></div>')
+            out.append(f'<div class="tablewrap"><table{cls}>{t}</tbody></table></div>')
         elif all(l.startswith(">") for l in lines):
             out.append(f'<p class="note">{inline(" ".join(l.lstrip("> ").strip() for l in lines))}</p>')
         else:
@@ -214,8 +237,13 @@ article,.panel{background:var(--panel);border:1px solid var(--line);border-radiu
 table{border-collapse:collapse;width:100%;font-size:14px}
 th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
 th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+table.grid{min-width:640px;font-size:13.5px;border:1px solid var(--line)}table.grid th{background:var(--accent-soft);color:var(--ink);font-weight:600}
+table.grid td:first-child{font-weight:600;color:var(--ink);width:17%}table.grid tbody tr:nth-child(even){background:var(--bg)}
+.tag-co{display:inline-block;font:600 10.5px/1.5 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:#7a4300;background:#fbeccd;border:1px solid #e3b25c;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.tag-co{color:#f3c46a;background:#33260e;border-color:#7a5a1e}}
 code{font:13.5px var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:4px}
 .note{font-size:14px;color:var(--ink-2)}
+figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
 #faq~h3{border-top:1px solid var(--line);padding-top:14px}
 .list h2{font-size:13px;font-family:var(--f-mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 6px}
 .item{border-top:1px solid var(--line);padding:14px 0}

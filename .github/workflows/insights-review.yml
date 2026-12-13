@@ -1,0 +1,67 @@
+# Insights consistency review trigger (Joel, 2026-12-10 rule; automated 2026-12-13).
+# Every `every` new Insights posts after the last review (data/insights-review.json), opens one GitHub issue
+# assigned to unowho13 saying a review is due. Never opens a duplicate. When a review is recorded by bumping
+# lastReviewPostCount in data/insights-review.json, the next run closes the issue. Never blocks a build or deploy.
+name: Insights review check
+on:
+  push:
+    branches: [main]
+    paths:
+      - insights/**
+      - data/insights-review.json
+  pull_request:
+    paths:
+      - scripts/insights-review-check.mjs
+      - test/insights-review-check.test.mjs
+      - .github/workflows/insights-review.yml
+  workflow_dispatch: {}
+permissions:
+  contents: read
+  issues: write
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+      - name: Unit tests
+        run: node test/insights-review-check.test.mjs
+      - name: Count posts
+        id: count
+        run: echo "status=$(node scripts/insights-review-check.mjs)" >> "$GITHUB_OUTPUT"
+      - name: Open or close the review issue
+        if: github.event_name != 'pull_request'
+        uses: actions/github-script@v8
+        env:
+          STATUS: ${{ steps.count.outputs.status }}
+        with:
+          script: |
+            const s = JSON.parse(process.env.STATUS);
+            const { owner, repo } = context.repo;
+            const label = "insights-review";
+            const open = (await github.rest.issues.listForRepo({ owner, repo, state: "open", labels: label, per_page: 100 })).data
+              .filter(i => !i.pull_request);
+            core.notice(`${s.count} posts; review due at ${s.threshold} (last review ${s.lastReviewDate}).`);
+            if (!s.due) {
+              for (const i of open) {
+                await github.rest.issues.createComment({ owner, repo, issue_number: i.number, body: `Review recorded in data/insights-review.json (next one due at ${s.threshold} posts). Closing.` });
+                await github.rest.issues.update({ owner, repo, issue_number: i.number, state: "closed" });
+              }
+              return;
+            }
+            if (open.length) { core.notice(`Review issue #${open[0].number} is already open.`); return; }
+            try { await github.rest.issues.createLabel({ owner, repo, name: label, color: "5319e7" }); } catch {}
+            const body = [
+              `@unowho13 An Insights consistency review is due: ${s.count} posts now, ${s.count - s.last} new since the last review on ${s.lastReviewDate}.`,
+              "",
+              "Ask Claude in the project to run it. Per the standing rule it updates posts directly (no preview), merges after checks, and sends you a learning summary.",
+              "Checklist: link matrix, question H2s, Highlights fields, current product names, cost and guardrail wording, duplicated content (one authoritative post, others link to it), and Insights FAQs vs both calculator FAQs.",
+              "",
+              "When the review is done, set `lastReviewPostCount` and `lastReviewDate` in `data/insights-review.json`. That closes this issue.",
+              "",
+              "Posts counted (What's New excluded):",
+              ...s.posts.map(p => `- ${p}`)
+            ].join("\n");
+            await github.rest.issues.create({ owner, repo, title: "Insights consistency review is due", body, labels: [label], assignees: ["unowho13"] });
