@@ -155,6 +155,10 @@ The checklist above is settled before the build, but none of it is finished ther
 | Rollback and incidents | Versioned releases and a written runbook | Rollback and kill switch rehearsed | Any earlier version redeployed in minutes | Each incident becomes a test question |
 | Model lifecycle | The model's retirement date recorded | Replacements tested on the same questions | A model swap is a reviewed change plus one approval | An alert well before retirement |
 | Abuse protection | Bot check and origin check | Prompt-injection questions | Per-user and daily limits, plus a kill switch | Traffic-spike alert |
+| Backlog | Every parked idea or known gap written down with its reason | Failed or skipped test questions become backlog items | Known limitations listed with each release | The backlog reviewed before each new build, then closed or re-ranked |
+| Lessons learned | Surprises noted as they happen, with the time they cost | What each test miss taught, recorded with its fix | What changed in each release, and why | Lessons written up and fed into the next build's plan |
+
+The last two rows are the easiest to skip and the most useful on the next build. Teams track them differently, in a ticket system, a shared document or a team wiki, and the tool matters less than the habit. A backlog keeps "not now" from turning into "forgotten", and lessons learned keep the next agent from repeating this one's surprises. On this site, parked ideas are tracked and reviewed before each new build, and the lessons become Insights like this one.
 
 [Building a public AI assistant for this site](/insights/ai-built-public-site-assistant-agent/#what-should-every-ai-agent-cover-at-every-stage) shows how one agent filled in every cell, including the incident runbook, the rollback and the alerts.
 
@@ -190,7 +194,7 @@ Yes, in most real projects. Use it when there is more than one environment, the 
 
 ### Which concerns carry through every stage of an AI agent?
 
-Thirteen: infrastructure, security and identity, included content, excluded content, data privacy and retention, model and cost, performance, automation, observability, human hand-off, rollback and incidents, model lifecycle and abuse protection. Each needs something at build time, in testing, at deploy and in ongoing checks.
+Fifteen: infrastructure, security and identity, included content, excluded content, data privacy and retention, model and cost, performance, automation, observability, human hand-off, rollback and incidents, model lifecycle, abuse protection, the backlog and lessons learned. Each needs something at build time, in testing, at deploy and in ongoing checks.
 
 ### How long does planning an AI agent take?
 
