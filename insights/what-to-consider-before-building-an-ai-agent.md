@@ -94,6 +94,7 @@ Match the controls to the audience you chose:
 - **Prompt injection.** Assume users will try to make the agent ignore its instructions, reveal them, or act outside its job. Test for it, and back the prompt with code: a strict output format, a filter that blocks answers repeating the instructions, and the input and output boundaries above.
 - **Identities and secrets.** Use managed identities instead of keys where the platform allows, and keep any remaining secrets in a vault.
 - **Logging.** Log enough to debug and measure cost, but not users' personal data or full conversations unless there is a reason and a retention period.
+- **The environment around it.** Harden the subscription, tenant, domain and repositories before the first agent: a subscription-wide budget, policies that block unused regions and expensive resource types, no user consent to apps, phishing-resistant admin sign-in with an emergency account, and anti-spoofing email records. The [environment hardening Insight](/insights/hardening-cloud-environment-for-ai/) walks through the audit and each fix.
 - **Threat model.** List what could go wrong and the control for each before building. The [secure contact form Insight](/insights/ai-built-secure-contact-form/) shows this done for a small feature.
 
 ## How do you keep the agent's cost under control?
