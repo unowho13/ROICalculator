@@ -150,7 +150,7 @@ The checklist above is settled before the build, but none of it is finished ther
 | Model and cost | Model chosen by a quality floor, quota and cost per answer | Cost per answer and per test run | Hard spending caps in code, plus budget alerts | Actual cost in every report, and a shutoff if nobody checks in |
 | Performance | Token budget and quota sized for the load | Pass rate and response time | Capacity sized for expected traffic | Score and response-time trend |
 | Automation | Every pull request builds and tests | A full test run on every agent change | A merge deploys dev; production needs one approval | Scheduled tests and checks |
-| Observability | One log line per request: tokens, cost and topic | Every test reply recorded | Alerts on errors and traffic spikes | Usage totals reviewed |
+| Observability | One log line per request: tokens, cost and topic, plus a health check | Every test reply recorded | A smoke test after every deploy, and alerts on errors and traffic spikes | An hourly uptime check, and usage totals reviewed |
 | Human hand-off | Topics the agent must pass to a person, and where they go | Hand-off questions | The hand-off path works in production | Unanswered questions become test questions |
 | Rollback and incidents | Versioned releases and a written runbook | Rollback and kill switch rehearsed | Any earlier version redeployed in minutes | Each incident becomes a test question |
 | Model lifecycle | The model's retirement date recorded | Replacements tested on the same questions | A model swap is a reviewed change plus one approval | An alert well before retirement |
