@@ -287,7 +287,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
   <div class="about" role="note"><span><b>An independent tool, built and maintained by Joel Hill</b> with AI assistance (Claude). It is not affiliated with, endorsed by or sponsored by Microsoft, GitHub, OpenAI, Anthropic, Amazon, Meta or Google, and product names belong to their owners. Results come from the calculations described in <a href="#how-calculated">How the numbers are calculated</a> at the bottom of this page, using your inputs and published list prices. The calculations, prices or defaults may be wrong or out of date, so check the results yourself before you rely on them. This tool is provided as is, for estimates only, and is not financial advice; its author accepts no responsibility for decisions made with it.</span></div>
 
   <div class="fresh" role="status">
-    <span>Prices last updated from vendor sources listed below as of <b id="f-updated">…</b></span>
+    <span>Prices last updated from vendor sources listed below as of <b id="f-updated"><!--PRICES_ASOF--></b></span>
     <span class="hint" id="f-mode"></span>
     <a href="#sources">Check prices yourself</a>
   </div>
@@ -570,7 +570,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
   <section class="panel" id="sources" aria-labelledby="src">
     <h2 id="src">Vendor pricing pages</h2>
     <p class="hint">Check any price at the source. Each model's price, confidence and check date are listed under "All prices used". Prices are checked weekly against these vendor pages. Where a page can't be read automatically, the price is confirmed against <a class="ext" href="https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json" target="_blank" rel="noopener">LiteLLM's open-source price list</a>, and any disagreement goes to a person.</p>
-    <div class="srcs" id="src-list"></div>
+    <div class="srcs" id="src-list"><!--SRC_LIST--></div>
     <details>
       <summary>All prices used</summary>
       <div class="tablewrap" style="margin-top:10px"><table>

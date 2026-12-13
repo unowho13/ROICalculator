@@ -1,5 +1,6 @@
 // Accessibility scan of every page in site/ (axe-core, WCAG 2.2 A/AA + best practice) plus the two
 // Chrome DevTools form checks axe doesn't cover: form fields with no id/name, and text fields with no autocomplete.
+// Also checks that no page scrolls sideways at 360, 390 and 430px phone widths.
 // Never fails the build: it prints a report and writes a11y-report.json / a11y-report.md.
 // Usage: node scripts/a11y-scan.mjs [baseUrl]   (default: serves ./site on a local port)
 // Needs playwright and axe-core (npm i --no-save playwright axe-core).
@@ -63,6 +64,29 @@ for (const [viewport, colorScheme] of [[{ width: 1280, height: 900 }, "light"], 
   }
   await ctx.close();
 }
+// Phone-width layout check (2026-12-13): the page must not scroll sideways at common phone widths.
+// Content inside its own scroll box (e.g. a .tablewrap with overflow-x:auto) is fine and is skipped.
+for (const width of [360, 390, 430]) {
+  const ctx = await browser.newContext({ viewport: { width, height: 800 }, reducedMotion: "reduce" });
+  for (const p of pages) {
+    const pg = await ctx.newPage();
+    await pg.route(/^https?:\/\/(?!127\.0\.0\.1|applied-ai-center\.com)/, r => r.abort());
+    await pg.goto(base + p, { waitUntil: "load" });
+    await pg.waitForTimeout(500);
+    const wide = await pg.evaluate(() => {
+      const vw = document.documentElement.clientWidth;
+      if (document.documentElement.scrollWidth <= vw + 1) return [];
+      const clipped = el => { for (let a = el.parentElement; a; a = a.parentElement) { const o = getComputedStyle(a).overflowX; if (o !== "visible" && a !== document.body && a !== document.documentElement) return true; } return false; };
+      const over = [...document.body.querySelectorAll("*")].filter(el => el.getBoundingClientRect().right > vw + 1 && !clipped(el));
+      const top = over.filter(el => !over.includes(el.parentElement));
+      const name = el => el.tagName.toLowerCase() + (el.id ? "#" + el.id : "") + (el.classList.length ? "." + [...el.classList].join(".") : "");
+      return [`page is ${document.documentElement.scrollWidth}px wide`, ...top.slice(0, 10).map(name)];
+    });
+    if (wide.length) findings.push({ page: p, viewport: String(width), id: "phone-overflow", impact: "serious", help: "Page scrolls sideways at phone width (content wider than the screen)", nodes: wide });
+    await pg.close();
+  }
+  await ctx.close();
+}
 await browser.close();
 server?.close();
 
@@ -76,7 +100,7 @@ for (const f of findings) {
 }
 const list = [...merged.values()].map(m => ({ ...m, viewports: [...m.viewports], nodes: [...m.nodes] }));
 writeFileSync("a11y-report.json", JSON.stringify({ pages, issues: list.map(({ page, id, impact, help, nodes }) => ({ page, id, impact, help, count: nodes.length })) }, null, 1));
-let md = `Scanned ${pages.length} pages at desktop and phone widths, light and dark mode.\n\n`;
+let md = `Scanned ${pages.length} pages at desktop and phone widths, light and dark mode, plus a sideways-scroll check at 360, 390 and 430px.\n\n`;
 md += list.length ? "| Page | Rule | Impact | Elements |\n|---|---|---|---|\n" + list.map(m => `| ${m.page} | ${m.id}: ${m.help} | ${m.impact} | ${m.nodes.length} (\`${m.nodes[0].replace(/[|`]/g, "")}\`) |`).join("\n") + "\n" : "No issues found.\n";
 writeFileSync("a11y-report.md", md);
 console.log(md);

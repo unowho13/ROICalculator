@@ -20,8 +20,8 @@ jobs:
           submodules: true
           lfs: false
           fetch-depth: 0 # full history so sitemap lastmod dates come from each page's last commit
-      - name: Generate sitemap
-        run: python3 build_sitemap.py
+      - name: Build pages and sitemap
+        run: python3 build.py # also refreshes the static price date and vendor links from site/pricing.json
       - name: Find pages to send to IndexNow
         if: github.event_name == 'push'
         continue-on-error: true
