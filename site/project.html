@@ -245,7 +245,7 @@ summary{cursor:pointer;font:600 14px var(--f-display)}
         <h3>Team coverage</h3>
         <ul class="warns" id="warns"></ul>
         <button type="button" class="btn primary" id="btn-send">Send build cost to the ROI calculator</button>
-        <p class="hint">This transfers an estimated build cost and duration to the ROI calculator: the phase costs fill its seven build cost categories, and the weeks set its project duration. Refine them there as requirements become clearer. If you came from the ROI calculator, your scenario there is kept.</p>
+        <p class="hint">This transfers an estimated build cost and duration to the ROI calculator: the phase costs fill its build cost categories, the contingency arrives as its own line, and the weeks set its project duration. Refine them there as requirements become clearer. If you came from the ROI calculator, your scenario there is kept.</p>
       </section>
     </div>
   </div>
@@ -324,7 +324,7 @@ warning   = total hours over 5,000 are flagged as larger than a single agent bui
     <div><a class="btn primary" href="ai-project-cost-calculator.xlsx" download="AI-Project-Cost-Calculator.xlsx" data-umami-event="Project workbook download">Download the Excel workbook (.xlsx)</a></div>
   </section>
   </main>
-  <footer>AI Project Cost Calculator 1.5 · part of the AI Agent ROI Calculator 1.8 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page</footer>
+  <footer>AI Project Cost Calculator 1.6 · part of the AI Agent ROI Calculator 1.9 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page</footer>
 </div>
 <div id="report"></div>
 
@@ -540,7 +540,10 @@ $("btn-send").onclick = () => {
   const L = last;
   if (!L.fte) { toast("Add at least one team member first."); return; }
   if (!(L.hours > 0)) { toast(L.own ? "Enter your total hours first." : "Turn on at least one build type first."); return; }
-  const cats = Object.fromEntries(PHASES.map(p => ["b_" + p.id, Math.round(L.hours * p.share * L.blended / 100) * 100]));
+  // Contingency goes over as its own ROI line (2026-12-13); the phases get the hours before contingency.
+  const c = L.own ? 0 : fieldVal("cont") / 100, baseH = L.hours / (1 + c);
+  const cats = Object.fromEntries(PHASES.map(p => ["b_" + p.id, Math.round(baseH * p.share * L.blended / 100) * 100]));
+  cats.b_contingency = Math.round((L.hours - baseH) * L.blended / 100) * 100;
   let ret = "";
   try { sessionStorage.setItem("project-build", JSON.stringify({cats, hours:L.hours, rate:L.blended, weeks:L.weeks, ts:Date.now()})); ret = sessionStorage.getItem("roi-return") || ""; }
   catch { toast("Your browser blocked passing the cost across. Copy the phase costs by hand."); return; }
