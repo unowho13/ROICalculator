@@ -1811,6 +1811,41 @@ function applyProjectBuild(){
   return d.weeks > 0 ? "dur" : true;
 }
 document.querySelector('a[href="#how-calculated"]').addEventListener("click", () => { $("how-calculated").open = true; });
+// Scenario mode for the site assistant (v2, 2026-12-12): the visitor's current numbers and up to two what-if
+// alternatives, all computed here by the calculator. Numbers and fixed ids only, never free text; the assistant
+// explains them and never calculates new ones.
+window.aacContext = function(){
+  if (!P) return null;
+  const r2 = v => Math.round(v * 100) / 100;
+  const p = inputs(), pid = state.platform, pl = plat(pid), pk = pickModels(pid), S = scenario(pid, p, pk);
+  const sum = X => ({monthlyAI: r2(X.aiBilled), monthlyCost: r2(X.monthly), npv: r2(X.npv), roi: r2(X.roi), paybackMonths: X.payback});
+  const modelId = (x, m) => plat(x).billing === "credits" ? "copilot-credits" : (m?.id || "none");
+  const alts = [];
+  const rec = pk.rec && pk.rec.m;
+  if (pl.billing !== "credits" && rec && pk.m && rec.id !== pk.m.id) {
+    const A = scenario(pid, p, {m: rec, im: pk.im, vm: pk.vm});
+    if (A.monthly < S.monthly) alts.push({kind: "recommended_model", platform: pid, model: rec.id, ...sum(A), monthlySavings: r2(S.monthly - A.monthly)});
+  }
+  let best = null;
+  P.platforms.filter(x => x.id !== pid).forEach(x => {
+    const B2 = scenario(x.id, p);
+    if (!B2.missing.length && B2.monthly < S.monthly && (!best || B2.monthly < best.S.monthly)) best = {x, S: B2};
+  });
+  if (best) alts.push({kind: "cheapest_platform", platform: best.x.id, model: modelId(best.x.id, best.S.m), ...sum(best.S), monthlySavings: r2(S.monthly - best.S.monthly)});
+  // Same agent with every action's monthly volume changed, so "what if usage grows 50%?" gets calculator numbers.
+  const vols = ACTIONS.map(a => a.vol);
+  try {
+    for (const pct of [-50, 50, 100]) {
+      ACTIONS.forEach((a, i) => { a.vol = vols[i] * (1 + pct / 100); });
+      const V = scenario(pid, p, pk);
+      alts.push({kind: "volume_change", volumeChangePct: pct, interactionsPerMonth: r2(V.vol), ...sum(V), monthlyValue: r2(V.value)});
+    }
+  } finally { ACTIONS.forEach((a, i) => { a.vol = vols[i]; }); }
+  return {page: "roi", platform: pid, model: modelId(pid, pk.m), mode: state.mode === "outcome" ? "outcome" : "time",
+    actions: ACTIONS.filter(a => a.on).map(a => a.id),
+    current: {...sum(S), monthlyValue: r2(S.value), build: r2(S.build), npvRisk: r2(S.npvRisk), horizonMonths: p.horizon, interactionsPerMonth: r2(S.vol)},
+    alternatives: alts};
+};
 (async function boot(){
   try { const r = await fetch("pricing.json", {cache:"no-cache"}); if (!r.ok) throw 0; P = await r.json(); if (P.schema !== 3) throw 0; }
   catch { P = FALLBACK; }
