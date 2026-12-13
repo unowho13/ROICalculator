@@ -56,8 +56,8 @@ TEMPLATES = [
 BUILD_CATS = [("b_discovery","Discovery and design",.10), ("b_develop","Development and integration",.20),
   ("b_data","Data and knowledge preparation",.15), ("b_security","Security, privacy and compliance",.10),
   ("b_testing","Testing and evaluation",.30), ("b_change","Training and change management",.10),
-  ("b_pm","Project management and contingency",.05)]
-CASE_DRIVERS = [("vol","Volume (interactions and outcomes)",-25,20), ("val","Value per result",-25,15), ("ai","AI cost",25,-10),
+  ("b_pm","Project management",.05), ("b_contingency","Contingency (buffer for unknowns)",0)]
+CASE_DRIVERS = [("vol","Volume (interactions and outcomes)",-25,20), ("val","Value per result",-15,15), ("ai","AI cost",25,-10),
   ("build","Build cost",25,0), ("fix","Hosting, maintenance and other running costs",20,0), ("dur","Project duration",50,-25)]
 # Model the page recommends on each platform (recommend() with default inputs; captured from the page with Playwright)
 SITE_REC = {"foundry":("Claude Haiku 5.5","GPT Image 2.6","GPT Realtime 2.1 mini"), "copilotstudio":("—","—","—"),
@@ -353,18 +353,23 @@ BC = {}
 for i, (bid, bname, share) in enumerate(BUILD_CATS):
     r = 71 + i; BC[bid] = r
     put(f"B{r}", f"{bname} ($)")
-    put(f"E{r}", share, f_note, PCT0); put(f"F{r}", "typical", f_note)
-put("B78", "Total build cost ($)", f_bold); out("C78", '=SUMIF(C71:C77,">0")', USD0, True)
+    if bid == "b_contingency":
+        inp(f"E{r}", OVR.get("contOn", "Yes")); dv(f"E{r}", '"Yes,No"'); put(f"F{r}", "include? (No = best case)", f_note)
+    else:
+        put(f"E{r}", share, f_note, PCT0); put(f"F{r}", "typical", f_note)
+put("B79", "Total build cost ($)", f_bold); out("C79", '=SUMIF(C71:C77,">0")+IF(E78="Yes",MAX(0,C78),0)', USD0, True)
 for bid, bname, share in BUILD_CATS:
     r = BC[bid]
     if bid == "b_develop":
-        f = "=MAX(0,p_tmplbuild-" + "-".join(f"ROUND(p_tmplbuild*E{BC[x]}/500,0)*500" for x, _, _ in BUILD_CATS if x != "b_develop") + ")"
+        f = "=MAX(0,p_tmplbuild-" + "-".join(f"ROUND(p_tmplbuild*E{BC[x]}/500,0)*500" for x, _, _ in BUILD_CATS if x not in ("b_develop", "b_contingency")) + ")"
+    elif bid == "b_contingency":
+        f = 0
     else:
         f = f"=ROUND(p_tmplbuild*E{r}/500,0)*500"
     inp(f"C{r}", OVR.get(bid, f), USD0)
-    out(f"D{r}", f'=IF($C$78,ROUND(C{r}/$C$78*100,0)&"% of total","")')
-put("B79", "Project duration (months)"); inp("C79", OVR.get("duration", tt(4)), NUM0)
-put("B80", "Build cost is paid"); ws.merge_cells("C80:E80"); inp("C80", OVR.get("buildPhase", "Up front")); ws["C80"].alignment = Alignment(horizontal="left"); dv("C80", "=L_phase")
+    out(f"D{r}", f'=IF(AND($C$79,OR(ROW()<>78,$E$78="Yes")),ROUND(C{r}/$C$79*100,0)&"% of total","")')
+put("B80", "Project duration (months)"); inp("C80", OVR.get("duration", tt(4)), NUM0)
+put("B81", "Build cost is paid"); ws.merge_cells("C81:E81"); inp("C81", OVR.get("buildPhase", "Up front")); ws["C81"].alignment = Alignment(horizontal="left"); dv("C81", "=L_phase")
 
 # ---- Step 6
 step(82, 6, "Operating costs and timing", "Analyst or manager")
@@ -398,11 +403,11 @@ for i, (k, l, cv, op) in enumerate(CASE_DRIVERS):
 
 # ---- Bounds: the page holds every number field to its own min/max (v1.8). Same here, plus data validation on the cells.
 BOUNDS = {"C32": (0, None), "C41": (0, 95), "C48": (0, None), "C49": (0, None), "C50": (0, 100), "C51": (0, None), "C52": (0, 200),
-  "C54": (0, None), "C55": (0, 100), "C56": (0, None), "C57": (0, None), "C58": (0, 100), "C79": (0, 60), "C102": (0, 100),
+  "C54": (0, None), "C55": (0, 100), "C56": (0, None), "C57": (0, None), "C58": (0, 100), "C80": (0, 60), "C102": (0, 100),
   IN["platformMonthly"]: (0, None), IN["maint"]: (0, None), IN["ops"]: (0, None), IN["extFixed"]: (0, None), IN["extVar"]: (0, None),
   IN["licenses"]: (0, None), IN["retest"]: (0, None), IN["phone"]: (0, None), IN["overhead"]: (0, 200), IN["discount"]: (0, 100),
   IN["ramp"]: (0, 24), IN["horizon"]: (6, 60), IN["disc"]: (0, 50), IN["growVol"]: (-50, 100), IN["growRate"]: (-20, 50), IN["growCost"]: (-50, 50)}
-for r_ in range(71, 78): BOUNDS[f"C{r_}"] = (0, None)
+for r_ in range(71, 79): BOUNDS[f"C{r_}"] = (0, None)
 for k_, r_ in CASE_R.items(): BOUNDS[f"C{r_}"] = (-90, 300); BOUNDS[f"D{r_}"] = (-90, 300)
 for a_ in ACTIONS:
     for c_ in ("D", "E"): BOUNDS[f"{c_}{AR[a_['id']]}"] = (0, None)
@@ -447,8 +452,8 @@ NORM = [
   ("p_outCount", "outCount", "=" + BD("C48")), ("p_outCost", "outCost", "=" + BD("C49")),
   ("p_outResolved", "outResolved", f"={BD('C50')}/100"), ("p_outResidual", "outResidual", "=" + BD("C51")), ("p_outFail", "outFail", f"={BD('C52')}/100"),
   ("p_rate", "rate", "=" + BD("C54")), ("p_succ", "success", f"={BD('C55')}/100"), ("p_review", "review", "=" + BD("C56")), ("p_remediate", "remediate", "=" + BD("C57")),
-  ("p_capture", "capture", f"={BD('C58')}/100"), ("p_build", "build", "=C78"), ("p_duration", "duration", f"=ROUND({BD('C79')},0)"),
-  ("p_even", "Build paid evenly (1/0)", '=IF(C80="Evenly over the project",1,0)'),
+  ("p_capture", "capture", f"={BD('C58')}/100"), ("p_build", "build", "=C79"), ("p_duration", "duration", f"=ROUND({BD('C80')},0)"),
+  ("p_even", "Build paid evenly (1/0)", '=IF(C81="Evenly over the project",1,0)'),
   ("p_platformMonthly", "platformMonthly", "=" + BD(IN["platformMonthly"])), ("p_maint", "maint", "=" + BD(IN["maint"])), ("p_ops", "ops", "=" + BD(IN["ops"])),
   ("p_extFixed", "extFixed", "=" + BD(IN["extFixed"])), ("p_extVar", "extVar", "=" + BD(IN["extVar"])), ("p_licenses", "licenses", "=" + BD(IN["licenses"])),
   ("p_retest", "retest", "=" + BD(IN["retest"])), ("p_phone", "phone", "=" + BD(IN["phone"])), ("p_overhead", "overhead", "=" + BD(IN["overhead"]) + "/100"),

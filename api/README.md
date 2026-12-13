@@ -2,6 +2,17 @@
 
 Azure Functions app (Node.js 24, Flex Consumption) behind the `/contact` page. Deployed to dev by `.github/workflows/contact-api-deploy.yml`.
 
+## How it works
+1. A visitor sends the form on `/contact`. Cloudflare Turnstile checks they're a person without a puzzle.
+2. `POST /api/contact` validates the request and rate-limits it, then puts the message on a Storage queue and answers right away. The visitor never waits on the database.
+3. A queue worker saves the message to Azure SQL (serverless, free offer) through an insert-only stored procedure. If the database is asleep or paused, it retries for up to 35 days.
+4. An optional email tells the owner that a new message arrived. It carries only a reference, never the visitor's details.
+
+Every Azure resource signs in with a managed identity, so there are no passwords or keys in settings. Budgets, a cost anomaly alert and a log cap limit the cost.
+
+## Operations
+Deploys, alerts, recovery steps and the resource map are in a private runbook kept by the site owner. It isn't published because it lists resource names and recovery steps. If you're helping run the site, ask the owner for access.
+
 | Endpoint | What it does |
 |---|---|
 | `POST /api/contact` | Checks origin, JSON body, fields, Cloudflare Turnstile and the rate limit, then puts the submission on a Storage queue and answers `202`. It never talks to SQL. |
