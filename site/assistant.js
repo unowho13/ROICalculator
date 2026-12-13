@@ -38,7 +38,7 @@
   panel.id = "aa-panel"; panel.hidden = true; panel.setAttribute("aria-label", "AI-Powered Site Assistant");
   panel.innerHTML = `<div id="aa-head"><span>AI-Powered Site Assistant</span><button id="aa-close" type="button" aria-label="Close">×</button></div>
 <div id="aa-log" aria-live="polite"></div>
-<p class="aa-note">Answers come only from this site's content and are planning estimates, not advice. Text only: no files. Please don't enter personal information.<span id="aa-ctx-note" hidden> Your calculator numbers are sent with each question and not stored.</span> <a href="/#about">Privacy</a></p>
+<p class="aa-note">You're chatting with an AI. Answers come only from this site's content, can be wrong, and are planning estimates, not advice. We log usage (tokens, cost, topic), never your question. Text only: no files. Please don't enter personal information.<span id="aa-ctx-note" hidden> Your calculator numbers are sent with each question and not stored.</span> <a href="/#about">Privacy</a></p>
 <form id="aa-form"><label for="aa-in" class="visually-hidden" style="position:absolute;left:-9999px">Your question</label>
 <textarea id="aa-in" maxlength="${MAX}" placeholder="Ask about the calculators, prices or Insights"></textarea>
 <button id="aa-send" type="submit">Send</button></form><div id="aa-ts"></div>`;
