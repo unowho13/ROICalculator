@@ -22,13 +22,35 @@ on:
 permissions:
   contents: write
   pull-requests: write
+  actions: read
 
 concurrency:
   group: whats-new
   cancel-in-progress: false
 
 jobs:
+  # A late scheduled run (GitHub sometimes starts them hours late) must not repeat an edition that the
+  # Monday catch-up or a person already produced in the last 20 hours.
+  gate:
+    runs-on: ubuntu-latest
+    outputs:
+      go: ${{ steps.check.outputs.go }}
+    steps:
+      - id: check
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          go=true
+          if [ "${{ github.event_name }}" = "schedule" ]; then
+            n=$(gh api -X GET "repos/${{ github.repository }}/actions/workflows/whats-new.yml/runs" -f per_page=20 \
+                  -f created=">=$(date -u -d '20 hours ago' +%FT%TZ)" \
+                  --jq '[.workflow_runs[] | select(.event != "pull_request" and .conclusion == "success" and .id != ${{ github.run_id }})] | length')
+            [ "$n" -gt 0 ] && go=false && echo "::notice::An edition already ran in the last 20 hours; skipping this late scheduled run."
+          fi
+          echo "go=$go" >> "$GITHUB_OUTPUT"
   edition:
+    needs: gate
+    if: needs.gate.outputs.go == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v7

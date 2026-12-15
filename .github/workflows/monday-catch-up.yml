@@ -1,0 +1,56 @@
+# Backup for the Monday jobs. GitHub sometimes starts scheduled workflows hours late or not at all
+# (on 2026-12-14 none of the four Monday schedules fired). This runs twice on Monday afternoon and,
+# for each job in order, starts it by hand only if it has not already succeeded in the last 20 hours.
+# A run that is already in progress is waited for, not duplicated. A failed run is retried once per slot.
+# Runs started this way use the GITHUB_TOKEN, which GitHub allows for workflow_dispatch.
+name: Monday catch-up
+on:
+  schedule:
+    - cron: "17 18 * * 1"   # Mondays 18:17 UTC (1:17 PM ET)
+    - cron: "17 22 * * 1"   # Mondays 22:17 UTC (5:17 PM ET), in case the first slot is dropped too
+  workflow_dispatch: {}
+permissions:
+  actions: write
+  contents: read
+concurrency:
+  group: monday-catch-up
+  cancel-in-progress: false
+jobs:
+  catch-up:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - name: Start any Monday job that has not run
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          set -euo pipefail
+          since=$(date -u -d '20 hours ago' +%FT%TZ)
+          wait_for() {  # wait until a run finishes; prints its conclusion
+            local id=$1 s
+            for _ in $(seq 1 120); do
+              s=$(gh api "repos/$REPO/actions/runs/$id" --jq '.status + " " + (.conclusion // "")')
+              [[ $s == completed* ]] && { echo "${s#completed }"; return; }
+              sleep 30
+            done
+            echo "timed-out"
+          }
+          latest() {  # newest non-pull-request run of a workflow since $since: "id status conclusion"
+            gh api -X GET "repos/$REPO/actions/workflows/$1/runs" -f per_page=20 -f created=">=$since" \
+              --jq '[.workflow_runs[] | select(.event != "pull_request")][0] | if . == null then "" else "\(.id) \(.status) \(.conclusion // "")" end'
+          }
+          for wf in update-benchmarks.yml update-pricing.yml whats-new.yml a11y-scan.yml; do
+            read -r id status conclusion <<<"$(latest "$wf")" || true
+            if [[ -n "${id:-}" && "$status" != completed ]]; then
+              echo "$wf: run $id already in progress, waiting"; conclusion=$(wait_for "$id")
+            fi
+            if [[ -n "${id:-}" && "$conclusion" == success ]]; then echo "$wf: already succeeded (run $id), skipping"; continue; fi
+            echo "::warning::$wf did not succeed in the last 20 hours, starting it now"
+            gh api -X POST "repos/$REPO/actions/workflows/$wf/dispatches" -f ref=main
+            sleep 20
+            read -r id status conclusion <<<"$(latest "$wf")"
+            conclusion=$(wait_for "$id")
+            echo "$wf: run $id finished: $conclusion"
+            [[ $conclusion == success ]] || echo "::error::$wf failed after catch-up (run $id)"
+          done
