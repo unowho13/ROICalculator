@@ -1,11 +1,6 @@
 # Price check 2026-12-15
 
-Applied: 0 · Unchanged: 7 · Confirmed by second source: 16 · Needs review: 0 · Could not check: 0 · New models found: 3
-
-## New models found (not added; add to site/pricing.json if wanted)
-- **gpt-6.3-astra**: $8 in / $40 out per 1M (https://developers.openai.com/api/docs/pricing; "gpt-6.3-astra $8.00 $40.00 $0.40 $10.00 $20.00")
-- **gpt-audio-1.5**: $2.5 in / $10 out per 1M (https://developers.openai.com/api/docs/pricing; "Text $2.50 $10.00 -")
-- **gpt-6.3-astra-healthcare**: $8 in / $40 out per 1M (https://developers.openai.com/api/docs/pricing; "gpt-6.3-astra-healthcare $8.00 $40.00 $0.40 $10.00 $20.00")
+Applied: 0 · Unchanged: 7 · Confirmed by second source: 16 · Needs review: 0 · Could not check: 0 · New models found: 0
 
 ## Confirmed by second source (LiteLLM)
 - GPT-6 Astra (gpt-6-astra)
@@ -32,6 +27,4 @@ Applied: 0 · Unchanged: 7 · Confirmed by second source: 16 · Needs review: 0 
 - Gemini 3.1 Flash Live: Per-minute figure is converted from audio-token prices.
 - GPT Realtime 2.1: Per-minute figure is converted from audio-token prices.
 - GPT Realtime 2.1 mini: Per-minute figure is converted from audio-token prices.
-
-To stop a new model being reported again, add it to the site or leave it in seenModels: merging this pull request records them.
 
