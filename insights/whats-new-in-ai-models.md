@@ -1,11 +1,11 @@
 ---
-title: What's New in AI Models as of December 9, 2026
+title: What's New in AI Models as of December 15, 2026
 slug: whats-new-in-ai-models
 topic: AI model updates
 order: 1
-tldr: First weekly edition. Google's Gemini 4 family (Neon, Hydrogen and Carbon) and Amazon's open-weight Ergo 1.0 are now in the calculator, and Google doubled Gemini 4 Carbon and Argon to $4 / $20 per million tokens on December 1. A platform audit found 25 places where a model the calculator lists was already offered on another tracked platform: Claude Fable 5.2 and OpenAI's GPT-6 family are now on Microsoft Foundry, AWS Bedrock and GitHub Copilot, and three older models have left GitHub Copilot.
-description: Weekly update on new AI models, price changes, capability scores and which agent platforms (Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Vertex AI, Claude and OpenAI APIs) can use each one. As of December 9, 2026.
-dateModified: 2026-12-09
+tldr: 1 new model from the vendors this site tracks: GPT-6.3 Astra.
+description: Weekly update on new AI models, price changes, capability scores and which agent platforms (Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Vertex AI, Claude and OpenAI APIs) can use each one. As of December 15, 2026.
+dateModified: 2026-12-15
 timeSpent: About 15 minutes of automated checks each week, plus a few minutes of human review
 timeBasis: estimate
 techStack: GitHub Actions, Claude API with web search, LiteLLM model price list, Epoch AI Capabilities Index, LMArena, Node.js, Python
@@ -14,9 +14,59 @@ skillLevel: Beginner to read; intermediate to build the weekly automation
 takeawayPrompt: Build me a weekly job that tells my team what changed in the AI models we use for [our agents or apps]. Each week, compare the vendors' list prices, a public capability benchmark and a second price source with last week's snapshot, and list new models, price changes, score changes and which of our platforms added or retired each model. For each new model, search the web for independent reviews and summarize the early consensus with a confidence level and links. Only change our own model list when two sources agree, and send everything else to a person for review. Publish the result as one page with the newest week on top.
 ---
 
-## What's new as of December 9, 2026?
+## What's new as of December 15, 2026?
 
 ### New models
+
+| Model | Vendor | Price per 1M tokens (in / out) | Where you can use it |
+|---|---|---|---|
+| GPT-6.3 Astra | OpenAI | $8 / $40 | AWS Bedrock, OpenAI API |
+
+**GPT-6.3 Astra.** Reasoning model for complex coding, visual design, and research. It is the first in its line to take sound and video input directly. Released 2026-12-11. Early consensus (confidence: Medium): Reviewers see a solid step up from GPT-6.2 Astra. It is a more diligent coder and better value, but not a leap in raw intelligence. Claude Fable still leads on the hardest work. Critics say it is a poor product strategist and its persistent mode can overwork simple requests.
+
+New models are not added to the calculator automatically. A person reviews this list and adds the ones worth comparing.
+
+### Price changes
+
+No list price changes on the models the calculator uses.
+
+### Capability score changes
+
+- **Claude Fable 5.2**: 172.9 → 172.3.
+- **Gemini 4 Neon**: first score 170.8.
+- **Gemini 4 Hydrogen**: first score 166.1.
+- **Gemini 4 Carbon**: first score 168.4.
+- **GPT-6.2 Astra**: 171.4 → 170.8.
+- **GPT-6.2 Sol**: 168.1 → 167.6.
+- **Amazon Ergo 1.0**: first score 157.8.
+
+| Top models by capability score | Score | Price per 1M tokens (in / out) |
+|---|---|---|
+| Claude Fable 5.2 | 172.3 | $8 / $40 |
+| GPT-6.2 Astra | 170.8 | $8 / $40 |
+| Gemini 4 Neon | 170.8 | $3 / $15 |
+| GPT-6 Astra | 168.5 | $10 / $50 |
+| Gemini 4 Carbon | 168.4 | $4 / $20 |
+
+### Platform availability changes
+
+No platform added or retired a model the calculator lists.
+
+**Copilot Studio.** No model additions or retirements were confirmed this week; GPT Chat Latest (Oct 2026) is scheduled to retire on December 23, 2026, with no extension available.
+
+## How is this update put together?
+
+Every Monday, the site's automated checks read each vendor's public pricing page, a second, open-source price list ([LiteLLM's model price list](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)) and two public benchmarks: the [Epoch AI Capabilities Index](https://epoch.ai/benchmarks/eci) and [LMArena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset). The second price list catches new models and platform changes that a vendor page doesn't show in a form a script can read. A model is added to a platform in the [AI Agent ROI Calculator](/) only when that platform's list price matches; anything else goes to a person. Claude then searches the web for independent reviews of each new model, and a person reads the draft before it is published. The same checks keep the calculator's prices current, as described in [Building a website with Claude](/insights/building-a-website-with-claude/).
+
+> Prices are public list prices in US dollars per million tokens, before discounts, batch pricing, enterprise agreements, government or nonprofit rates, and taxes. Consensus notes are early and can change quickly; each one carries a confidence level.
+
+## What changed in earlier weeks?
+
+### As of December 9, 2026
+
+First weekly edition. Google's Gemini 4 family (Neon, Hydrogen and Carbon) and Amazon's open-weight Ergo 1.0 are now in the calculator, and Google doubled Gemini 4 Carbon and Argon to $4 / $20 per million tokens on December 1. A platform audit found 25 places where a model the calculator lists was already offered on another tracked platform: Claude Fable 5.2 and OpenAI's GPT-6 family are now on Microsoft Foundry, AWS Bedrock and GitHub Copilot, and three older models have left GitHub Copilot.
+
+**New models**
 
 This first edition catches up on models released since the calculator's model list was set that were missing from it.
 
@@ -38,14 +88,14 @@ This first edition catches up on models released since the calculator's model li
 
 Also released, but outside the vendors and platforms this site tracks: MiniMax M4 and Qwen4 35B A3B (December 3 and 4). Meta listed Muse Ember 1.1 on December 8 with no price yet.
 
-### Price changes
+**Price changes**
 
 - **Gemini 4 Argon**: input $2 → $4, output $10 → $20 per 1M tokens on December 1 ([Tech Times](https://www.techtimes.com/articles/331799/20261130/google-gemini-api-price-increase-tuesday-puts-gemini-4-argon-carbons-4-20-neon-costs-25-less.htm)). Argon is being retired: Gemini API requests route to Gemini 4 Carbon from December 15, and GitHub Copilot drops it on December 14. Not in the calculator.
 - **Gemini 4 Carbon**: the introductory $2 / $10 price ended on November 30; it is now $4 / $20. Added to the calculator at the new price.
 - **Coming up**: Gemini 3.8 Flash is set to rise from $0.75 / $3.75 to $1.50 / $7.50 on January 1, 2027, per one report (confidence: Medium). GitHub Copilot retires it on December 14.
 - No price changed on models the calculator already listed. The December 8 check confirmed all of them.
 
-### Capability score changes
+**Capability score changes**
 
 No meaningful changes in the [Epoch Capabilities Index](https://epoch.ai/benchmarks/eci) since the previous check, and LMArena ratings moved by less than 1%. LMArena now scores Amazon Nova Pro and Nova Micro on its text board. Scores for the Gemini 4 models and Ergo appear in the calculator's comparison chart after the next benchmark refresh; until then the calculator ranks them with the vendor's own tier.
 
@@ -59,7 +109,7 @@ No meaningful changes in the [Epoch Capabilities Index](https://epoch.ai/benchma
 
 GPT-6.2 Sol scores within a point of Claude Opus 5.5 at half the price, and GPT-6.1 Terra (167.1, $1 / $5) is close behind.
 
-### Platform availability changes
+**Platform availability changes**
 
 The calculator showed several models on fewer platforms than actually offer them. Each change below was confirmed in the [GitHub Copilot supported models list](https://docs.github.com/en/copilot/reference/ai-models/supported-models) or the vendor model catalogs, and the platform's list price matches the calculator's.
 
@@ -81,12 +131,6 @@ The calculator showed several models on fewer platforms than actually offer them
 GPT-5.6 Sol is also on OpenAI's API and AWS Bedrock, but at $5 / $30 rather than the $4 / $20 that GitHub Copilot and Azure charge, so the calculator keeps it on GitHub Copilot and Microsoft Foundry only.
 
 **Copilot Studio.** Copilot Studio bills in credits, so the model doesn't change the calculator's estimate. Its [model list](https://learn.microsoft.com/microsoft-copilot-studio/authoring-select-agent-model) now offers GPT-6 Luna (quick response and think deeper) as generally available, and GPT Chat Latest (November 2026) is the default. Claude Opus 4.8 is the newest Claude model there. Claude Sonnet 4.6 retires on January 15, 2027, with GPT-6 Luna Think deeper as its replacement.
-
-## How is this update put together?
-
-Every Monday, the site's automated checks read each vendor's public pricing page, a second, open-source price list ([LiteLLM's model price list](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)) and two public benchmarks: the [Epoch AI Capabilities Index](https://epoch.ai/benchmarks/eci) and [LMArena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset). The second price list catches new models and platform changes that a vendor page doesn't show in a form a script can read. A model is added to a platform in the [AI Agent ROI Calculator](/) only when that platform's list price matches; anything else goes to a person. Claude then searches the web for independent reviews of each new model, and a person reads the draft before it is published. The same checks keep the calculator's prices current, as described in [Building a website with Claude](/insights/building-a-website-with-claude/).
-
-> Prices are public list prices in US dollars per million tokens, before discounts, batch pricing, enterprise agreements, government or nonprofit rates, and taxes. Consensus notes are early and can change quickly; each one carries a confidence level.
 
 ## Frequently asked questions
 
