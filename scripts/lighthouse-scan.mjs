@@ -42,6 +42,12 @@ for (const p of pages) {
   const lcp = median(runs.map(r => r.audits["largest-contentful-paint"].numericValue)) / 1000;
   const cls = median(runs.map(r => r.audits["cumulative-layout-shift"].numericValue));
   rows.push({ page: p, ...s, lcp, cls });
+  // When a page shifts, log what moved and why (from the run with the median CLS) so a drop can be traced.
+  if (cls >= 0.1) {
+    const r = runs.find(x => x.audits["cumulative-layout-shift"].numericValue === cls) || runs[0];
+    for (const it of (r.audits["layout-shifts"]?.details?.items || []).slice(0, 5))
+      console.log(`CLS ${p}: ${(it.score ?? 0).toFixed(3)} ${it.node?.selector || "?"} causes: ${(it.subItems?.items || []).map(c => c.cause).join(", ") || "none given"}`);
+  }
   const low = [s.perf < 90 && `performance ${s.perf}`, s.a11y < 100 && `accessibility ${s.a11y}`, s.bp < 100 && `best practices ${s.bp}`, s.seo < 100 && `SEO ${s.seo}`].filter(Boolean);
   if (low.length) issues.push({ page: p, id: "lighthouse", impact: "moderate", help: `Lighthouse below target: ${low.join(", ")}`, count: 1 });
 }
