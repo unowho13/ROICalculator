@@ -5,7 +5,7 @@ topic: Working with AI agents
 order: 2
 tldr: Most of the cost and risk of an AI agent is decided before anyone builds it: what it is for, which data it may see, what it accepts and produces, what it can do, how much it may spend and how you will know it works. Settle those in writing first. The requirement teams skip most is the input and output boundary: if an agent doesn't need files, it should not accept them, analyze them or create them, because every file adds tokens to pay for and data to protect.
 description: A pre-build checklist for any AI agent: business goal and value, data sources, input and output boundaries (file uploads and file creation), tools and permissions, security, cost caps, evaluations, dev-to-prod releases, operations, a stage-by-stage agent checklist grid, with links to free ROI and project cost calculators.
-dateModified: 2026-12-13
+dateModified: 2026-12-18
 timeSpent: About 2 to 4 hours of planning for a small agent, before any build work
 timeBasis: estimate
 techStack: AI Agent ROI Calculator, AI Project Cost Calculator, an agent config file in the repository, a test question set, Microsoft Foundry Agent Service (example), Copilot Studio (comparison)
@@ -94,7 +94,7 @@ Match the controls to the audience you chose:
 - **Prompt injection.** Assume users will try to make the agent ignore its instructions, reveal them, or act outside its job. Test for it, and back the prompt with code: a strict output format, a filter that blocks answers repeating the instructions, and the input and output boundaries above.
 - **Identities and secrets.** Use managed identities instead of keys where the platform allows, and keep any remaining secrets in a vault.
 - **Logging.** Log enough to debug and measure cost, but not users' personal data or full conversations unless there is a reason and a retention period.
-- **The environment around it.** Harden the subscription, tenant, domain and repositories before the first agent: a subscription-wide budget, policies that block unused regions and expensive resource types, no user consent to apps, phishing-resistant admin sign-in with an emergency account, and anti-spoofing email records. The [environment hardening Insight](/insights/hardening-cloud-environment-for-ai/) walks through the audit and each fix.
+- **The environment around it.** Harden the subscription, tenant, domain and repositories before building any agent: a subscription-wide budget, policies that block unused regions and expensive resource types, no user consent to apps, phishing-resistant admin sign-in with an emergency account, and anti-spoofing email records. The [environment hardening Insight](/insights/hardening-cloud-environment-for-ai/) walks through the audit and each fix.
 - **Threat model.** List what could go wrong and the control for each before building. The [secure contact form Insight](/insights/ai-built-secure-contact-form/) shows this done for a small feature.
 
 ## How do you keep the agent's cost under control?

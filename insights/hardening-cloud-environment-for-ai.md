@@ -5,7 +5,7 @@ topic: Building with AI
 order: 5
 tldr: Before building my second AI agent I had Claude audit my Azure subscription, Microsoft 365 tenant, domain and GitHub repositories, read-only, then fixed what it found. Every deploy identity was already scoped correctly, but nine gaps remained, from a domain anyone could send email as to no subscription-wide budget and no emergency admin account. All the controls were free, and the only purchase was two hardware security keys; the honest limit is that budgets and policies stop mistakes, while only strong sign-in protects the bill from someone signed in as you.
 description: How to harden an Azure subscription, Microsoft 365 tenant, domain and GitHub before building AI agents: the read-only audit, the nine gaps found, free fixes (Azure Policy, budgets, app consent, SPF/DMARC/null MX, rulesets, passkeys, break-glass account) and what each one does and does not protect against.
-dateModified: 2026-12-13
+dateModified: 2026-12-18
 timeSpent: About 54 minutes of my time, plus about 15 minutes for the emergency admin account once the security keys arrive
 timeBasis: logged
 techStack: Claude Code, Azure Cloud Shell, Azure CLI, Microsoft Graph, Bicep, Azure Policy, Azure Cost Management budgets, Microsoft Entra ID (security defaults, passkeys), Cloudflare DNS, GitHub rulesets, Dependabot, FIDO2 security keys
@@ -20,7 +20,7 @@ AI agents run on pay-as-you-go cloud services, and that changes what an account 
 
 My environment is a demo: no customer data, no real mailboxes. So privacy was not the concern. The two risks I cared about were **a runaway bill** and **someone acting as me**. Every check below maps to one of them.
 
-The first agent, [the site assistant](/insights/ai-built-public-site-assistant-agent/), already had its own caps: a low model quota, a daily spending limit in code and a kill switch. Those protect one agent. This audit was about the environment every future agent will live in, before the second agent adds test users to the tenant.
+This website's public agent, [the site assistant](/insights/ai-built-public-site-assistant-agent/), already had its own caps: a low model quota, a daily spending limit in code and a kill switch. Those protect one agent. This audit was about the environment every future agent will live in, before the internal procurement agent adds test users to the tenant.
 
 ## How was the audit done without risking changes?
 

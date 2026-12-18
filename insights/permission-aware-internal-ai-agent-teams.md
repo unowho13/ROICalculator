@@ -20,7 +20,7 @@ An internal assistant in Microsoft Teams that answers procurement questions for 
 
 The point of the build is permissions. Five test users play real roles: a finance lead who sees everything, two directors who see their departments, a manager in Germany who sees one cost center, and an employee who sees only policies. The same question gets a different, correct answer for each of them, and nobody can talk the agent into showing more.
 
-It is the second agent in this series. The first, the [public site assistant](/insights/ai-built-public-site-assistant-agent/), answers from public content, so it has no users to tell apart. This one is the internal, harder case, and I planned it with the checklist in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/).
+This website's public agent, the [site assistant](/insights/ai-built-public-site-assistant-agent/), answers from public content, so it has no users to tell apart. This one is the internal, harder case, and I planned it with the checklist in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/).
 
 ## Why not just tell the AI what each person may see?
 
@@ -81,7 +81,7 @@ The next step is a compact evaluation of about 20 questions asked as several per
 
 ## What stops it from running up a bill?
 
-The same idea as the first agent: Azure budgets only send email, so the hard limits live in code. Each answer costs a fraction of a cent with gpt-4.1-mini.
+The same idea as this website's public agent: Azure budgets only send email, so the hard limits live in code. Each answer costs a fraction of a cent with gpt-4.1-mini.
 
 - A **$0.50 daily cap** that checks the real cost of each answer
 - **40 questions per person per day**

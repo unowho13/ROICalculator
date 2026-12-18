@@ -5,7 +5,7 @@ topic: Building with AI
 order: 4
 tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and reruns 81 test questions automatically whenever its instructions, settings or the site's content change. Each answer costs about 0.4 cents, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that the next agent reuses, and most of what went wrong was cloud capacity and configuration, not code.
 description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, an 81-question evaluation set, testing by type of change, how it covers every stage, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
-dateModified: 2026-12-13
+dateModified: 2026-12-18
 timeSpent: About 5 h 2 min of hands-on time over 4 days, about 80% of it one-time setup the next agent reuses
 timeBasis: logged
 techStack: Claude Code, Microsoft Foundry Agent Service (prompt agent), Azure OpenAI gpt-4.1-mini, Azure Functions (Flex Consumption), Azure Storage tables, Azure Key Vault, Application Insights, Bicep, GitHub Actions with OIDC, Cloudflare Turnstile
@@ -16,7 +16,7 @@ takeawayPrompt: Build a public assistant for my website that answers only from t
 
 ## What did it take to build a public AI assistant for this site?
 
-The chat box on this site answers questions about the two calculators and the Insights. Behind it is a small production system that Claude designed, wrote and tested, while I made the decisions and did the steps that needed my own Azure, GitHub and Cloudflare accounts. It is the first of a planned series of agents, one for each action in the [AI Agent ROI Calculator](/), so it also carries the one-time setup the later agents will reuse.
+The chat box on this site answers questions about the two calculators and the Insights. Behind it is a small production system that Claude designed, wrote and tested, while I made the decisions and did the steps that needed my own Azure, GitHub and Cloudflare accounts. It is part of a planned set of agents, one for each action in the [AI Agent ROI Calculator](/), so it also carries the one-time setup that later builds reuse.
 
 Here is what a question goes through. The page gets an invisible [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) token. An Azure Functions endpoint checks the origin, the token, the size and shape of the request, the per-chat and per-visitor limits and the spending caps. The endpoint asks the agent in [Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/agents/overview). A filter checks the reply for leaked instructions and off-site links. The visitor gets plain text back, and a log line records tokens, cost and topic, never the question itself.
 
