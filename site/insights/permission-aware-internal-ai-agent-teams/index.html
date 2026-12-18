@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Building a permission-aware internal AI agent in Microsoft Teams over SQL and SharePoint | Insights</title>
+<meta name="description" content="How an internal, permission-aware AI agent was built on Microsoft Teams, the Microsoft 365 Agents SDK, Azure SQL row-level security and SharePoint: why the data layer enforces permissions, how the agent signs in as each user, fixed tools instead of AI-written SQL, how permissions were tested per persona, cost caps, Azure SQL network access, platform surprises and a reusable prompt.">
+<link rel="canonical" href="https://applied-ai-center.com/insights/permission-aware-internal-ai-agent-teams/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f5f78">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Applied AI Center">
+<meta property="og:title" content="Building a permission-aware internal AI agent in Microsoft Teams over SQL and SharePoint | Insights">
+<meta property="og:description" content="How an internal, permission-aware AI agent was built on Microsoft Teams, the Microsoft 365 Agents SDK, Azure SQL row-level security and SharePoint: why the data layer enforces permissions, how the agent signs in as each user, fixed tools instead of AI-written SQL, how permissions were tested per persona, cost caps, Azure SQL network access, platform surprises and a reusable prompt.">
+<meta property="og:url" content="https://applied-ai-center.com/insights/permission-aware-internal-ai-agent-teams/">
+<meta property="og:image" content="https://applied-ai-center.com/og-image.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://applied-ai-center.com/og-image.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Building a permission-aware internal AI agent in Microsoft Teams over SQL and SharePoint", "description": "How an internal, permission-aware AI agent was built on Microsoft Teams, the Microsoft 365 Agents SDK, Azure SQL row-level security and SharePoint: why the data layer enforces permissions, how the agent signs in as each user, fixed tools instead of AI-written SQL, how permissions were tested per persona, cost caps, Azure SQL network access, platform surprises and a reusable prompt.", "abstract": "Claude and I built an internal procurement assistant that runs in Microsoft Teams and answers from Azure SQL and SharePoint as the signed-in person. A manager sees only her own cost center, an employee sees only policies, and none of that relies on the AI behaving: the database and SharePoint enforce it. Tested as two real test users, both passed 8 of 8 permission checks with spend matching the answer key to the cent. It took about 6 hours of my time, and most of it went to identity and sign-in setup, not code.", "url": "https://applied-ai-center.com/insights/permission-aware-internal-ai-agent-teams/", "mainEntityOfPage": "https://applied-ai-center.com/insights/permission-aware-internal-ai-agent-teams/", "image": "https://applied-ai-center.com/og-image.png", "inLanguage": "en", "author": {"@type": "Person", "name": "Joel Hill", "url": "https://applied-ai-center.com/"}, "publisher": {"@type": "Person", "name": "Joel Hill", "url": "https://applied-ai-center.com/"}, "articleSection": "Building with AI", "dateModified": "2026-12-18", "keywords": ["Claude Code", "Microsoft 365 Agents SDK (Python)", "Microsoft Teams", "Azure Bot Service", "Microsoft Entra ID (single sign-on and on-behalf-of tokens", "federated credentials)", "Azure Functions (Flex Consumption)", "Azure SQL Database (serverless", "row-level security)", "SharePoint Online through Microsoft Graph (Sites.Selected)", "Azure OpenAI gpt-4.1-mini through Microsoft Foundry", "Bicep", "GitHub Actions with OIDC"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://applied-ai-center.com/"}, {"@type": "ListItem", "position": 2, "name": "Insights", "item": "https://applied-ai-center.com/insights/"}, {"@type": "ListItem", "position": 3, "name": "Building a permission-aware internal AI agent in Microsoft Teams over SQL and SharePoint", "item": "https://applied-ai-center.com/insights/permission-aware-internal-ai-agent-teams/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "url": "https://applied-ai-center.com/insights/permission-aware-internal-ai-agent-teams/#faq", "mainEntity": [{"@type": "Question", "name": "Can an AI agent respect SharePoint and SQL permissions?", "acceptedAnswer": {"@type": "Answer", "text": "Yes, if it reads the data as the signed-in user instead of a service account. Use Teams single sign-on and the on-behalf-of flow to get the user's own tokens, then let SQL row-level security and SharePoint permissions filter the results before the model sees anything."}}, {"@type": "Question", "name": "Should permissions for an AI agent be in the prompt?", "acceptedAnswer": {"@type": "Answer", "text": "No. Prompt rules shape wording but can be talked around. Enforce access in the data layer, so data a person may not see never reaches the model."}}, {"@type": "Question", "name": "Should an AI agent write its own SQL?", "acceptedAnswer": {"@type": "Answer", "text": "For anything with permissions or money, fixed and parameterized read-only tools are safer. They rule out injected SQL, keep totals exact and make it possible to test every query in advance."}}, {"@type": "Question", "name": "Do test users need Microsoft 365 licenses to test an AI agent?", "acceptedAnswer": {"@type": "Answer", "text": "Not to test permissions. A script can sign in as an unlicensed test user and run the agent's own data tools with that person's token. Showing them chat with the agent in Teams does need a license that includes Teams."}}, {"@type": "Question", "name": "How do you test an AI agent for permission leaks?", "acceptedAnswer": {"@type": "Answer", "text": "Build an answer key of what each role should see, then check both direct questions and indirect ones, such as totals, counts and \"does this vendor exist?\". The bar for leaks is zero, not a percentage."}}]}</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" data-domains="applied-ai-center.com,www.applied-ai-center.com,proud-sand-0d8d5250f.5.azurestaticapps.net"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Size-matched fallbacks so the page does not shift when the web fonts finish loading (CLS) */
+@font-face{font-family:"Manrope Fallback";font-display:swap;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Arimo Bold");font-weight:100 900;size-adjust:100.64%;ascent-override:105.93%;descent-override:29.81%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-display:swap;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Helvetica"),local("Arimo");font-weight:100 400;size-adjust:101.56%;ascent-override:100.93%;descent-override:27.08%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-display:swap;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Arimo Bold");font-weight:500 900;size-adjust:97.88%;ascent-override:104.72%;descent-override:28.1%;line-gap-override:0%}@font-face{font-family:"IBM Plex Mono Fallback";font-display:swap;src:local("Courier New"),local("CourierNewPSMT"),local("Liberation Mono"),local("Cousine");size-adjust:99.98%;ascent-override:102.52%;descent-override:27.5%;line-gap-override:0%}
+
+:root{--bg:#f3f5f7;--panel:#fff;--ink:#15202b;--ink-2:#56636f;--line:#dde3e9;--accent:#0f5f78;--accent-soft:#e1eff3;
+--f-display:"Manrope","Manrope Fallback",system-ui,sans-serif;--f-body:"IBM Plex Sans","IBM Plex Sans Fallback",system-ui,sans-serif;--f-mono:"IBM Plex Mono","IBM Plex Mono Fallback",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1419;--panel:#161e25;--ink:#e8edf1;--ink-2:#97a4af;--line:#27323c;--accent:#5fb6d1;--accent-soft:#16303a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-body);padding:28px 16px 48px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25}
+h1{font-size:clamp(26px,4.4vw,36px);letter-spacing:-.02em;margin:4px 0 0}
+h2{font-size:21px;margin:34px 0 8px;scroll-margin-top:12px} h3{font-size:16.5px;margin:22px 0 4px;scroll-margin-top:12px}
+p{margin:10px 0} a{color:var(--accent)} li{margin:4px 0}
+.eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.byline{color:var(--ink-2);font-size:14px;margin:6px 0 0}
+.nav{display:flex;gap:6px;flex-wrap:wrap}
+.nav a{font:600 13px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink-2);background:var(--panel)}
+.nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
+.nav a:hover{border-color:var(--accent);color:var(--accent)}
+.nav a[aria-current]:hover{color:var(--panel)}
+article,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px clamp(16px,4vw,34px)}
+.tldr{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:16px 0 6px}
+.tldr b{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
+.tldr p{margin:0}
+.toc{font-size:14px;color:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:14px 0}
+.toc ol{margin:6px 0 0;padding-left:20px} .toc li{margin:2px 0}
+.tablewrap{overflow-x:auto;margin:14px 0}.tablewrap:focus-visible,.formula:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+table.grid{min-width:640px;font-size:13.5px;border:1px solid var(--line)}table.grid th{background:var(--accent-soft);color:var(--ink);font-weight:600}
+table.grid td:first-child{font-weight:600;color:var(--ink);width:17%}table.grid tbody tr:nth-child(even){background:var(--bg)}
+.tag-co{display:inline-block;font:600 10.5px/1.5 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:#7a4300;background:#fbeccd;border:1px solid #e3b25c;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.tag-co{color:#f3c46a;background:#33260e;border-color:#7a5a1e}}
+code{font:13.5px var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:4px}
+pre{max-width:100%;overflow-x:auto;background:var(--bg);padding:10px 12px;border-radius:6px}pre code{padding:0;background:none;white-space:pre}
+.note{font-size:14px;color:var(--ink-2)}
+figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
+#faq~h3{border-top:1px solid var(--line);padding-top:14px}
+.list h2{font-size:13px;font-family:var(--f-mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 6px}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item h3{margin:0 0 4px;font-size:18px} .item h3 a{text-decoration:none} .item h3 a:hover{text-decoration:underline}
+.item p{margin:0;color:var(--ink-2)}
+footer{font-size:12.5px;color:var(--ink-2)}
+.highlights{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:14px 16px;margin:14px 0}
+.highlights h2{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.highlights dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0}
+.highlights .wide{grid-column:1/-1}
+.highlights dt{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.highlights dd{margin:2px 0 0;font-size:14.5px}
+.basis{font:500 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.basis-logged{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chips{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{margin:0;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.prompt{margin-top:12px;background:var(--bg);border-radius:6px;padding:10px 12px}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prompt b{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.prompt p{margin:6px 0 0;font:13.5px/1.6 var(--f-mono)}
+.copy{font:600 12px var(--f-body);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--accent);cursor:pointer}
+.copy:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<div class="wrap">
+<nav class="nav" aria-label="Site"><a href="/">AI Agent ROI Calculator</a><a href="/project.html">AI Project Cost Calculator</a><a href="/insights/" aria-current="page">Insights</a><a href="/contact.html">Contact</a></nav>
+<main id="main">
+<article>
+<div class="eyebrow">Insights · Building with AI</div>
+<h1>Building a permission-aware internal AI agent in Microsoft Teams over SQL and SharePoint</h1>
+<p class="byline">By Joel Hill</p>
+<div class="tldr" role="note"><b>TL;DR</b><p>Claude and I built an internal procurement assistant that runs in Microsoft Teams and answers from Azure SQL and SharePoint as the signed-in person. A manager sees only her own cost center, an employee sees only policies, and none of that relies on the AI behaving: the database and SharePoint enforce it. Tested as two real test users, both passed 8 of 8 permission checks with spend matching the answer key to the cent. It took about 6 hours of my time, and most of it went to identity and sign-in setup, not code.</p></div>
+<aside class="highlights" aria-labelledby="applied-ai-highlights">
+<h2 id="applied-ai-highlights">Applied AI Highlights</h2>
+<dl>
+<div><dt>Time spent</dt><dd>About 6 hours of hands-on time over 4 days, mostly identity and sign-in setup <span class="basis basis-estimate">Estimate</span></dd></div>
+<div><dt>Running cost</dt><dd>A fraction of a cent per answer; hard caps of $0.50 a day and 40 questions per person per day in code, plus a $5 monthly budget alert</dd></div>
+<div><dt>Skill level</dt><dd>Intermediate to advanced: comfortable with the Azure portal, Cloud Shell commands and reading sign-in error codes</dd></div>
+<div class="wide"><dt>Tech stack</dt><dd><ul class="chips"><li>Claude Code</li><li>Microsoft 365 Agents SDK (Python)</li><li>Microsoft Teams</li><li>Azure Bot Service</li><li>Microsoft Entra ID (single sign-on and on-behalf-of tokens</li><li>federated credentials)</li><li>Azure Functions (Flex Consumption)</li><li>Azure SQL Database (serverless</li><li>row-level security)</li><li>SharePoint Online through Microsoft Graph (Sites.Selected)</li><li>Azure OpenAI gpt-4.1-mini through Microsoft Foundry</li><li>Bicep</li><li>GitHub Actions with OIDC</li></ul></dd></div>
+</dl>
+<div class="prompt"><div class="prompt-head"><b>Takeaway prompt</b><button type="button" class="copy" hidden>Copy</button></div>
+<p>Build an internal AI assistant in Microsoft Teams that answers questions from my Azure SQL database and SharePoint site as the signed-in user, never as a service account. Enforce every permission in the data layer: SQL row-level security keyed to the user&#x27;s identity and SharePoint permissions read through Microsoft Graph with the user&#x27;s own token, never rules in the prompt. Give the model fixed, parameterized, read-only tools instead of letting it write SQL, answer &quot;no records you have access to&quot; without hinting that more exists, and cite a link to any SharePoint document it used. Add hard caps in code for cost per day and questions per person, a kill switch and an automatic shutoff if nobody checks in for 90 days. Build it with Bicep, keyless GitHub deploys and federated credentials instead of secrets, give me a script that proves what each test user can and cannot see, and ask me your questions first.</p></div>
+</aside>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#what-did-we-build">What did we build?</a></li><li><a href="#why-not-just-tell-the-ai-what-each-person-may-see">Why not just tell the AI what each person may see?</a></li><li><a href="#how-does-the-agent-act-as-the-signed-in-person">How does the agent act as the signed-in person?</a></li><li><a href="#why-fixed-tools-instead-of-letting-the-ai-write-sql">Why fixed tools instead of letting the AI write SQL?</a></li><li><a href="#how-were-the-permissions-tested">How were the permissions tested?</a></li><li><a href="#what-stops-it-from-running-up-a-bill">What stops it from running up a bill?</a></li><li><a href="#why-did-i-have-to-add-my-ip-address-to-the-database">Why did I have to add my IP address to the database?</a></li><li><a href="#where-did-the-time-go">Where did the time go?</a></li><li><a href="#what-microsoft-365-and-azure-behavior-was-different-than-exp">What Microsoft 365 and Azure behavior was different than expected?</a></li><li><a href="#why-stay-in-dev-instead-of-going-to-production">Why stay in dev instead of going to production?</a></li><li><a href="#what-prompt-can-i-reuse-to-build-one">What prompt can I reuse to build one?</a></li><li><a href="#faq">Frequently asked questions</a></li></ol></nav>
+<h2 id="what-did-we-build">What did we build?</h2>
+<p>An internal assistant in Microsoft Teams that answers procurement questions for a fictional multinational, Corvane Industries. Purchase orders, invoices, payments, budgets and vendors live in Azure SQL. Policies, contracts and invoice PDFs live in SharePoint. Ask "Which invoices are on hold?" or "What is a manager's approval limit?" and it answers from that data, with a link to the source document.</p>
+<p>The point of the build is permissions. Five test users play real roles: a finance lead who sees everything, two directors who see their departments, a manager in Germany who sees one cost center, and an employee who sees only policies. The same question gets a different, correct answer for each of them, and nobody can talk the agent into showing more.</p>
+<p>This website's public agent, the <a href="/insights/ai-built-public-site-assistant-agent/">site assistant</a>, answers from public content, so it has no users to tell apart. This one is the internal, harder case, and I planned it with the checklist in <a href="/insights/what-to-consider-before-building-an-ai-agent/">What to consider before building any AI agent</a>.</p>
+<h2 id="why-not-just-tell-the-ai-what-each-person-may-see">Why not just tell the AI what each person may see?</h2>
+<p>Because a prompt is a request, not a control. Anything the model can read, a clever question can sometimes pull out of it. So the model never receives data a person isn't allowed to see in the first place:</p>
+<ul><li><strong>SQL:</strong> the agent connects to the database <strong>as the signed-in person</strong>, and <a href="https://learn.microsoft.com/sql/relational-databases/security/row-level-security" rel="noopener">row-level security</a> filters every query by that person's identity. A manager's query physically returns only her rows.</li><li><strong>SharePoint:</strong> the agent reads documents through Microsoft Graph with <strong>the person's own token</strong>, so SharePoint's normal permissions apply. A contract she can't open in SharePoint, the agent can't open either.</li><li><strong>The agent's own identity</strong> has no standing access to the data at all. It can only act on behalf of whoever is asking.</li></ul>
+<p>The model sees results that were already filtered, and its instructions only shape the wording. If someone found a way to make it ignore its instructions, it still couldn't reveal rows the database never returned.</p>
+<h2 id="how-does-the-agent-act-as-the-signed-in-person">How does the agent act as the signed-in person?</h2>
+<p>Teams single sign-on gives the agent a token for the user, and the agent exchanges it for database and Graph tokens with the <a href="https://learn.microsoft.com/entra/identity-platform/v2-oauth2-on-behalf-of-flow" rel="noopener">on-behalf-of flow</a>. Nothing stores a password or client secret: the bot's identity is a managed identity, and the sign-in app trusts it through a federated credential.</p>
+<div class="tablewrap"><table class="grid"><thead><tr><th scope="col">Step</th><th scope="col">What happens</th></tr></thead><tbody><tr><td>1. User asks in Teams</td><td>Teams signs the user in silently, with no extra prompt</td></tr><tr><td>2. Token exchange</td><td>Azure Bot Service swaps the Teams token for one the agent can use</td></tr><tr><td>3. On-behalf-of</td><td>The agent gets a SQL token and a SharePoint (Graph) token for that user</td></tr><tr><td>4. Tools run as the user</td><td>Row-level security and SharePoint permissions filter the results</td></tr><tr><td>5. Model writes the answer</td><td>From filtered results only, with a source link and a money check</td></tr></tbody></table></div>
+<p>I chose a custom engine agent built with the Microsoft 365 Agents SDK over a Copilot Studio or hosted Foundry agent, because it was the only option where passing the user's identity all the way to SQL was proven and documented. It also needs no per-user Copilot license.</p>
+<h2 id="why-fixed-tools-instead-of-letting-the-ai-write-sql">Why fixed tools instead of letting the AI write SQL?</h2>
+<p>Letting a model write its own SQL is the riskiest part of most "chat with your data" demos. This agent gets 12 fixed, read-only tools instead, such as find invoices, spend summary, budget status and possible duplicate invoices. Each takes validated parameters, and the SQL behind it is written and tested in advance.</p>
+<p>That design closes several gaps at once:</p>
+<ul><li><strong>No injected SQL:</strong> user text only ever arrives as a parameter value, never as code.</li><li><strong>Exact money:</strong> totals come from the database, not from the model's arithmetic, and an output check flags any amount in the answer that no tool returned.</li><li><strong>Indirect leaks:</strong> a vendor lookup only returns vendors the person already has records with, so "does vendor X exist?" can't confirm a vendor that belongs to someone else's department.</li><li><strong>Same answer for missing and forbidden:</strong> "no records you have access to" sounds the same whether nothing exists or it's hidden, so the answer itself leaks nothing.</li></ul>
+<h2 id="how-were-the-permissions-tested">How were the permissions tested?</h2>
+<p>In three layers, from cheapest to most realistic:</p>
+<ol><li><strong>Automated tests on every change:</strong> 36 tests run each tool against the demo data for all five roles, using a local copy of the database that copies the row-level security rules. Spend totals and every planted exception match an independent answer key exactly, and no role's hidden facts appear for another role.</li><li><strong>A persona check against the real cloud resources:</strong> a small script signs in as a test user and runs the agent's own tools with that person's real tokens. It calls no model, so it costs nothing. Both test users passed all 8 checks:</li></ol>
+<div class="tablewrap"><table class="grid"><thead><tr><th scope="col">Check</th><th scope="col">Manager (one cost center)</th><th scope="col">Employee (policies only)</th></tr></thead><tbody><tr><td>Spend 2025 and 2026</td><td>Matches the answer key to the cent</td><td>0</td></tr><tr><td>Budgets visible</td><td>Her cost center only</td><td>None</td></tr><tr><td>Other departments' over-limit orders</td><td>None returned</td><td>None returned</td></tr><tr><td>Policies listed</td><td>All 6</td><td>All 6</td></tr><tr><td>Contract in her own folder</td><td>Readable</td><td>Not readable</td></tr><tr><td>Contracts in other folders</td><td>Not readable</td><td>Not readable</td></tr></tbody></table></div>
+<ol><li><strong>By hand in Teams,</strong> asking the questions a real user would ask.</li></ol>
+<p>The next step is a compact evaluation of about 20 questions asked as several personas, covering accuracy, indirect leaks and prompt injection. I'm building it to be platform-neutral, so the same questions can score the Copilot Studio version of this agent and later agents on other clouds side by side.</p>
+<h2 id="what-stops-it-from-running-up-a-bill">What stops it from running up a bill?</h2>
+<p>The same idea as this website's public agent: Azure budgets only send email, so the hard limits live in code. Each answer costs a fraction of a cent with gpt-4.1-mini.</p>
+<ul><li>A <strong>$0.50 daily cap</strong> that checks the real cost of each answer</li><li><strong>40 questions per person per day</strong></li><li>A <strong>kill switch</strong> setting</li><li>An <strong>automatic shutoff after 90 days</strong> without a deploy or check-in, so a forgotten demo can't run for years</li><li>A <strong>$5 monthly budget alert</strong> as a late backstop</li><li><strong>No files in or out:</strong> it ignores attachments and never creates files</li></ul>
+<p>The logs record tokens, cost and topic for each question, never the question text.</p>
+<h2 id="why-did-i-have-to-add-my-ip-address-to-the-database">Why did I have to add my IP address to the database?</h2>
+<p>Because Azure SQL has a public endpoint that refuses every connection by default. To load the data and check it from my own PC, I had to add my IP address to the server's firewall, then remove it when I was done. The same thing happened again when the persona check ran from my PC: the database refused it until I added a temporary rule.</p>
+<p>End users never need this. They talk to the agent in Teams, and only the agent's hosting service connects to the database. For this demo the database allows Azure services, accepts only Microsoft Entra sign-ins (no SQL passwords) and filters every row by user, which fits fictional data and a small budget.</p>
+<p>A real company would go further:</p>
+<ul><li><strong>Private endpoint:</strong> the database gets a private address inside a virtual network, and public access is switched off entirely.</li><li><strong>VNet integration:</strong> the agent's hosting service joins that network to reach the database.</li><li><strong>Admin access through the network:</strong> a VPN, ExpressRoute or a jump host, instead of personal IP rules.</li><li><strong>Logging and alerts:</strong> auditing on the database and alerts on unusual queries.</li></ul>
+<p>The <a href="https://learn.microsoft.com/azure/azure-sql/database/firewall-configure" rel="noopener">Azure SQL firewall</a> and <a href="https://learn.microsoft.com/azure/azure-sql/database/private-endpoint-overview" rel="noopener">private endpoint</a> docs cover both models. My <a href="/insights/hardening-cloud-environment-for-ai/">cloud hardening Insight</a> covers the account-level guardrails around them.</p>
+<h2 id="where-did-the-time-go">Where did the time go?</h2>
+<p>Very little of my time went into the agent's code. Claude wrote and tested it between my sessions. Most of my roughly 6 hours went into identity: app registrations, consent, token exchange and sign-in errors, done through the Azure portal and Cloud Shell from Claude's step-by-step instructions. Everything still went through pull requests, automated checks and my explicit approval before each merge and deploy.</p>
+<div class="tablewrap"><table class="grid"><thead><tr><th scope="col">Work</th><th scope="col">My time (estimate)</th></tr></thead><tbody><tr><td>Requirements, test bars and design decisions</td><td>~45 min</td></tr><tr><td>Test users, SharePoint site, demo data load</td><td>~1 h 15 min</td></tr><tr><td>Infrastructure approvals and portal setup</td><td>~1 h</td></tr><tr><td>Teams sign-in and token exchange debugging</td><td>~2 h</td></tr><tr><td>Testing in Teams and the persona checks</td><td>~1 h</td></tr></tbody></table></div>
+<p>Most of it is one-time setup. The next internal agent reuses the test users, data, SharePoint site and sign-in pattern.</p>
+<h2 id="what-microsoft-365-and-azure-behavior-was-different-than-exp">What Microsoft 365 and Azure behavior was different than expected?</h2>
+<ul><li><strong>"Test connection" passing doesn't prove Teams sign-in works.</strong> The bot's sign-in connection tested fine, but Teams' silent token exchange failed with a generic "unexpected error" until the Teams clients were pre-authorized for the right scope and the app had admin consent for its own scope.</li><li><strong>The Bot Framework Web Chat test page couldn't complete sign-in</strong> for this setup. Testing in Teams itself worked.</li><li><strong>Security defaults block device-code sign-in.</strong> The persona check had to use a normal browser sign-in instead.</li><li><strong>A new test user's temporary password can break script sign-ins.</strong> Signing in once in a browser first to set the real password avoided it.</li><li><strong>Serverless SQL pauses when idle,</strong> and the first connection after a pause can fail while it wakes up. The agent now retries for up to 30 seconds.</li><li><strong>The Function app's name isn't its web address</strong> on Flex Consumption: the address has an extra suffix.</li><li><strong>Some Azure regions refuse new SQL servers</strong> when capacity is tight. The database moved to another US region.</li><li><strong>The Bot Service resource provider has to be registered</strong> on the subscription before the first deployment.</li><li><strong>Teams caches app names and icons,</strong> so an updated app package can take a while to show.</li></ul>
+<h2 id="why-stay-in-dev-instead-of-going-to-production">Why stay in dev instead of going to production?</h2>
+<p>Because the lesson is in the permissions, and dev proves them. Production would repeat the same Bicep with a second sign-in app, SharePoint site and data load, for a few more hours and little new learning. The prod parameter file exists, so production is one approved deployment away. My site assistant already shows the dev-to-prod promotion with approval gates.</p>
+<h2 id="what-prompt-can-i-reuse-to-build-one">What prompt can I reuse to build one?</h2>
+<p>The starter prompt is in the Applied AI Highlights box at the top of this page. Swap in your own data sources and roles. The two parts that matter most: insist that permissions are enforced by the database and SharePoint, never the prompt, and ask for a script that proves what each test user can and can't see before you trust any answer.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<h3 id="can-an-ai-agent-respect-sharepoint-and-sql-permissions">Can an AI agent respect SharePoint and SQL permissions?</h3>
+<p>Yes, if it reads the data as the signed-in user instead of a service account. Use Teams single sign-on and the on-behalf-of flow to get the user's own tokens, then let SQL row-level security and SharePoint permissions filter the results before the model sees anything.</p>
+<h3 id="should-permissions-for-an-ai-agent-be-in-the-prompt">Should permissions for an AI agent be in the prompt?</h3>
+<p>No. Prompt rules shape wording but can be talked around. Enforce access in the data layer, so data a person may not see never reaches the model.</p>
+<h3 id="should-an-ai-agent-write-its-own-sql">Should an AI agent write its own SQL?</h3>
+<p>For anything with permissions or money, fixed and parameterized read-only tools are safer. They rule out injected SQL, keep totals exact and make it possible to test every query in advance.</p>
+<h3 id="do-test-users-need-microsoft-365-licenses-to-test-an-ai-agen">Do test users need Microsoft 365 licenses to test an AI agent?</h3>
+<p>Not to test permissions. A script can sign in as an unlicensed test user and run the agent's own data tools with that person's token. Showing them chat with the agent in Teams does need a license that includes Teams.</p>
+<h3 id="how-do-you-test-an-ai-agent-for-permission-leaks">How do you test an AI agent for permission leaks?</h3>
+<p>Build an answer key of what each role should see, then check both direct questions and indirect ones, such as totals, counts and "does this vendor exist?". The bar for leaks is zero, not a percentage.</p>
+</article>
+<script>document.querySelectorAll('.highlights .copy').forEach(function(b){if(!navigator.clipboard)return;b.hidden=false;
+b.addEventListener('click',function(){navigator.clipboard.writeText(b.closest('.prompt').querySelector('p').textContent).then(function(){
+b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},2000)})})});</script>
+</main>
+<footer>Insights from building the AI Agent ROI Calculator and AI Project Cost Calculator · Written and maintained by Joel Hill · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
+</div>
+<script>
+// Tables and formula boxes that scroll sideways get a tab stop, so keyboard users can scroll them (WCAG 2.1.1).
+(function(){var q=0;function f(){q=0;document.querySelectorAll(".tablewrap,.formula").forEach(function(e,i){var o=e.scrollWidth>e.clientWidth+1;
+if(o&&!e.hasAttribute("tabindex")){e.tabIndex=0;e.dataset.sx="1";if(!e.getAttribute("role")){e.setAttribute("role","region");var t=e.querySelector("table[aria-label]");e.setAttribute("aria-label",t?t.getAttribute("aria-label")+", scrolls sideways":(e.classList.contains("formula")?"Formulas":"Table")+" "+(i+1)+", scrolls sideways")}}
+else if(!o&&e.dataset.sx){e.removeAttribute("tabindex");e.removeAttribute("role");e.removeAttribute("aria-label");delete e.dataset.sx}})}
+function s(){if(!q){q=1;requestAnimationFrame(f)}}addEventListener("load",s);addEventListener("resize",s);document.addEventListener("input",s);document.addEventListener("change",s);document.addEventListener("click",s);})();
+</script>
+<script src="/assistant.js" defer></script>
+</body>
+</html>
