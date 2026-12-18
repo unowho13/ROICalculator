@@ -37,7 +37,7 @@ body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-body)
 .wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25}
 h1{font-size:clamp(26px,4.4vw,36px);letter-spacing:-.02em;margin:4px 0 0}
-h2{font-size:21px;margin:34px 0 8px;scroll-margin-top:12px} h3{font-size:16.5px;margin:22px 0 4px;scroll-margin-top:12px}
+h2{font-size:21px;margin:34px 0 8px} h3{font-size:16.5px;margin:22px 0 4px}
 p{margin:10px 0} a{color:var(--accent)} li{margin:4px 0}
 .eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .byline{color:var(--ink-2);font-size:14px;margin:6px 0 0}
@@ -46,6 +46,16 @@ p{margin:10px 0} a{color:var(--accent)} li{margin:4px 0}
 .nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
 .nav a:hover{border-color:var(--accent);color:var(--accent)}
 .nav a[aria-current]:hover{color:var(--panel)}
+/* Sticky site navigation: always visible on desktop; on phones it hides while scrolling down and returns on any scroll up */
+html{scroll-padding-top:66px}
+.nav{position:sticky;top:0;z-index:40;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-8px 0 -8px;padding:max(8px,env(safe-area-inset-top,0px)) 3px 8px;background:var(--bg);clip-path:inset(0 -100vmax -1px);transition:transform .2s ease}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;white-space:nowrap}
+.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nav.stuck{box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line)}
+@media (max-width:640px){.nav{gap:4px}.nav a{font-size:12px;padding:6px 9px}.nav .nx{display:none}.nav.hide{transform:translateY(calc(-100% - 2px))}}
+@media (prefers-reduced-motion:reduce){.nav{transition:none}}
+@media print{.nav{position:static;box-shadow:none}}
 article,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px clamp(16px,4vw,34px)}
 .tldr{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:16px 0 6px}
 .tldr b{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
@@ -90,7 +100,7 @@ footer{font-size:12.5px;color:var(--ink-2)}
 </head>
 <body>
 <div class="wrap">
-<nav class="nav" aria-label="Site"><a href="/">AI Agent ROI Calculator</a><a href="/project.html">AI Project Cost Calculator</a><a href="/insights/" aria-current="page">Insights</a><a href="/contact.html">Contact</a></nav>
+<nav class="nav" aria-label="Site"><a href="/"><span class="nx">AI </span>Agent ROI<span class="nx"> Calculator</span></a><a href="/project.html"><span class="nx">AI </span>Project Cost<span class="nx"> Calculator</span></a><a href="/insights/" aria-current="page">Insights</a><a href="/contact.html">Contact</a></nav><script>(function(){var n=document.currentScript.previousElementSibling,m=matchMedia("(max-width:640px)"),y=scrollY;function f(){var s=scrollY,d=s-y;n.classList.toggle("stuck",s>4);if(!m.matches||s<=120){n.classList.remove("hide");y=s;return}if(Math.abs(d)<8)return;n.classList.toggle("hide",d>0);y=s}addEventListener("scroll",f,{passive:true});n.addEventListener("focusin",function(){n.classList.remove("hide")});f()})()</script>
 <main id="main">
 <article>
 <div class="eyebrow">Insights · Building with AI</div>

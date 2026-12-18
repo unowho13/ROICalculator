@@ -54,11 +54,21 @@ a{color:var(--accent)}
 .about{display:flex;gap:10px;align-items:flex-start;padding:12px 16px;border:1px solid var(--line);border-left:3px solid var(--accent);border-radius:10px;background:var(--panel);font-size:13px;color:var(--ink-2)}
 .about b{color:var(--ink);font-weight:600}
 .nav a:hover{border-color:var(--accent);color:var(--accent)}
+/* Sticky site navigation: always visible on desktop; on phones it hides while scrolling down and returns on any scroll up */
+html{scroll-padding-top:66px}
+.nav{position:sticky;top:0;z-index:40;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-8px 0 -16px;padding:max(8px,env(safe-area-inset-top,0px)) 3px 8px;background:var(--bg);clip-path:inset(0 -100vmax -1px);transition:transform .2s ease}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;white-space:nowrap}
+.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nav.stuck{box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line)}
+@media (max-width:640px){.nav{gap:4px}.nav a{font-size:12px;padding:6px 9px}.nav .nx{display:none}.nav.hide{transform:translateY(calc(-100% - 2px))}}
+@media (prefers-reduced-motion:reduce){.nav{transition:none}}
+@media print{.nav{position:static;box-shadow:none}}
 footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
 .grid{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:20px;align-items:start}
 @media (max-width:980px){.grid{grid-template-columns:1fr}}
 .col{display:flex;flex-direction:column;gap:20px;min-width:0}
-.sticky{position:sticky;top:12px;max-height:calc(100vh - 24px);overflow-y:auto;border-radius:10px}
+.sticky{position:sticky;top:62px;max-height:calc(100vh - 74px);overflow-y:auto;border-radius:10px}
 @media (max-width:980px){.sticky{position:static;max-height:none}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px;min-width:0}
 .step-h{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
@@ -174,8 +184,8 @@ summary{cursor:pointer;font:600 14px var(--f-display)}
 </head>
 <body>
 <div class="wrap">
+  <nav class="nav" aria-label="Site"><a href="index.html" class="to-roi"><span class="nx">AI </span>Agent ROI<span class="nx"> Calculator</span></a><a href="project.html" aria-current="page"><span class="nx">AI </span>Project Cost<span class="nx"> Calculator</span></a><a href="/insights/">Insights</a><a href="/contact.html">Contact</a></nav><script>(function(){var n=document.currentScript.previousElementSibling,m=matchMedia("(max-width:640px)"),y=scrollY;function f(){var s=scrollY,d=s-y;n.classList.toggle("stuck",s>4);if(!m.matches||s<=120){n.classList.remove("hide");y=s;return}if(Math.abs(d)<8)return;n.classList.toggle("hide",d>0);y=s}addEventListener("scroll",f,{passive:true});n.addEventListener("focusin",function(){n.classList.remove("hide")});f()})()</script>
   <header>
-    <nav class="nav" aria-label="Site"><a href="index.html" class="to-roi">AI Agent ROI Calculator</a><a href="project.html" aria-current="page">AI Project Cost Calculator</a><a href="/insights/">Insights</a><a href="/contact.html">Contact</a></nav>
     <div class="eyebrow">Vendor-neutral · Build team · Hours · Budget</div>
     <h1>AI Project Cost Calculator</h1>
     <p class="lede"><b>A starting point, not a project quote.</b> Before you can estimate the return on an AI agent, you need some idea of what it might cost to build. That’s what this calculator is for. It uses common project activities, sample staffing rates and a few complexity factors to give a reasonable starting estimate of the people, hours, budget and duration. Real projects have more variables, so treat the results as directional and replace the hours and rates with your own as you learn more.</p>

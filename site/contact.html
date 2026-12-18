@@ -37,6 +37,16 @@ a{color:var(--accent)}
 .nav a{font:600 13px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink-2);background:var(--panel)}
 .nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
 .nav a:hover{border-color:var(--accent);color:var(--accent)}
+/* Sticky site navigation: always visible on desktop; on phones it hides while scrolling down and returns on any scroll up */
+html{scroll-padding-top:66px}
+.nav{position:sticky;top:0;z-index:40;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-8px 0 -16px;padding:max(8px,env(safe-area-inset-top,0px)) 3px 8px;background:var(--bg);clip-path:inset(0 -100vmax -1px);transition:transform .2s ease}
+.nav::-webkit-scrollbar{display:none}
+.nav a{flex:none;white-space:nowrap}
+.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+.nav.stuck{box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line)}
+@media (max-width:640px){.nav{gap:4px}.nav a{font-size:12px;padding:6px 9px}.nav .nx{display:none}.nav.hide{transform:translateY(calc(-100% - 2px))}}
+@media (prefers-reduced-motion:reduce){.nav{transition:none}}
+@media print{.nav{position:static;box-shadow:none}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:16px}
 label{display:flex;flex-direction:column;gap:6px;font-weight:600;font-size:14px}
 label small{font-weight:400;color:var(--ink-2)}
@@ -57,8 +67,8 @@ footer{font-size:12.5px;color:var(--ink-2)}
 </head>
 <body>
 <div class="wrap">
+  <nav class="nav" aria-label="Site"><a href="/"><span class="nx">AI </span>Agent ROI<span class="nx"> Calculator</span></a><a href="/project.html"><span class="nx">AI </span>Project Cost<span class="nx"> Calculator</span></a><a href="/insights/">Insights</a><a href="/contact.html" aria-current="page">Contact</a></nav><script>(function(){var n=document.currentScript.previousElementSibling,m=matchMedia("(max-width:640px)"),y=scrollY;function f(){var s=scrollY,d=s-y;n.classList.toggle("stuck",s>4);if(!m.matches||s<=120){n.classList.remove("hide");y=s;return}if(Math.abs(d)<8)return;n.classList.toggle("hide",d>0);y=s}addEventListener("scroll",f,{passive:true});n.addEventListener("focusin",function(){n.classList.remove("hide")});f()})()</script>
   <header>
-    <nav class="nav" aria-label="Site"><a href="/">AI Agent ROI Calculator</a><a href="/project.html">AI Project Cost Calculator</a><a href="/insights/">Insights</a><a href="/contact.html" aria-current="page">Contact</a></nav>
     <div class="eyebrow">Questions · Feedback · Ideas</div>
     <h1>Contact</h1>
     <p class="lede">Questions about the calculators or the Insights, a correction, or an idea for what to build next. Send a note and Joel will read it.</p>
