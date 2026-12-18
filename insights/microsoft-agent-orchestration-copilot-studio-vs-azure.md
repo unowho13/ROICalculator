@@ -4,9 +4,9 @@ slug: microsoft-agent-orchestration-copilot-studio-vs-azure
 topic: Working with AI agents
 order: 3
 tldr: When several AI agents serve the same people, one orchestrator should decide which agent answers. In Microsoft 365 there are three ways to build it, and for agents that must act as the signed-in person, the deciding question is identity, not convenience. I chose a custom orchestrator on Azure over a Copilot Studio one because it carries the user's identity to every agent, reuses the cost caps and tests I already have, and isn't tied to Microsoft. Copilot Studio is still the faster choice when agents don't need to act as the user.
-description: How to choose an orchestration layer for multiple AI agents in Microsoft 365 and Teams: Copilot Studio orchestrator vs a Foundry agent vs a custom engine orchestrator built with the Microsoft 365 Agents SDK on Azure. Covers identity pass-through, cost, testing, governance, infrastructure as code, where each can appear (Teams, Microsoft 365 Copilot, SharePoint, web pages) and a routing pattern between two agents.
+description: How to choose an orchestration layer for multiple AI agents in Microsoft 365 and Teams: Copilot Studio orchestrator vs a Foundry agent vs a custom engine orchestrator built with the Microsoft 365 Agents SDK on Azure. Covers identity pass-through, cost, testing, governance, infrastructure as code, where each can appear (Teams, Microsoft 365 Copilot, SharePoint, web pages) and a routing pattern between standalone agents.
 dateModified: 2026-12-18
-timeSpent: About 45 minutes of discussion over two short sessions, plus Claude's documentation checks
+timeSpent: About an hour analyzing different orchestration options within Microsoft
 timeBasis: estimate
 techStack: Microsoft 365 Agents SDK (Python), Microsoft Teams, Azure Bot Service, Microsoft Entra ID (single sign-on and on-behalf-of tokens), Copilot Studio, Microsoft Foundry, SharePoint Framework (comparison), Agent2Agent protocol (comparison)
 runningCost: $0 to decide. Running cost depends on the choice: Copilot Studio bills Copilot Credits per message, a custom orchestrator bills model tokens and hosting
@@ -18,7 +18,7 @@ takeawayPrompt: Help me choose an orchestration layer for several AI agents my e
 
 An orchestrator is the one assistant people talk to. Behind it sit several agents, each good at one job, and the orchestrator decides which one answers. People see one name in Teams instead of a shelf of bots, and each agent can stay small, testable and cheap.
 
-I'm building two internal agents over the same procurement data: the [Procurement Assistant on Azure](/insights/permission-aware-internal-ai-agent-teams/), and an identical version in Copilot Studio to compare cost, gaps and user experience. An orchestrator in front of both is the natural next step, and Microsoft offers more than one way to build it.
+I'm building several internal agents over the same procurement data, starting with the [Procurement Assistant on Azure](/insights/permission-aware-internal-ai-agent-teams/) and an identical version in Copilot Studio to compare cost, gaps and user experience. Each agent stands on its own, and an orchestrator in front of them is the natural next step. Microsoft offers more than one way to build it.
 
 ## What are the options in Microsoft 365?
 
@@ -55,7 +55,7 @@ Four reasons, in order of weight:
 3. **Reuse and cost control.** The daily cost cap, per-person cap, kill switch, 90-day automatic shutoff and logging already exist and are tested. The orchestrator gets them for free.
 4. **Portability.** My next agents will run outside Microsoft. A custom engine carries over; a Copilot Studio orchestrator doesn't.
 
-Copilot Studio still has a full role: it powers the second agent, so the comparison of cost, gaps and user experience happens agent to agent, on identical data.
+Copilot Studio still has a full role: it powers one of the agents behind the orchestrator, so the comparison of cost, gaps and user experience happens agent to agent, on identical data.
 
 ## When is Copilot Studio the better orchestrator?
 
@@ -75,13 +75,15 @@ One engine can serve several front ends at the same time; you don't have to choo
 | Your own intranet page | Embed in an iframe, or a custom chat with a token from a signed-in user | Your own page signs in with Microsoft Entra and calls the engine's API |
 | Outside Microsoft (Slack, mobile apps) | Several channels; some require turning off user authentication | Azure Bot Service channels or your own API |
 
-Copilot Studio makes most of these a few clicks, which is its biggest advantage. Azure can do all of them, each with some sign-in work. For this demo I'm keeping the orchestrator in Teams under the same name, **Procurement Assistant**, so people see one app however many agents are behind it.
+Copilot Studio makes most of these a few clicks, which is its biggest advantage. Azure can do all of them, each with some sign-in work. For this demo I'm keeping the orchestrator in Teams as its own app, so people have one place to ask, however many agents are behind it.
 
-## How will the two agents work together?
+## How will the agents work together?
 
-The story is simple. The Azure agent answers first: spend, invoices, budgets and policies through its fixed, tested tools. A question its tools can't handle is passed to the Copilot Studio agent, which uses a different model over the same data. Each answer says which agent produced it, so a staged question in the demo video shows the hand-off happening.
+The orchestrator is its own agent, and every agent behind it stays standalone: its own app, its own tests and its own cost caps, usable directly or through the orchestrator. The orchestrator calls each one as the signed-in person, so each agent's data layer still decides what that person sees. Adding an agent later means registering it with the orchestrator, not rebuilding anything.
 
-One rule matters more than the routing itself: **"no records you have access to" is never passed on.** That answer means the data layer did its job, and sending the question to a second agent would turn a permission boundary into a retry loop. Only questions the first agent can't handle move on, and both agents act as the same signed-in person, so neither can see more than the other.
+The first routing story is simple. The Azure agent answers first: spend, invoices, budgets and policies through its fixed, tested tools. A question its tools can't handle is passed to the Copilot Studio agent, which uses a different model over the same data. Each answer says which agent produced it, so a staged question in the demo video shows the hand-off happening.
+
+One rule matters more than the routing itself: **"no records you have access to" is never passed on.** That answer means the data layer did its job, and sending the question to another agent would turn a permission boundary into a retry loop. Only questions the first agent can't handle move on, and every agent acts as the same signed-in person, so none can see more than another.
 
 This is a story for the demo, not a performance claim: I'm not measuring which agent answers harder questions better. The value of multiple agents here is that each stays small and fixed in what it can do, while the person still gets one assistant.
 
@@ -120,6 +122,6 @@ Yes. One agent engine can serve several channels at once, and permissions and co
 
 Yes, through the Agent2Agent (A2A) protocol, which Copilot Studio, Microsoft Foundry and Amazon Bedrock AgentCore support. Passing the signed-in user's identity across clouds is still the hard part.
 
-### Should a second agent retry questions the first agent refused?
+### Should another agent retry questions the first agent refused?
 
 Only questions the first agent couldn't handle. Never pass on a "no access" answer: it's a permission working as designed, and retrying it with another agent turns a boundary into a loophole.
