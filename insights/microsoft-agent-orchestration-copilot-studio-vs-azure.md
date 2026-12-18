@@ -18,7 +18,7 @@ takeawayPrompt: Help me choose an orchestration layer for several AI agents my e
 
 An orchestrator is the one assistant people talk to. Behind it sit several agents, each good at one job, and the orchestrator decides which one answers. People see one name in Teams instead of a shelf of bots, and each agent can stay small, testable and cheap.
 
-I'm building several internal agents over the same procurement data, starting with the [Procurement Assistant on Azure](/insights/permission-aware-internal-ai-agent-teams/) and an identical version in Copilot Studio to compare cost, gaps and user experience. Each agent stands on its own, and an orchestrator in front of them is the natural next step. Microsoft offers more than one way to build it.
+I'm building several internal agents over the same procurement data, starting with [Procurement Q&A (Azure)](/insights/permission-aware-internal-ai-agent-teams/) and an identical Procurement Q&A (Copilot Studio) to compare cost, gaps and user experience. Each agent stands on its own, and an orchestrator in front of them is the natural next step. Microsoft offers more than one way to build it.
 
 ## What are the options in Microsoft 365?
 
@@ -50,7 +50,7 @@ For agents that only read public or shared content, all three work. For agents w
 
 Four reasons, in order of weight:
 
-1. **Identity.** The whole point of the Procurement Assistant is that a manager sees only her own cost center because the data layer filters by who she is. An orchestrator that can't prove it passes her identity through would either break that or quietly fall back to a shared identity. That's not a trade I'd make for convenience.
+1. **Identity.** The whole point of Procurement Q&A (Azure) is that a manager sees only her own cost center because the data layer filters by who she is. An orchestrator that can't prove it passes her identity through would either break that or quietly fall back to a shared identity. That's not a trade I'd make for convenience.
 2. **Testing.** Routing written as code can be tested question by question. The same tests check that no answer leaks data from one role to another, whichever agent answered.
 3. **Reuse and cost control.** The daily cost cap, per-person cap, kill switch, 90-day automatic shutoff and logging already exist and are tested. The orchestrator gets them for free.
 4. **Portability.** My next agents will run outside Microsoft. A custom engine carries over; a Copilot Studio orchestrator doesn't.
@@ -75,11 +75,11 @@ One engine can serve several front ends at the same time; you don't have to choo
 | Your own intranet page | Embed in an iframe, or a custom chat with a token from a signed-in user | Your own page signs in with Microsoft Entra and calls the engine's API |
 | Outside Microsoft (Slack, mobile apps) | Several channels; some require turning off user authentication | Azure Bot Service channels or your own API |
 
-Copilot Studio makes most of these a few clicks, which is its biggest advantage. Azure can do all of them, each with some sign-in work. For this demo I'm keeping the orchestrator in Teams as its own app, so people have one place to ask, however many agents are behind it.
+Copilot Studio makes most of these a few clicks, which is its biggest advantage. Azure can do all of them, each with some sign-in work. For this demo I'm keeping the orchestrator in Teams as its own app, **Procurement Orchestrator**, so people have one place to ask, however many agents are behind it.
 
 ## How will the agents work together?
 
-The orchestrator is its own agent, and every agent behind it stays standalone: its own app, its own tests and its own cost caps, usable directly or through the orchestrator. The orchestrator calls each one as the signed-in person, so each agent's data layer still decides what that person sees. Adding an agent later means registering it with the orchestrator, not rebuilding anything.
+The orchestrator is its own agent, and every agent behind it stays standalone, named for its job and platform (Procurement Q&A (Azure), Procurement Q&A (Copilot Studio) and later ones such as document extraction): its own app, its own tests and its own cost caps, usable directly or through the orchestrator. The orchestrator calls each one as the signed-in person, so each agent's data layer still decides what that person sees. Adding an agent later means registering it with the orchestrator, not rebuilding anything.
 
 The first routing story is simple. The Azure agent answers first: spend, invoices, budgets and policies through its fixed, tested tools. A question its tools can't handle is passed to the Copilot Studio agent, which uses a different model over the same data. Each answer says which agent produced it, so a staged question in the demo video shows the hand-off happening.
 
