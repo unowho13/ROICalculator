@@ -27,7 +27,7 @@ I'm building several internal agents over the same procurement data, starting wi
 |---|---|---|
 | Copilot Studio orchestrator | A low-code agent that calls other agents as "connected agents" | Not shown in Microsoft's docs: connecting an [Agents SDK agent](https://learn.microsoft.com/microsoft-copilot-studio/add-agent-microsoft-365-agents-sdk-agent) is in preview, and the docs don't say whether the user's identity reaches it |
 | Microsoft Foundry agent published to Microsoft 365 | A hosted agent surfaced in Teams and Copilot | No for this case: Teams doesn't hand the user's token to Foundry-published agents, so they can't query SQL as the user |
-| Custom engine orchestrator ([Microsoft 365 Agents SDK](https://learn.microsoft.com/microsoft-365-copilot/extensibility/overview-custom-engine-agent) on Azure) | Your own code behind an Azure Bot, the same pattern as the Procurement Assistant | Yes: it receives the user's sign-in and exchanges it for tokens on the user's behalf, already proven against SQL and SharePoint |
+| Custom engine orchestrator ([Microsoft 365 Agents SDK](https://learn.microsoft.com/microsoft-365-copilot/extensibility/overview-custom-engine-agent) on Azure) | Your own code behind an Azure Bot, the same pattern as Procurement Q&A (Azure) | Yes: it receives the user's sign-in and exchanges it for tokens on the user's behalf, already proven against SQL and SharePoint |
 
 For agents that only read public or shared content, all three work. For agents where **the database and SharePoint decide what each person sees**, the identity column decides.
 
