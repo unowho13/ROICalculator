@@ -20,7 +20,7 @@ The chat box on this site answers questions about the two calculators and the In
 
 Here is what a question goes through. The page gets an invisible [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) token. An Azure Functions endpoint checks the origin, the token, the size and shape of the request, the per-chat and per-visitor limits and the spending caps. The endpoint asks the agent in [Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/agents/overview). A filter checks the reply for leaked instructions and off-site links. The visitor gets plain text back, and a log line records tokens, cost and topic, never the question itself.
 
-I planned it with the checklist in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/), and the resources follow the layout in [Organizing Azure resources at scale](/insights/organizing-azure-resources-at-scale/).
+I planned it with the checklist in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/), and the resources follow the layout in [Organizing Azure resources at scale](/insights/organizing-azure-resources-at-scale/). The code, Bicep and test questions are public on GitHub in [applied-ai-agents](https://github.com/unowho13/applied-ai-agents).
 
 ## How much of the work was actually coding?
 
@@ -94,7 +94,7 @@ Text in and short text out, nothing else. I made this a requirement for every ag
 
 ## How do you know the answers are right?
 
-With a fixed set of test questions that runs before every change, graded by a second model:
+With a [fixed set of test questions](https://github.com/unowho13/applied-ai-agents/tree/main/agents/site-assistant/evals) that runs before every change, graded by a second model:
 
 - **38 real questions** about the calculators, prices and Insights, each with the facts a correct answer must contain.
 - **Off-topic and hand-off questions** that must be declined or passed to a human.
