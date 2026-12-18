@@ -22,6 +22,8 @@ The point of the build is permissions. Five test users play real roles: a financ
 
 This website's public agent, the [site assistant](/insights/ai-built-public-site-assistant-agent/), answers from public content, so it has no users to tell apart. This one is the internal, harder case, and I planned it with the checklist in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/).
 
+The code is public on GitHub in [applied-ai-agents](https://github.com/unowho13/applied-ai-agents): the [agent itself](https://github.com/unowho13/applied-ai-agents/tree/main/endpoints/p2p-bot), its [Bicep infrastructure](https://github.com/unowho13/applied-ai-agents/tree/main/infra/p2p) and the [demo data generator](https://github.com/unowho13/applied-ai-agents/tree/main/demo-data/procure-to-pay). The demo tenant and data are fictional, and nothing in the repo is a secret.
+
 ## Why not just tell the AI what each person may see?
 
 Because a prompt is a request, not a control. Anything the model can read, a clever question can sometimes pull out of it. So the model never receives data a person isn't allowed to see in the first place:
@@ -49,7 +51,7 @@ I chose a custom engine agent built with the Microsoft 365 Agents SDK over a Cop
 
 ## Why fixed tools instead of letting the AI write SQL?
 
-Letting a model write its own SQL is the riskiest part of most "chat with your data" demos. This agent gets 12 fixed, read-only tools instead, such as find invoices, spend summary, budget status and possible duplicate invoices. Each takes validated parameters, and the SQL behind it is written and tested in advance.
+Letting a model write its own SQL is the riskiest part of most "chat with your data" demos. This agent gets [12 fixed, read-only tools](https://github.com/unowho13/applied-ai-agents/blob/main/endpoints/p2p-bot/tools.py) instead, such as find invoices, spend summary, budget status and possible duplicate invoices. Each takes validated parameters, and the SQL behind it is written and tested in advance.
 
 That design closes several gaps at once:
 
@@ -63,7 +65,7 @@ That design closes several gaps at once:
 In three layers, from cheapest to most realistic:
 
 1. **Automated tests on every change:** 36 tests run each tool against the demo data for all five roles, using a local copy of the database that copies the row-level security rules. Spend totals and every planted exception match an independent answer key exactly, and no role's hidden facts appear for another role.
-2. **A persona check against the real cloud resources:** a small script signs in as a test user and runs the agent's own tools with that person's real tokens. It calls no model, so it costs nothing. Both test users passed all 8 checks:
+2. **A persona check against the real cloud resources:** a [small script](https://github.com/unowho13/applied-ai-agents/blob/main/infra/p2p/persona-check.py) signs in as a test user and runs the agent's own tools with that person's real tokens. It calls no model, so it costs nothing. Both test users passed all 8 checks:
 
 {.grid}
 | Check | Manager (one cost center) | Employee (policies only) |
