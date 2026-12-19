@@ -5,7 +5,7 @@ topic: Building with AI
 order: 5
 tldr: Before building my second AI agent I had Claude audit my Azure subscription, Microsoft 365 tenant, domain and GitHub repositories, read-only, then fixed what it found. Every deploy identity was already scoped correctly, but nine gaps remained, from a domain anyone could send email as to no subscription-wide budget and no emergency admin account. All the controls were free, and the only purchase was two hardware security keys; the honest limit is that budgets and policies stop mistakes, while only strong sign-in protects the bill from someone signed in as you.
 description: How to harden an Azure subscription, Microsoft 365 tenant, domain and GitHub before building AI agents: the read-only audit, the nine gaps found, free fixes (Azure Policy, budgets, app consent, SPF/DMARC/null MX, rulesets, passkeys, break-glass account) and what each one does and does not protect against.
-dateModified: 2026-12-18
+dateModified: 2026-12-19
 timeSpent: About 54 minutes of my time, plus about 15 minutes for the emergency admin account once the security keys arrive
 timeBasis: logged
 techStack: Claude Code, Azure Cloud Shell, Azure CLI, Microsoft Graph, Bicep, Azure Policy, Azure Cost Management budgets, Microsoft Entra ID (security defaults, passkeys), Cloudflare DNS, GitHub rulesets, Dependabot, FIDO2 security keys
@@ -21,6 +21,10 @@ AI agents run on pay-as-you-go cloud services, and that changes what an account 
 My environment is a demo: no customer data, no real mailboxes. So privacy was not the concern. The two risks I cared about were **a runaway bill** and **someone acting as me**. Every check below maps to one of them.
 
 This website's public agent, [the site assistant](/insights/ai-built-public-site-assistant-agent/), already had its own caps: a low model quota, a daily spending limit in code and a kill switch. Those protect one agent. This audit was about the environment every future agent will live in, before the internal procurement agent adds test users to the tenant.
+
+The hardened environment has four parts: sign-in to the Microsoft 365 tenant, guardrails on the Azure subscription, protected code on GitHub, and a domain that cannot be used to send email. Each fix protects against a runaway bill, someone acting as me, or both, and the bottom of the diagram is honest about what none of them can stop.
+
+![Hardened cloud environment in four parts: sign-in, with one admin on a passkey, an emergency access account on hardware keys and tenant settings locked before test users exist; the Azure subscription, with a subscription-wide budget and policies for allowed regions and blocked expensive resource types, and one resource group per project with scoped deploy identities; code on GitHub, with branch rulesets, keyless deploys and secret and code scanning; and the domain, with SPF, DMARC, DKIM and null MX records so spoofed email is rejected. Bottom bars show the read-only audit that found nine gaps in 54 minutes and that anyone signed in as the subscription Owner can still remove the policy and budget](/insights/hardening-cloud-environment-for-ai/architecture.png "The hardened environment, and what each fix protects against. [Full-size version on GitHub](https://github.com/unowho13/applied-ai-agents/blob/main/docs/environment/architecture.png).")
 
 ## How was the audit done without risking changes?
 
