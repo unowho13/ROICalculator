@@ -5,7 +5,7 @@ topic: Building with AI
 order: 2
 tldr: Claude built a production contact form for this site on Azure, with a CAPTCHA, rate limiting, a passwordless insert-only database login, a queue so no message is lost while the free database sleeps, dev and prod environments, a deploy approval gate and email alerts. It should cost $0 a month. It took about 4 hours 12 minutes of my time, and most of that was not coding: it was decisions, cloud setup, reviews and testing. About 90% of that time was one-time setup that a second form would not repeat.
 description: How an AI-built contact form on Azure Static Web Apps, Azure Functions and the Azure SQL free offer was planned, secured, tested and shipped for about $0 a month, with every service and its pricing, a time log, a reusable prompt and what changes at app scale.
-dateModified: 2026-12-10
+dateModified: 2026-12-19
 timeSpent: About 4 h 12 min of hands-on time over 3 days, about 90% of it one-time setup a second form would not repeat
 timeBasis: logged
 techStack: Claude Code, Azure Static Web Apps, Azure Functions (Flex Consumption), Azure SQL Database free offer, Azure Storage queues, Azure Key Vault, Application Insights, Azure Communication Services Email, Cloudflare Turnstile, GitHub Actions
@@ -19,6 +19,8 @@ takeawayPrompt: Add a secure contact form with name, email and message to my sta
 The [Contact](/contact.html) page on this site, which [Claude built](/insights/building-a-website-with-claude/) on free tiers, looks like three boxes and a button. Behind it is a small production system that Claude designed, wrote and tested while I made the decisions and did every step that needed my own Azure, GitHub and Cloudflare accounts. My rule for the project was "as cheap as possible for as long as possible", with nothing in the design that would have to be thrown away if the site ever grows.
 
 Here is what a visitor's message goes through: the page asks [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) to confirm a person is sending it; an Azure Functions API checks the origin, the Turnstile token, the field rules and a rate limit; the API puts the message on a storage queue and answers "received"; a second function writes it to an Azure SQL database through a login that can only insert; and I get an email saying a new message is waiting. The email carries no visitor data, only the steps to read it in the database.
+
+![Secure contact form architecture in four stages: the visitor on the static Contact page with a Cloudflare Turnstile check; an Azure Functions API that checks the origin, verifies the Turnstile token with a secret from Key Vault, validates the fields and rate limit, then queues the message and answers; a storage queue and save function that writes to the Azure SQL free offer through an insert-only passwordless login and retries for up to 35 days while the database sleeps; and an email with no visitor data, Application Insights logging and cost guardrails. Bottom bars show the dev to prod path and the about $0 a month cost](/insights/ai-built-secure-contact-form/architecture.png "How the contact form handles a message, from the page to a saved row and an email. [Full-size version on GitHub](https://github.com/unowho13/ROICalculator/blob/main/docs/architecture/contact-form-architecture.png).")
 
 ## How much of the work was actually coding?
 

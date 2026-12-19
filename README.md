@@ -18,6 +18,18 @@ scripts/update-benchmarks.mjs   weekly benchmark refresh (no API key)
 test/fixtures/                  offline test
 ```
 
+## Architecture
+
+Diagrams for the site and the features built on it. Each one appears in, and is explained by, its Insight. The `.html` files next to them are the self-contained SVG sources (render at 1920x1080, scale 2, with any headless browser).
+
+| Diagram | Insight |
+|---|---|
+| [The website: build, deploy, hosting, weekly price check](docs/architecture/website-architecture.png) | [Building a website with Claude](https://applied-ai-center.com/insights/building-a-website-with-claude/) |
+| [Secure contact form (`api/`, `db/`)](docs/architecture/contact-form-architecture.png) | [Adding a secure contact form with AI](https://applied-ai-center.com/insights/ai-built-secure-contact-form/) |
+| [Public site assistant](https://github.com/unowho13/applied-ai-agents/blob/main/docs/site-assistant/architecture.png) (code in [applied-ai-agents](https://github.com/unowho13/applied-ai-agents)) | [Building a public AI assistant for this site](https://applied-ai-center.com/insights/ai-built-public-site-assistant-agent/) |
+
+![applied-ai-center.com architecture: build with Claude Code, code, test and deploy on GitHub, hosting on Azure Static Web Apps with a Cloudflare domain, and the Monday price check](docs/architecture/website-architecture.png)
+
 ## Who fills in what (v6)
 1. What it produces: business owner. `site/business-checklist.pdf` (source `docs/business-checklist.html`) lists what to decide first.
 2. Where it runs and 3. Which model: analyst or technical lead. The model is recommended from the actions turned on (Fast for Q&A, document answers and extraction; Balanced for tool tasks, files and code; Frontier if "complex or high-stakes" is ticked), choosing the lowest-cost model in that tier for the workload (cost-optimized). Any choice can be overridden.
