@@ -5,11 +5,11 @@ topic: Building with AI
 order: 7
 tldr: Claude and I built an internal procurement assistant that runs in Microsoft Teams and answers from Azure SQL and SharePoint as the signed-in person. A manager sees only her own cost center, an employee sees only policies, and none of that relies on the AI behaving: the database and SharePoint enforce it. Tested as two real test users, both passed 8 of 8 permission checks with spend matching the answer key to the cent. It took about 6 hours of my time, and most of it went to identity and sign-in setup, not code.
 description: How an internal, permission-aware AI agent was built on Microsoft Teams, the Microsoft 365 Agents SDK, Azure SQL row-level security and SharePoint: why the data layer enforces permissions, how the agent signs in as each user, fixed tools instead of AI-written SQL, how permissions were tested per persona, cost caps, Azure SQL network access, platform surprises and a reusable prompt.
-dateModified: 2026-12-18
+dateModified: 2026-12-21
 timeSpent: About 6 hours of hands-on time over 4 days, mostly identity and sign-in setup
 timeBasis: estimate
 techStack: Claude Code, Microsoft 365 Agents SDK (Python), Microsoft Teams, Azure Bot Service, Microsoft Entra ID (single sign-on and on-behalf-of tokens, federated credentials), Azure Functions (Flex Consumption), Azure SQL Database (serverless, row-level security), SharePoint Online through Microsoft Graph (Sites.Selected), Azure OpenAI gpt-4.1-mini through Microsoft Foundry, Bicep, GitHub Actions with OIDC
-runningCost: A fraction of a cent per answer; hard caps of $0.50 a day and 40 questions per person per day in code, plus a $5 monthly budget alert
+runningCost: A fraction of a cent per answer; hard caps of $0.50 a day and 40 questions per person per day in code, plus a $5 monthly budget alert. Building it used about $3 of a $20 Claude Pro month (4 days, prorated)
 skillLevel: Intermediate to advanced: comfortable with the Azure portal, Cloud Shell commands and reading sign-in error codes
 takeawayPrompt: Build an internal AI assistant in Microsoft Teams that answers questions from my Azure SQL database and SharePoint site as the signed-in user, never as a service account. Enforce every permission in the data layer: SQL row-level security keyed to the user's identity and SharePoint permissions read through Microsoft Graph with the user's own token, never rules in the prompt. Give the model fixed, parameterized, read-only tools instead of letting it write SQL, answer "no records you have access to" without hinting that more exists, and cite a link to any SharePoint document it used. Add hard caps in code for cost per day and questions per person, a kill switch and an automatic shutoff if nobody checks in for 90 days. Build it with Bicep, keyless GitHub deploys and federated credentials instead of secrets, give me a script that proves what each test user can and cannot see, and ask me your questions first.
 ---
@@ -115,7 +115,7 @@ The [Azure SQL firewall](https://learn.microsoft.com/azure/azure-sql/database/fi
 
 ## Where did the time go?
 
-Very little of my time went into the agent's code. Claude wrote and tested it between my sessions. Most of my roughly 6 hours went into identity: app registrations, consent, token exchange and sign-in errors, done through the Azure portal and Cloud Shell from Claude's step-by-step instructions. Everything still went through pull requests, automated checks and my explicit approval before each merge and deploy.
+Very little of my time went into the agent's code. Claude wrote and tested it between my sessions. Most of my roughly 6 hours went into identity: app registrations, consent, token exchange and sign-in errors, done through the Azure portal and Cloud Shell from Claude's step-by-step instructions. Everything still went through pull requests, automated checks and my explicit approval before each merge and deploy. The build ran over four days, under a seventh of a $20-a-month Claude Pro plan, so it used about $3 of the subscription; nearly all of my Claude usage in those days went to this agent.
 
 {.grid}
 | Work | My time (estimate) |
