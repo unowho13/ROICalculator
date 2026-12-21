@@ -5,11 +5,11 @@ topic: Building with AI
 order: 2
 tldr: Claude built a production contact form for this site on Azure, with a CAPTCHA, rate limiting, a passwordless insert-only database login, a queue so no message is lost while the free database sleeps, dev and prod environments, a deploy approval gate and email alerts. It should cost $0 a month. It took about 4 hours 12 minutes of my time, and most of that was not coding: it was decisions, cloud setup, reviews and testing. About 90% of that time was one-time setup that a second form would not repeat.
 description: How an AI-built contact form on Azure Static Web Apps, Azure Functions and the Azure SQL free offer was planned, secured, tested and shipped for about $0 a month, with every service and its pricing, a time log, a reusable prompt and what changes at app scale.
-dateModified: 2026-12-19
+dateModified: 2026-12-21
 timeSpent: About 4 h 12 min of hands-on time over 3 days, about 90% of it one-time setup a second form would not repeat
 timeBasis: logged
 techStack: Claude Code, Azure Static Web Apps, Azure Functions (Flex Consumption), Azure SQL Database free offer, Azure Storage queues, Azure Key Vault, Application Insights, Azure Communication Services Email, Cloudflare Turnstile, GitHub Actions
-runningCost: About $0 a month at contact-form volume, with a $5 budget alert
+runningCost: About $0 a month at contact-form volume, with a $5 budget alert. Building it used about $2 of a $20 Claude Pro month (3 days, prorated)
 skillLevel: Intermediate: comfortable clicking through the Azure portal from a checklist
 takeawayPrompt: Add a secure contact form with name, email and message to my static site on Azure Static Web Apps, backed by an Azure Functions app on Flex Consumption and the Azure SQL Database free offer. Use managed identity for every connection with an insert-only database role, server-side validation, Cloudflare Turnstile checked by the server, rate limiting, logs with no personal data, and a storage queue so a sleeping database never loses a message. Set up separate dev and prod environments, passwordless GitHub deploys with an approval before prod, a $5 budget alert, and an email to me for each new message that contains no visitor data. Ask me your questions first, compare options with verified pricing, and give me a threat model, test plan and build plan before writing code. Build in small pull requests I approve, give me checklists for every portal step instead of asking for secrets, and finish with a runbook.
 ---
@@ -24,7 +24,7 @@ Here is what a visitor's message goes through: the page asks [Cloudflare Turnsti
 
 ## How much of the work was actually coding?
 
-Very little of my time, and less of the total effort than you would think. I logged my active time in every session: about 4 hours 12 minutes across three days. Claude wrote the code in the gaps. What filled my time was everything around the code:
+Very little of my time, and less of the total effort than you would think. I logged my active time in every session: about 4 hours 12 minutes across three days. Claude wrote the code in the gaps. On a $20-a-month Claude Pro plan, three days is about a tenth of the month, so the build used about $2 of the subscription; nearly all of my Claude usage in those days went to this form. What filled my time was everything around the code:
 
 - **Requirements and options.** Claude asked its questions first, then compared two hosting designs with verified prices before writing anything (below).
 - **A threat model, a test plan and an 11-step build plan,** each reviewed and approved by me before work started.

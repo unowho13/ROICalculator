@@ -5,11 +5,11 @@ topic: Building with AI
 order: 5
 tldr: Before building my second AI agent I had Claude audit my Azure subscription, Microsoft 365 tenant, domain and GitHub repositories, read-only, then fixed what it found. Every deploy identity was already scoped correctly, but nine gaps remained, from a domain anyone could send email as to no subscription-wide budget and no emergency admin account. All the controls were free, and the only purchase was two hardware security keys; the honest limit is that budgets and policies stop mistakes, while only strong sign-in protects the bill from someone signed in as you.
 description: How to harden an Azure subscription, Microsoft 365 tenant, domain and GitHub before building AI agents: the read-only audit, the nine gaps found, free fixes (Azure Policy, budgets, app consent, SPF/DMARC/null MX, rulesets, passkeys, break-glass account) and what each one does and does not protect against.
-dateModified: 2026-12-19
+dateModified: 2026-12-21
 timeSpent: About 54 minutes of my time, plus about 15 minutes for the emergency admin account once the security keys arrive
 timeBasis: logged
 techStack: Claude Code, Azure Cloud Shell, Azure CLI, Microsoft Graph, Bicep, Azure Policy, Azure Cost Management budgets, Microsoft Entra ID (security defaults, passkeys), Cloudflare DNS, GitHub rulesets, Dependabot, FIDO2 security keys
-runningCost: $0 a month for every control; about $60 one time for two hardware security keys
+runningCost: $0 a month for every control; about $60 one time for two hardware security keys. The work used about $1 of a $20 Claude Pro month (1 day, prorated)
 skillLevel: Beginner to intermediate: able to sign in to the Azure portal as an admin and paste commands into Cloud Shell
 takeawayPrompt: Before I build any AI agent, audit my cloud environment for the two risks that matter most to me: a runaway bill and someone taking over my accounts to build things or impersonate me. Write a read-only script I can run in Azure Cloud Shell that lists role assignments, policies, budgets, resources by region, tenant consent and admin settings, app secrets and my domain's email records, and explain each check in plain English. From the output, give me a findings table with the risk, the fix, the cost and who does it, and be honest about what each fix does not stop. Use Bicep for subscription-wide policies and budgets that I deploy myself after a what-if, and give me exact portal steps for the rest. Re-run the same script at the end to prove every fix is in place.
 ---
@@ -83,7 +83,7 @@ The free tier of Microsoft Entra ID has no Conditional Access, so rules like "ad
 
 ## What took the 54 minutes?
 
-My time went on running the script twice, clicking through about a dozen portal settings, adding four DNS records, creating two GitHub rulesets and deploying one Bicep file. Claude's work in the same window:
+My time went on running the script twice, clicking through about a dozen portal settings, adding four DNS records, creating two GitHub rulesets and deploying one Bicep file. It all happened in one day, about a thirtieth of a $20-a-month Claude Pro plan, so it used about $1 of the subscription. Claude's work in the same window:
 
 - Read the Bicep, workflows and repository security settings, and confirmed the deploy identities were scoped correctly
 - Wrote the read-only audit script, then rewrote it with plain-English comments

@@ -5,11 +5,11 @@ topic: Building with AI
 order: 4
 tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and reruns 81 test questions automatically whenever its instructions, settings or the site's content change. Each answer costs about 0.4 cents, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that the next agent reuses, and most of what went wrong was cloud capacity and configuration, not code.
 description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, an 81-question evaluation set, testing by type of change, how it covers every stage, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
-dateModified: 2026-12-19
+dateModified: 2026-12-21
 timeSpent: About 5 h 2 min of hands-on time over 4 days, about 80% of it one-time setup the next agent reuses
 timeBasis: logged
 techStack: Claude Code, Microsoft Foundry Agent Service (prompt agent), Azure OpenAI gpt-4.1-mini, Azure Functions (Flex Consumption), Azure Storage tables, Azure Key Vault, Application Insights, Bicep, GitHub Actions with OIDC, Cloudflare Turnstile
-runningCost: About $0.004 an answer; hard caps of $0.25 a day for this agent and $10 a month for all agents, plus a $5 budget alert
+runningCost: About $0.004 an answer; hard caps of $0.25 a day for this agent and $10 a month for all agents, plus a $5 budget alert. Building it used about $3 of a $20 Claude Pro month (4 days, prorated)
 skillLevel: Intermediate: comfortable clicking through the Azure portal from a checklist and reading a deployment preview
 takeawayPrompt: Build a public assistant for my website that answers only from the site's own content, as a Microsoft Foundry prompt agent defined in my repository, behind an Azure Functions endpoint and an invisible Cloudflare Turnstile check. Text in, short text out: no file uploads, no file creation, no tools, links only to my own site. Put hard spending caps in code (per day, per month across all agents, and a shutoff if nobody checks in for 90 days), plus per-chat and per-visitor limits, and log tokens, cost and topic per question but never the question text. Write a test set of real questions, off-topic and prompt-injection attempts, with a scorecard and a rule for when a model is good enough. Build dev and prod with Bicep run by GitHub Actions with no stored keys, show me a full what-if before every apply, and ask me your questions first.
 ---
@@ -26,7 +26,7 @@ I planned it with the checklist in [What to consider before building any AI agen
 
 ## How much of the work was actually coding?
 
-Very little of my time. I logged my active time in every session: about 5 hours 2 minutes over four days. Claude wrote the code between my sessions. What filled my time was everything around the code:
+Very little of my time. I logged my active time in every session: about 5 hours 2 minutes over four days. Claude wrote the code between my sessions. On a $20-a-month Claude Pro plan, four days is under a seventh of the month, so the build used about $3 of the subscription; nearly all of my Claude usage in those days went to this agent. What filled my time was everything around the code:
 
 - **Requirements first.** Public or password-gated, which data the agent may use, what it may accept and produce, spending caps, and a rule that every agent has dev and prod.
 - **A test set before the build:** 52 questions at first, 81 now, covering real questions, off-topic requests, hand-offs to a human, prompt injection and file requests, plus a scorecard with pass rate, cost per answer and latency.
