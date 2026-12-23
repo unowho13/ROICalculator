@@ -130,6 +130,8 @@ Most of it is one-time setup. The next internal agent reuses the test users, dat
 
 ## What Microsoft 365 and Azure behavior was different than expected?
 
+I could fix each of these in minutes because I'm the admin of my own demo tenant. Inside a company, most would be tickets to different teams: see [what a person needs to build AI agents at work](/insights/what-you-need-to-build-ai-agents-at-work/) for the installs, roles and licenses to ask for first.
+
 - **"Test connection" passing doesn't prove Teams sign-in works.** The bot's sign-in connection tested fine, but Teams' silent token exchange failed with a generic "unexpected error" until the Teams clients were pre-authorized for the right scope and the app had admin consent for its own scope.
 - **The Bot Framework Web Chat test page couldn't complete sign-in** for this setup. Testing in Teams itself worked.
 - **Security defaults block device-code sign-in.** The persona check had to use a normal browser sign-in instead.
