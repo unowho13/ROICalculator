@@ -1,0 +1,18 @@
+{
+ "gpt-6-3-astra": {
+  "decision": "add",
+  "on": "2026-12-23"
+ },
+ "claude-opus-5-6": {
+  "decision": "add",
+  "on": "2026-12-23"
+ },
+ "claude-sonnet-5-6": {
+  "decision": "add",
+  "on": "2026-12-23"
+ },
+ "gemini-helium": {
+  "decision": "add",
+  "on": "2026-12-23"
+ }
+}

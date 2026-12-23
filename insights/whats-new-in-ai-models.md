@@ -20,13 +20,13 @@ takeawayPrompt: Build me a weekly job that tells my team what changed in the AI 
 
 | Model | Vendor | Price per 1M tokens (in / out) | Where you can use it |
 |---|---|---|---|
-| MAI Code 1.1 Flash | Microsoft | $0.20 / $1.20 | Microsoft Foundry, GitHub Copilot |
+| MAI Code 1.1 Flash | Microsoft | $0.20 / $1.20 | Microsoft Foundry |
 | Gemini Helium | Google | $1.50 / $7.50 | GitHub Copilot, Gemini API / Vertex AI |
 | Muse Ember 1.1 | Meta | $0.07 / $0.35 | Gemini API / Vertex AI |
 | Claude Opus 5.6 | Anthropic | $4 / $20 | Microsoft Foundry, GitHub Copilot, Claude API, AWS Bedrock, Gemini API / Vertex AI |
 | Claude Sonnet 5.6 | Anthropic | $2 / $10 | Microsoft Foundry, GitHub Copilot, Claude API, AWS Bedrock, Gemini API / Vertex AI |
 
-**MAI Code 1.1 Flash.** A cheap, fast coding model for everyday developer work, including code generation, refactoring, and agentic tool use. Released August 2026 (sources say August 11 or 12). Early consensus (confidence: Low): Most coverage repeats Microsoft's own benchmarks. Independent input is thin. One user said they would still review everything carefully. An unverified third-party report says GitHub Copilot drops it on December 18.
+**MAI Code 1.1 Flash.** A cheap, fast coding model for everyday developer work, including code generation, refactoring, and agentic tool use. Released August 2026 (sources say August 11 or 12). Early consensus (confidence: Low): Most coverage repeats Microsoft's own benchmarks. Independent input is thin. One user said they would still review everything carefully. [GitHub Copilot retired it on December 18](https://github.blog/changelog/2026-11-17-upcoming-deprecation-of-mai-code-1-1-flash-in-december) in favor of MAI Code 2 Flash.
 
 **Gemini Helium.** High-volume coding, document analysis, mixed-length video processing, and parallel subagent workflows. Released December 18, 2026. Early consensus (confidence: Medium): Reviews are mixed. Every and DataCamp see a capable, practical budget upgrade. A Bilibili tester found it regresses on several tasks versus Gemini Hydrogen.
 
@@ -36,7 +36,7 @@ takeawayPrompt: Build me a weekly job that tells my team what changed in the AI 
 
 **Claude Sonnet 5.6.** Built for well-scoped coding, agent, and enterprise workloads. Released December 21, 2026. Early consensus (confidence: Low): There are almost no Sonnet-focused reviews. CodeRabbit recommends it at Low or Medium as the default for code generation.
 
-New models are not added to the calculator automatically. A person reviews this list and adds the ones worth comparing.
+Claude Opus 5.6, Claude Sonnet 5.6 and Gemini Helium are now in the calculator, along with GPT-6.3 Astra from the previous edition.
 
 ### Price changes
 
@@ -82,7 +82,7 @@ Every Monday, the site's automated checks read each vendor's public pricing page
 
 **GPT-6.3 Astra.** Reasoning model for complex coding, visual design, and research. It is the first in its line to take sound and video input directly. Released 2026-12-11. Early consensus (confidence: Medium): Reviewers see a solid step up from GPT-6.2 Astra. It is a more diligent coder and better value, but not a leap in raw intelligence. Claude Fable still leads on the hardest work. Critics say it is a poor product strategist and its persistent mode can overwork simple requests.
 
-New models are not added to the calculator automatically. A person reviews this list and adds the ones worth comparing.
+GPT-6.3 Astra was added to the calculator on December 23.
 
 **Price changes**
 
@@ -194,7 +194,7 @@ Microsoft Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Google
 
 ### Why isn't every new model added to the calculator?
 
-Some models are previews, niche variants or not yet priced on the platforms the calculator covers. New models are listed here first, and a person adds the ones worth comparing.
+Some models are previews, niche variants or not yet priced on the platforms the calculator covers. New models are listed here first. Each week a person gets a list of every model still missing from the calculator and decides which ones to add.
 
 ### Where do the capability scores come from?
 

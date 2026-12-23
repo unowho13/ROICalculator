@@ -8,6 +8,7 @@
     "update-benchmarks": "node scripts/update-benchmarks.mjs",
     "test-benchmarks": "node scripts/update-benchmarks.mjs --dry-run --fixtures test/fixtures/bench",
     "test-calc": "node test/calc-check.mjs",
+    "test-model-candidates": "node test/model-candidates.test.mjs",
     "test-insights-review": "node test/insights-review-check.test.mjs"
   },
   "dependencies": {

@@ -16,6 +16,8 @@ on:
   pull_request:
     paths:
       - scripts/whats-new.mjs
+      - scripts/model-candidates.mjs
+      - test/model-candidates.test.mjs
       - data/whats-new/**
       - .github/workflows/whats-new.yml
 
@@ -23,6 +25,7 @@ permissions:
   contents: write
   pull-requests: write
   actions: read
+  issues: write
 
 concurrency:
   group: whats-new
@@ -64,6 +67,7 @@ jobs:
         run: |
           node scripts/whats-new.mjs --dry-run --fixtures test/fixtures
           node scripts/whats-new.mjs --compose-only --dry-run
+          node test/model-candidates.test.mjs
           python3 build_insights.py
       - run: npm install --no-audit --no-fund
         if: github.event_name != 'pull_request'
@@ -72,6 +76,20 @@ jobs:
         run: node scripts/whats-new.mjs && python3 build.py
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      # Every model on a tracked platform that the calculator lacks and nobody has decided on yet, with a suggested
+      # pick. One open issue, rewritten each week, so a model stays listed until a person decides (Joel, 2026-12-23).
+      - name: List models waiting for an add or skip decision
+        if: github.event_name != 'pull_request'
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          node scripts/model-candidates.mjs --out "$RUNNER_TEMP/candidates.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          n=$(gh api -X GET "repos/$REPO/issues" -f state=open -f labels=new-models --jq '[.[] | select(.pull_request == null)][0].number // empty')
+          if [ -s "$RUNNER_TEMP/candidates.md" ]; then
+            if [ -n "$n" ]; then gh api -X PATCH "repos/$REPO/issues/$n" -F body=@"$RUNNER_TEMP/candidates.md" --silent
+            else gh api "repos/$REPO/issues" -f title="New models: add to the calculator or skip?" -f "labels[]=new-models" -F body=@"$RUNNER_TEMP/candidates.md" --silent; fi
+          elif [ -n "$n" ]; then gh api -X PATCH "repos/$REPO/issues/$n" -f state=closed --silent; fi
       - name: Preview or publish?
         id: mode
         if: github.event_name != 'pull_request'

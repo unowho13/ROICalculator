@@ -120,6 +120,30 @@
       "method": "ai-extracted"
     },
     {
+      "id": "claude-opus-5-6",
+      "name": "Claude Opus 5.6",
+      "vendor": "Anthropic",
+      "tier": "Frontier",
+      "platforms": [
+        "foundry",
+        "github",
+        "anthropic",
+        "bedrock",
+        "google"
+      ],
+      "prices": {
+        "pin": 4,
+        "pout": 20
+      },
+      "cacheFactor": 0.05,
+      "conf": "High",
+      "verifiedOn": "2026-12-23",
+      "sourceUrl": "https://claude.com/pricing",
+      "note": "Released Dec 21, 2026.",
+      "altKey": "claude-opus-5-6",
+      "method": "second-source"
+    },
+    {
       "id": "opus55",
       "name": "Claude Opus 5.5",
       "vendor": "Anthropic",
@@ -142,6 +166,30 @@
       "note": "GitHub Copilot listed Opus 5 at $5/$25 in Nov 2026; Opus 5.5 may differ there.",
       "altKey": "claude-opus-5-5",
       "method": "ai-extracted"
+    },
+    {
+      "id": "claude-sonnet-5-6",
+      "name": "Claude Sonnet 5.6",
+      "vendor": "Anthropic",
+      "tier": "Balanced",
+      "platforms": [
+        "foundry",
+        "github",
+        "anthropic",
+        "bedrock",
+        "google"
+      ],
+      "prices": {
+        "pin": 2,
+        "pout": 10
+      },
+      "cacheFactor": 0.05,
+      "conf": "High",
+      "verifiedOn": "2026-12-23",
+      "sourceUrl": "https://claude.com/pricing",
+      "note": "Released Dec 21, 2026.",
+      "altKey": "claude-sonnet-5-6",
+      "method": "second-source"
     },
     {
       "id": "sonnet55",
@@ -190,6 +238,29 @@
       "note": "Prompts up to 100K tokens.",
       "altKey": "claude-haiku-5-5",
       "method": "ai-extracted"
+    },
+    {
+      "id": "gpt-6-3-astra",
+      "name": "GPT-6.3 Astra",
+      "vendor": "OpenAI",
+      "tier": "Frontier",
+      "platforms": [
+        "foundry",
+        "github",
+        "bedrock",
+        "openai"
+      ],
+      "prices": {
+        "pin": 8,
+        "pout": 40
+      },
+      "cacheFactor": 0.05,
+      "conf": "Medium",
+      "verifiedOn": "2026-12-23",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "Released Dec 11, 2026. Standard tier.",
+      "altKey": "gpt-6.3-astra",
+      "method": "second-source"
     },
     {
       "id": "gpt6-astra",
@@ -405,6 +476,27 @@
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
       "note": "Introductory $2 / $10 price ended Nov 30, 2026. Gemini 4 Argon requests route here from Dec 15.",
       "altKey": "gemini/gemini-4-carbon",
+      "method": "second-source"
+    },
+    {
+      "id": "gemini-helium",
+      "name": "Gemini Helium",
+      "vendor": "Google",
+      "tier": "Balanced",
+      "platforms": [
+        "github",
+        "google"
+      ],
+      "prices": {
+        "pin": 1.5,
+        "pout": 7.5
+      },
+      "cacheFactor": 0.05,
+      "conf": "High",
+      "verifiedOn": "2026-12-23",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "Released Dec 18, 2026 as the replacement for Gemini 4 Hydrogen, at the same price.",
+      "altKey": "gemini/gemini-helium",
       "method": "second-source"
     },
     {
@@ -827,12 +919,14 @@
     "NVIDIA Nemotron 3 Super 120B A12B",
     "NVIDIA Nemotron Nano 2",
     "NVIDIA Nemotron Nano 2 VL",
+    "Opus 5.6",
     "Palmyra Vision 7B",
     "Palmyra X4",
     "Palmyra X5",
     "Qwen3 Coder Next",
     "Qwen3 Next 80B A3B",
     "Qwen3 VL 235B A22B",
+    "Sonnet 5.6",
     "Voxtral Mini 1.0",
     "Voxtral Small 1.0",
     "chat-latest",

@@ -17,7 +17,7 @@ const REPORT = path.join(ROOT, "benchmarks-report.md");
 const today = new Date().toISOString().slice(0, 10);
 
 const HF = "https://datasets-server.huggingface.co/filter?dataset=lmarena-ai/leaderboard-dataset&split=latest&where=%22category%22%3D%27overall%27";
-const SOURCES = {
+export const SOURCES = {
   eci:    {kind: "epoch", name: "Epoch Capabilities Index", by: "Epoch AI", unit: "Capability index", license: "CC BY 4.0", url: "https://epoch.ai/benchmarks/eci", data: "https://epoch.ai/data/eci_scores.csv"},
   text:   {kind: "arena", config: "text_style_control", field: "rating", name: "LMArena Text", by: "LMArena", unit: "Arena rating", license: "CC BY 4.0", url: "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"},
   doc:    {kind: "arena", config: "document", field: "rating", name: "LMArena Document", by: "LMArena", unit: "Arena rating", license: "CC BY 4.0", url: "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset"},
@@ -53,7 +53,7 @@ async function getText(url, fixture){
 }
 
 // Returns [{names:[...], score, date}]
-async function fetchSource(key, s){
+export async function fetchSource(key, s){
   if (s.kind === "epoch") {
     const rows = parseCSV(await getText(s.data, "eci_scores.csv"));
     return rows.map(r => ({names: [r["display name"], r["model"]].filter(Boolean), score: parseFloat(r["eci"]), date: null}))
@@ -69,7 +69,7 @@ async function fetchSource(key, s){
 }
 
 // Best score per normalized model name (the highest reasoning setting a model is listed with).
-function index(rows){
+export function index(rows){
   const m = new Map();
   for (const r of rows) for (const n of r.names) {
     const k = norm(n), cur = m.get(k);
@@ -125,4 +125,4 @@ async function main(){
   if (DRY && problems.length && process.env.STRICT) process.exit(1);
 }
 
-main().catch(e => { console.error(e); process.exit(1); });
+if (import.meta.url === `file://${process.argv[1]}`) main().catch(e => { console.error(e); process.exit(1); });
