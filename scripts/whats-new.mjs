@@ -21,6 +21,7 @@
 //   --compose-only  rebuild the Insight from the edition files without checking anything
 import fs from "node:fs/promises";
 import path from "node:path";
+import { record as recordCost, report as reportCost } from "./api-cost.mjs";
 
 const args = process.argv.slice(2);
 const flag = f => args.includes(f);
@@ -187,6 +188,7 @@ async function research(models) {
     messages: [{ role: "user", content: ask }],
   });
   const res = await stream.finalMessage();
+  recordCost("research (web search)", res);
   if (res.stop_reason === "refusal") return { models: [], copilotStudio: null, cost: 0 };
   const urls = new Set();
   for (const b of res.content) if (b.type === "web_search_tool_result" && Array.isArray(b.content)) b.content.forEach(r => r.url && urls.add(r.url));
@@ -204,6 +206,7 @@ async function research(models) {
     model: "claude-opus-5-5", max_tokens: 16000, output_config: { effort: "low", format: { type: "json_schema", schema: SCHEMA } },
     messages: [{ role: "user", content: `Turn these research notes into the JSON fields. Use only what the notes say. Plain, short sentences.\n\n<notes>\n${notes}\n</notes>` }],
   });
+  recordCost("format notes", res2);
   if (res2.stop_reason === "refusal") return { models: [], copilotStudio: null, cost: 0 };
   const out = JSON.parse(res2.content.filter(b => b.type === "text").map(b => b.text).join(""));
   for (const m of out.models) m.sources = m.sources.filter(s => urls.has(s.url)).slice(0, 3);
@@ -364,6 +367,7 @@ async function main() {
     await fs.writeFile(P("whats-new-report.md"), `# What's New check ${today}\n\n${md}\n${review.length ? "## Needs a person (not in the post)\n\n" + review.join("\n") + "\n" : ""}`);
     await compose();
   }
+  reportCost("What's New");
   if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT, `platform_changes=${pc.added.length + pc.removed.length}\nnew_models=${news.length}\nreview=${pc.review.length}\n`);
 }
 if (import.meta.url === `file://${process.argv[1]}`) await main();
