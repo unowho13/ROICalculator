@@ -1,11 +1,11 @@
 ---
-title: What's New in AI Models as of December 15, 2026
+title: What's New in AI Models as of December 23, 2026
 slug: whats-new-in-ai-models
 topic: AI model updates
 order: 1
-tldr: 1 new model from the vendors this site tracks: GPT-6.3 Astra.
-description: Weekly update on new AI models, price changes, capability scores and which agent platforms (Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Vertex AI, Claude and OpenAI APIs) can use each one. As of December 15, 2026.
-dateModified: 2026-12-15
+tldr: 5 new models from the vendors this site tracks: MAI Code 1.1 Flash, Gemini Helium, Muse Ember 1.1, Claude Opus 5.6, Claude Sonnet 5.6.
+description: Weekly update on new AI models, price changes, capability scores and which agent platforms (Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Vertex AI, Claude and OpenAI APIs) can use each one. As of December 23, 2026.
+dateModified: 2026-12-23
 timeSpent: About 15 minutes of automated checks each week, plus a few minutes of human review
 timeBasis: estimate
 techStack: GitHub Actions, Claude API with web search, LiteLLM model price list, Epoch AI Capabilities Index, LMArena, Node.js, Python
@@ -14,9 +14,67 @@ skillLevel: Beginner to read; intermediate to build the weekly automation
 takeawayPrompt: Build me a weekly job that tells my team what changed in the AI models we use for [our agents or apps]. Each week, compare the vendors' list prices, a public capability benchmark and a second price source with last week's snapshot, and list new models, price changes, score changes and which of our platforms added or retired each model. For each new model, search the web for independent reviews and summarize the early consensus with a confidence level and links. Only change our own model list when two sources agree, and send everything else to a person for review. Publish the result as one page with the newest week on top.
 ---
 
-## What's new as of December 15, 2026?
+## What's new as of December 23, 2026?
 
 ### New models
+
+| Model | Vendor | Price per 1M tokens (in / out) | Where you can use it |
+|---|---|---|---|
+| MAI Code 1.1 Flash | Microsoft | $0.20 / $1.20 | Microsoft Foundry, GitHub Copilot |
+| Gemini Helium | Google | $1.50 / $7.50 | GitHub Copilot, Gemini API / Vertex AI |
+| Muse Ember 1.1 | Meta | $0.07 / $0.35 | Gemini API / Vertex AI |
+| Claude Opus 5.6 | Anthropic | $4 / $20 | Microsoft Foundry, GitHub Copilot, Claude API, AWS Bedrock, Gemini API / Vertex AI |
+| Claude Sonnet 5.6 | Anthropic | $2 / $10 | Microsoft Foundry, GitHub Copilot, Claude API, AWS Bedrock, Gemini API / Vertex AI |
+
+**MAI Code 1.1 Flash.** A cheap, fast coding model for everyday developer work, including code generation, refactoring, and agentic tool use. Released August 2026 (sources say August 11 or 12). Early consensus (confidence: Low): Most coverage repeats Microsoft's own benchmarks. Independent input is thin. One user said they would still review everything carefully. An unverified third-party report says GitHub Copilot drops it on December 18.
+
+**Gemini Helium.** High-volume coding, document analysis, mixed-length video processing, and parallel subagent workflows. Released December 18, 2026. Early consensus (confidence: Medium): Reviews are mixed. Every and DataCamp see a capable, practical budget upgrade. A Bilibili tester found it regresses on several tasks versus Gemini Hydrogen.
+
+**Muse Ember 1.1.** An efficient multilingual reasoning model for high-volume agent tasks like tool calls, routing, extraction, and long documents. Released December 8, 2026. Early consensus (confidence: Low): Most coverage repeats Meta's figures. Kodus ranked Ember third of 16 models for code review, citing low cost but 56.3% precision. That test may not be version 1.1.
+
+**Claude Opus 5.6.** Built for long-running agentic coding and knowledge work. Released December 21, 2026. Early consensus (confidence: Medium): Testers find it very capable but sometimes frustrating, citing hallucinations, slow replies, and permission requests. CodeRabbit found it caught 73.0% of known issues at Low.
+
+**Claude Sonnet 5.6.** Built for well-scoped coding, agent, and enterprise workloads. Released December 21, 2026. Early consensus (confidence: Low): There are almost no Sonnet-focused reviews. CodeRabbit recommends it at Low or Medium as the default for code generation.
+
+New models are not added to the calculator automatically. A person reviews this list and adds the ones worth comparing.
+
+### Price changes
+
+No list price changes on the models the calculator uses.
+
+### Capability score changes
+
+- **GPT-6 Astra**: 168.5 → 169.4.
+- **Gemini 4 Carbon**: 168.4 → 169.6.
+- **GPT-6.2 Sol**: 167.6 → 169.4.
+- **GPT-6.1 Terra**: 166.8 → 167.5.
+- **Amazon Ergo 1.0**: 157.8 → 157.2.
+
+| Top models by capability score | Score | Price per 1M tokens (in / out) |
+|---|---|---|
+| Claude Fable 5.2 | 172.1 | $8 / $40 |
+| GPT-6.2 Astra | 171.1 | $8 / $40 |
+| Gemini 4 Neon | 170.9 | $3 / $15 |
+| Gemini 4 Carbon | 169.6 | $4 / $20 |
+| GPT-6 Astra | 169.4 | $10 / $50 |
+
+### Platform availability changes
+
+No platform added or retired a model the calculator lists.
+
+## How is this update put together?
+
+Every Monday, the site's automated checks read each vendor's public pricing page, a second, open-source price list ([LiteLLM's model price list](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)) and two public benchmarks: the [Epoch AI Capabilities Index](https://epoch.ai/benchmarks/eci) and [LMArena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset). The second price list catches new models and platform changes that a vendor page doesn't show in a form a script can read. A model is added to a platform in the [AI Agent ROI Calculator](/) only when that platform's list price matches; anything else goes to a person. Claude then searches the web for independent reviews of each new model, and a person reads the draft before it is published. The same checks keep the calculator's prices current, as described in [Building a website with Claude](/insights/building-a-website-with-claude/).
+
+> Prices are public list prices in US dollars per million tokens, before discounts, batch pricing, enterprise agreements, government or nonprofit rates, and taxes. Consensus notes are early and can change quickly; each one carries a confidence level.
+
+## What changed in earlier weeks?
+
+### As of December 15, 2026
+
+1 new model from the vendors this site tracks: GPT-6.3 Astra.
+
+**New models**
 
 | Model | Vendor | Price per 1M tokens (in / out) | Where you can use it |
 |---|---|---|---|
@@ -26,11 +84,11 @@ takeawayPrompt: Build me a weekly job that tells my team what changed in the AI 
 
 New models are not added to the calculator automatically. A person reviews this list and adds the ones worth comparing.
 
-### Price changes
+**Price changes**
 
 No list price changes on the models the calculator uses.
 
-### Capability score changes
+**Capability score changes**
 
 - **Claude Fable 5.2**: 172.9 → 172.3.
 - **Gemini 4 Neon**: first score 170.8.
@@ -48,19 +106,11 @@ No list price changes on the models the calculator uses.
 | GPT-6 Astra | 168.5 | $10 / $50 |
 | Gemini 4 Carbon | 168.4 | $4 / $20 |
 
-### Platform availability changes
+**Platform availability changes**
 
 No platform added or retired a model the calculator lists.
 
 **Copilot Studio.** No model additions or retirements were confirmed this week; GPT Chat Latest (Oct 2026) is scheduled to retire on December 23, 2026, with no extension available.
-
-## How is this update put together?
-
-Every Monday, the site's automated checks read each vendor's public pricing page, a second, open-source price list ([LiteLLM's model price list](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)) and two public benchmarks: the [Epoch AI Capabilities Index](https://epoch.ai/benchmarks/eci) and [LMArena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset). The second price list catches new models and platform changes that a vendor page doesn't show in a form a script can read. A model is added to a platform in the [AI Agent ROI Calculator](/) only when that platform's list price matches; anything else goes to a person. Claude then searches the web for independent reviews of each new model, and a person reads the draft before it is published. The same checks keep the calculator's prices current, as described in [Building a website with Claude](/insights/building-a-website-with-claude/).
-
-> Prices are public list prices in US dollars per million tokens, before discounts, batch pricing, enterprise agreements, government or nonprofit rates, and taxes. Consensus notes are early and can change quickly; each one carries a confidence level.
-
-## What changed in earlier weeks?
 
 ### As of December 9, 2026
 
