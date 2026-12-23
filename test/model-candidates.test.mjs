@@ -1,6 +1,6 @@
 import assert from "node:assert/strict";
 import { candidates, toMarkdown, addModel, family } from "../scripts/model-candidates.mjs";
-import { newModels, indexLiteLLM } from "../scripts/whats-new.mjs";
+import { newModels, indexLiteLLM, addStatus } from "../scripts/whats-new.mjs";
 
 const today = new Date().toISOString().slice(0, 10);
 const e = (pin, pout, extra = {}) => ({ mode: "chat", input_cost_per_token: pin / 1e6, output_cost_per_token: pout / 1e6, cache_read_input_token_cost: pin / 2e7, ...extra });
@@ -33,4 +33,13 @@ assert.deepEqual(p.models.map(m => m.id), ["claude-opus-5-6", "opus55"], "placed
 assert.equal(p.models[0].cacheFactor, 0.05);
 const mai = newModels(indexLiteLLM(lite), {}, pricing).find(n => n.name === "MAI Code 1.1 Flash");
 assert.deepEqual(mai.platforms, ["foundry"], "What's New leaves out platforms that retired the model");
+assert.equal(candidates({ pricing, lite, scores, today, decisions: { "gemini-helium": { decision: "hold" } } }).some(c => c.base === "gemini-helium"), true, "held models stay on the list");
+const row = n => `| ${n} | V | $1 / $2 | Claude API |`;
+const shown = addStatus(["| Model | Vendor | Price per 1M tokens (in / out) | Where you can use it |", "|---|---|---|---|", row("Claude Opus 5.5"), row("MAI Code 1.1 Flash"), row("Gemini Helium"), "", row("other table")].join("\n"),
+  pricing, { "mai-code-1-1-flash": { decision: "skip", on: "2026-12-23", why: "retired" } }).split("\n");
+assert.equal(shown[1], "|---|---|---|---|---|");
+assert.match(shown[2], /\| Yes \|$/);
+assert.match(shown[3], /\| No: retired \|$/);
+assert.match(shown[4], /\| Not yet: waiting for a person to review it \|$/);
+assert.equal(shown[6], row("other table"), "other tables are left alone");
 console.log("model-candidates: all tests passed");

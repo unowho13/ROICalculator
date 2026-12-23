@@ -68,6 +68,7 @@ jobs:
           node scripts/whats-new.mjs --dry-run --fixtures test/fixtures
           node scripts/whats-new.mjs --compose-only --dry-run
           node test/model-candidates.test.mjs
+          node scripts/model-candidates.mjs
           python3 build_insights.py
       - run: npm install --no-audit --no-fund
         if: github.event_name != 'pull_request'

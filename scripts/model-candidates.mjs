@@ -4,7 +4,9 @@
 //
 // Usage: node scripts/model-candidates.mjs [--out file]    list candidates (the file is empty when there are none)
 //        node scripts/model-candidates.mjs --add a,b       add models to site/pricing.json and record the decision
-//        node scripts/model-candidates.mjs --skip a,b      record that they stay out
+//        node scripts/model-candidates.mjs --skip a,b --why "reason"   record that they stay out
+//        node scripts/model-candidates.mjs --hold a,b --why "reason"   not yet; they stay on the weekly list
+// The reason is public: What's New shows it next to the model.
 import fs from "node:fs/promises";
 import path from "node:path";
 import { indexLiteLLM, normBase, prettyName, passed, PLATFORM_NAMES } from "./whats-new.mjs";
@@ -34,7 +36,7 @@ const soon = (d, today) => d && (new Date(d) - new Date(today)) / 864e5 < RETIRI
 export function candidates({ pricing, lite, decisions = {}, scores = null, today = new Date().toISOString().slice(0, 10) }) {
   const idx = indexLiteLLM(lite);
   const listed = pricing.models.map(m => ({ name: m.name, base: normBase(m.altKey || m.id) }));
-  const skipBases = new Set([...listed.map(m => m.base), ...Object.keys(decisions)]);
+  const skipBases = new Set([...listed.map(m => m.base), ...Object.keys(decisions).filter(b => decisions[b].decision !== "hold")]);
   const all = new Map();
   for (const [key, f] of Object.entries(idx.firstParty)) if (!all.has(f.base)) all.set(f.base, { key, ...f, name: prettyName(key) });
   const top = scores ? Math.max(...pricing.models.map(m => scores.get(norm(m.name))?.score ?? -Infinity)) : null;
@@ -75,7 +77,7 @@ export function toMarkdown(list) {
   }
   const skip = list.filter(c => c.pick === "Skip");
   if (skip.length) L.push("<details>", `<summary>Suggested: skip (${skip.length})</summary>`, "", ...table(skip), "", "</details>", "");
-  L.push("To record a decision: `node scripts/model-candidates.mjs --add <id>,<id>` or `--skip <id>,<id>` (see README, Adding new models).");
+  L.push("To record a decision: `node scripts/model-candidates.mjs --add <id>,<id>` or `--skip`/`--hold <id>,<id> --why "reason"` (see README, Adding new models).");
   return L.join("\n") + "\n";
 }
 
@@ -103,11 +105,12 @@ async function main() {
   let scores = null;
   try { scores = index(await fetchSource("eci", SOURCES.eci)); } catch (e) { console.error(`Benchmark scores could not be read: ${e.message}`); }
   const list = candidates({ pricing, lite, decisions, scores, today });
-  const add = ids("--add"), skip = ids("--skip");
-  if (add.length || skip.length) {
-    for (const id of [...add, ...skip]) if (!list.some(c => c.base === id)) throw new Error(`${id} is not on the list`);
+  const add = ids("--add"), skip = ids("--skip"), hold = ids("--hold"), why = opt("--why");
+  if ((skip.length || hold.length) && !why) throw new Error("--skip and --hold need --why \"reason\"");
+  if (add.length || skip.length || hold.length) {
+    for (const id of [...add, ...skip, ...hold]) if (!list.some(c => c.base === id)) throw new Error(`${id} is not on the list`);
     for (const id of add) { console.log("Added", JSON.stringify(addModel(pricing, list.find(c => c.base === id), today))); decisions[id] = { decision: "add", on: today }; }
-    for (const id of skip) { console.log("Skipped", id); decisions[id] = { decision: "skip", on: today }; }
+    for (const [ids, decision] of [[skip, "skip"], [hold, "hold"]]) for (const id of ids) { console.log(decision, id); decisions[id] = { decision, on: today, why }; }
     if (add.length) await fs.writeFile(PRICING, JSON.stringify(pricing, null, 2) + "\n");
     await fs.writeFile(DECISIONS, JSON.stringify(decisions, null, 1) + "\n");
     return;

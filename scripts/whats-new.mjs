@@ -308,12 +308,33 @@ From the Epoch AI Capabilities Index, a public benchmark published under CC BY 4
 They are an early read of independent reviews, not a verdict. Each carries a confidence level, and Low means only vendor claims or very few independent tests were available. Test a model on your own tasks before switching.
 `;
 
+// Adds "In the calculator?" to an edition's new-model table, from today's model list and data/model-decisions.json,
+// so a reader who cross-checks the calculator sees why a model isn't there. Rebuilt every run, so it stays current.
+export function addStatus(text, pricing, decisions) {
+  const listed = new Set(pricing.models.flatMap(m => [normBase(m.name.replace(/ /g, "-")), normBase(m.altKey || m.id)]));
+  const status = name => {
+    const base = normBase(name.replace(/ /g, "-")), d = decisions[base];
+    if (listed.has(base)) return d?.on ? `Yes, added ${longDate(d.on)}` : "Yes";
+    if (d) return `${d.decision === "skip" ? "No" : "Not yet"}${d.why ? `: ${d.why}` : ""}`;
+    return "Not yet: waiting for a person to review it";
+  };
+  let inTable = false;
+  return text.split("\n").map(l => {
+    if (/^\| Model \| Vendor \| Price per 1M tokens \(in \/ out\) \| Where you can use it \|$/.test(l)) { inTable = true; return `${l} In the calculator? |`; }
+    if (!inTable) return l;
+    if (!l.startsWith("|")) { inTable = false; return l; }
+    return /^\|[-|]+\|$/.test(l) ? `${l}---|` : `${l} ${status(l.split("|")[1].trim())} |`;
+  }).join("\n");
+}
+
 async function compose() {
+  const pricing = await readJSON(P("site/pricing.json"));
+  const decisions = (await exists(P("data/model-decisions.json"))) ? await readJSON(P("data/model-decisions.json")) : {};
   const files = (await fs.readdir(EDITIONS).catch(() => [])).filter(f => /^\d{4}-\d{2}-\d{2}\.md$/.test(f)).sort().reverse();
   if (!files.length) throw new Error("no editions in data/whats-new");
   const eds = [];
   for (const f of files.slice(0, KEEP_EDITIONS)) {
-    const text = await fs.readFile(path.join(EDITIONS, f), "utf8");
+    const text = addStatus(await fs.readFile(path.join(EDITIONS, f), "utf8"), pricing, decisions);
     const m = text.match(/^tldr: (.*)\n/);
     eds.push({ date: f.slice(0, 10), tldr: m ? m[1].trim() : "", body: text.replace(/^tldr: .*\n/, "").trim() });
   }
