@@ -18,13 +18,13 @@ takeawayPrompt: Build me a weekly job that tells my team what changed in the AI 
 
 ### New models
 
-| Model | Vendor | Price per 1M tokens (in / out) | Where you can use it |
-|---|---|---|---|
-| MAI Code 1.1 Flash | Microsoft | $0.20 / $1.20 | Microsoft Foundry |
-| Gemini Helium | Google | $1.50 / $7.50 | GitHub Copilot, Gemini API / Vertex AI |
-| Muse Ember 1.1 | Meta | $0.07 / $0.35 | Gemini API / Vertex AI |
-| Claude Opus 5.6 | Anthropic | $4 / $20 | Microsoft Foundry, GitHub Copilot, Claude API, AWS Bedrock, Gemini API / Vertex AI |
-| Claude Sonnet 5.6 | Anthropic | $2 / $10 | Microsoft Foundry, GitHub Copilot, Claude API, AWS Bedrock, Gemini API / Vertex AI |
+| Model | Vendor | Price per 1M tokens (in / out) | Where you can use it | In the calculator? |
+|---|---|---|---|---|
+| MAI Code 1.1 Flash | Microsoft | $0.20 / $1.20 | Microsoft Foundry | No: GitHub Copilot retired it on December 18, and Microsoft Foundry retires it on February 9, 2027 |
+| Gemini Helium | Google | $1.50 / $7.50 | GitHub Copilot, Gemini API / Vertex AI | Yes, added December 23, 2026 |
+| Muse Ember 1.1 | Meta | $0.07 / $0.35 | Gemini API / Vertex AI | Not yet: waiting for a person to review it |
+| Claude Opus 5.6 | Anthropic | $4 / $20 | Microsoft Foundry, GitHub Copilot, Claude API, AWS Bedrock, Gemini API / Vertex AI | Yes, added December 23, 2026 |
+| Claude Sonnet 5.6 | Anthropic | $2 / $10 | Microsoft Foundry, GitHub Copilot, Claude API, AWS Bedrock, Gemini API / Vertex AI | Yes, added December 23, 2026 |
 
 **MAI Code 1.1 Flash.** A cheap, fast coding model for everyday developer work, including code generation, refactoring, and agentic tool use. Released August 2026 (sources say August 11 or 12). Early consensus (confidence: Low): Most coverage repeats Microsoft's own benchmarks. Independent input is thin. One user said they would still review everything carefully. [GitHub Copilot retired it on December 18](https://github.blog/changelog/2026-11-17-upcoming-deprecation-of-mai-code-1-1-flash-in-december) in favor of MAI Code 2 Flash.
 
@@ -76,9 +76,9 @@ Every Monday, the site's automated checks read each vendor's public pricing page
 
 **New models**
 
-| Model | Vendor | Price per 1M tokens (in / out) | Where you can use it |
-|---|---|---|---|
-| GPT-6.3 Astra | OpenAI | $8 / $40 | AWS Bedrock, OpenAI API |
+| Model | Vendor | Price per 1M tokens (in / out) | Where you can use it | In the calculator? |
+|---|---|---|---|---|
+| GPT-6.3 Astra | OpenAI | $8 / $40 | AWS Bedrock, OpenAI API | Yes, added December 23, 2026 |
 
 **GPT-6.3 Astra.** Reasoning model for complex coding, visual design, and research. It is the first in its line to take sound and video input directly. Released 2026-12-11. Early consensus (confidence: Medium): Reviewers see a solid step up from GPT-6.2 Astra. It is a more diligent coder and better value, but not a leap in raw intelligence. Claude Fable still leads on the hardest work. Critics say it is a poor product strategist and its persistent mode can overwork simple requests.
 
@@ -126,7 +126,7 @@ This first edition catches up on models released since the calculator's model li
 | Gemini 4 Hydrogen | Google | Nov 12 | $1.50 / $7.50 | Gemini API (also free tier), Vertex AI, GitHub Copilot | Added |
 | Gemini 4 Carbon | Google | Fall 2026 | $4 / $20 | Gemini API, Vertex AI, GitHub Copilot | Added |
 | Amazon Ergo 1.0 | Amazon | Dec 1 | $1 / $3 | AWS Bedrock (cross-region only; open weights on Hugging Face) | Added |
-| Gemini 4 Live | Google | Dec 2 | $0.75 / $4.50 for text; audio billed per minute | Gemini API | Not yet (voice) |
+| Gemini 4 Live | Google | Dec 2 | $0.75 / $4.50 for text; audio billed per minute | Gemini API | Not yet: voice prices are checked by hand, and this one hasn't been |
 
 **Gemini 4 Neon.** Google's frontier-class model for complex coding and knowledge work at a mid-tier price, with a 1 million token context window. Google reports it ahead of Claude Opus 5.5 and GPT-6.2 Sol on the Artificial Analysis Intelligence Index, but [Digital Trends notes](https://digitaltrends.com/computing/google-says-gemini-4-neon-can-hang-with-claude-opus-5-5-and-gpt-6-2-sol-for-less) those are Google's own numbers. Early consensus (confidence: Medium): in [Bito's coding tests](https://bito.ai/blog/gemini-4-neon-vs-carbon-hydrogen/) it matched Gemini 4 Carbon's accuracy at under half the cost and time, but trailed Claude Opus 5.5. [AI for Mortals](https://www.aiformortals.co/blog/best-gemini-model-neon-hydrogen-carbon) found it the most accurate Gemini 4 model on spreadsheets and figures, and also the slowest and most expensive of the three.
 

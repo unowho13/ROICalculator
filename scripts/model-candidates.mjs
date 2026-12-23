@@ -77,7 +77,7 @@ export function toMarkdown(list) {
   }
   const skip = list.filter(c => c.pick === "Skip");
   if (skip.length) L.push("<details>", `<summary>Suggested: skip (${skip.length})</summary>`, "", ...table(skip), "", "</details>", "");
-  L.push("To record a decision: `node scripts/model-candidates.mjs --add <id>,<id>` or `--skip`/`--hold <id>,<id> --why "reason"` (see README, Adding new models).");
+  L.push("To record a decision: `node scripts/model-candidates.mjs --add <id>,<id>` or `--skip`/`--hold <id>,<id> --why \"reason\"` (see README, Adding new models).");
   return L.join("\n") + "\n";
 }
 

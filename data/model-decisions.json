@@ -14,5 +14,10 @@
  "gemini-helium": {
   "decision": "add",
   "on": "2026-12-23"
+ },
+ "mai-code-1-1-flash": {
+  "decision": "skip",
+  "on": "2026-12-23",
+  "why": "GitHub Copilot retired it on December 18, and Microsoft Foundry retires it on February 9, 2027"
  }
 }
