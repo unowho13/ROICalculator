@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-15",
+ "asOf": "2026-12-23",
  "models": {
   "fable52": {
    "name": "Claude Fable 5.2",
@@ -331,28 +331,32 @@
   }
  },
  "eci": {
-  "fable52": 172.35,
-  "opus55": 167.89,
-  "sonnet55": 165.86,
-  "haiku55": 160.1,
-  "gpt6-astra": 168.5,
-  "gpt-56-sol": 162.72,
-  "gpt-56-terra": 160.66,
-  "gpt-54-mini": 149.47,
-  "gpro31": 156.07,
-  "gflash35": 155.28,
-  "gflashlite31": 144.59,
-  "gneon4": 170.75,
-  "ghydrogen4": 166.06,
-  "gcarbon4": 168.45,
-  "gpt62-astra": 170.77,
-  "gpt62-sol": 167.58,
-  "gpt61-terra": 166.79,
-  "gpt6-luna": 156.74,
-  "ergo1": 157.76,
-  "llama4mav": 132.28
+  "fable52": 172.11,
+  "opus55": 168.29,
+  "sonnet55": 165.92,
+  "haiku55": 160.05,
+  "gpt6-astra": 169.43,
+  "gpt-56-sol": 162.89,
+  "gpt-56-terra": 160.52,
+  "gpt-54-mini": 149.24,
+  "gpro31": 155.75,
+  "gflash35": 154.98,
+  "gflashlite31": 144.29,
+  "gneon4": 170.9,
+  "ghydrogen4": 165.64,
+  "gcarbon4": 169.62,
+  "gpt62-astra": 171.07,
+  "gpt62-sol": 169.37,
+  "gpt61-terra": 167.51,
+  "gpt6-luna": 156.81,
+  "ergo1": 157.21,
+  "llama4mav": 132.26
  },
  "firstParty": {
+  "azure_ai/MAI-Code-1.1-Flash": {
+   "pin": 0.2,
+   "pout": 1.2
+  },
   "azure_ai/MAI-Code-2-Flash": {
    "pin": 0.05,
    "pout": 0.25
@@ -437,6 +441,10 @@
    "pin": 4,
    "pout": 20
   },
+  "claude-opus-5-6": {
+   "pin": 4,
+   "pout": 20
+  },
   "claude-sonnet-4-6": {
    "pin": 3,
    "pout": 15
@@ -446,6 +454,10 @@
    "pout": 10
   },
   "claude-sonnet-5-5": {
+   "pin": 2,
+   "pout": 10
+  },
+  "claude-sonnet-5-6": {
    "pin": 2,
    "pout": 10
   },
@@ -496,6 +508,10 @@
   "gemini/gemini-gemma-2-9b-it": {
    "pin": 0.35,
    "pout": 1.05
+  },
+  "gemini/gemini-helium": {
+   "pin": 1.5,
+   "pout": 7.5
   },
   "gemini/gemini-omni-1.2-flash": {
    "pin": 1.5,
@@ -616,6 +632,10 @@
   "meta/muse-ember-1.0": {
    "pin": 0.1,
    "pout": 0.5
+  },
+  "meta/muse-ember-1.1": {
+   "pin": 0.07,
+   "pout": 0.35
   },
   "meta/muse-spark-1.1": {
    "pin": 1.25,
