@@ -22,7 +22,7 @@ takeawayPrompt: Build me a weekly job that tells my team what changed in the AI 
 |---|---|---|---|---|
 | MAI Code 1.1 Flash | Microsoft | $0.20 / $1.20 | Microsoft Foundry | No: GitHub Copilot retired it on December 18, and Microsoft Foundry retires it on February 9, 2027 |
 | Gemini Helium | Google | $1.50 / $7.50 | GitHub Copilot, Gemini API / Vertex AI | Yes, added December 23, 2026 |
-| Muse Ember 1.1 | Meta | $0.07 / $0.35 | Gemini API / Vertex AI | Not yet: waiting for a person to review it |
+| Muse Ember 1.1 | Meta | $0.07 / $0.35 | Gemini API / Vertex AI | Not yet: still under review. It is cheap enough to change which model the calculator recommends on Google's platform |
 | Claude Opus 5.6 | Anthropic | $4 / $20 | Microsoft Foundry, GitHub Copilot, Claude API, AWS Bedrock, Gemini API / Vertex AI | Yes, added December 23, 2026 |
 | Claude Sonnet 5.6 | Anthropic | $2 / $10 | Microsoft Foundry, GitHub Copilot, Claude API, AWS Bedrock, Gemini API / Vertex AI | Yes, added December 23, 2026 |
 

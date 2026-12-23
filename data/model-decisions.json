@@ -19,5 +19,10 @@
   "decision": "skip",
   "on": "2026-12-23",
   "why": "GitHub Copilot retired it on December 18, and Microsoft Foundry retires it on February 9, 2027"
+ },
+ "muse-ember-1-1": {
+  "decision": "hold",
+  "on": "2026-12-23",
+  "why": "still under review. It is cheap enough to change which model the calculator recommends on Google's platform"
  }
 }
