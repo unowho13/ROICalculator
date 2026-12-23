@@ -6,6 +6,7 @@
 // Usage: node scripts/update-pricing.mjs [--dry-run] [--fixtures dir]
 import fs from "node:fs/promises";
 import path from "node:path";
+import { record as recordCost, report as reportCost } from "./api-cost.mjs";
 
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry-run");
@@ -100,6 +101,7 @@ async function extract(pageText, url, opts) {
     system: "You read vendor pricing pages and report public list prices in USD. Also list any current, generally available models on the page that are missing from the items list (skip deprecated, preview-only and fine-tuning entries). Report only prices printed on the page. If the page does not show a price for an item, set found to false and leave the numbers null. Do not use prior knowledge. The evidence must be copied word for word from the page.",
     messages: [{ role: "user", content: `Page: ${url}\n\nItems to price:\n${JSON.stringify(wanted, null, 2)}\n\nFill only the fields listed for each item. Token prices are per 1M tokens on the standard (non-batch, non-cached) tier for the shortest-context bracket.\n\n<page>\n${pageText.slice(0, 400000)}\n</page>` }]
   });
+  recordCost(new URL(url).hostname, res);
   if (res.stop_reason === "refusal") throw new Error("model declined the request");
   const text = res.content.filter(b => b.type === "text").map(b => b.text).join("");
   return JSON.parse(text);
@@ -218,3 +220,4 @@ console.log(md);
 if (!DRY) { await fs.writeFile(DATA, JSON.stringify(pricing, null, 2) + "\n"); await fs.writeFile(REPORT, md + "\n"); }
 if (process.env.GITHUB_OUTPUT) await fs.appendFile(process.env.GITHUB_OUTPUT,
   `changed=${report.applied.length > 0}\nneeds_review=${report.review.length + report.failed.length + report.links.length + report.newModels.length > 0}\n`);
+reportCost("price check");
