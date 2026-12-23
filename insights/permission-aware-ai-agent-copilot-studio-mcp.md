@@ -119,6 +119,8 @@ About 3 hours, against about 6 for the Azure version, because the test users, da
 
 ## What Copilot Studio and Power Platform behavior was different than expected?
 
+Most of these were admin steps I could do myself in my own tenant. At a company they belong to Power Platform, identity and Microsoft 365 admins: see [what a person needs to build AI agents at work](/insights/what-you-need-to-build-ai-agents-at-work/).
+
 - **A new environment needed 1 GB of free Dataverse capacity** that the tenant didn't have, so the agent was built in the default environment instead, shared with one security group.
 - **The default environment had no Dataverse yet,** and Copilot Studio wouldn't create an agent until an admin added it.
 - **Connector names can't contain parentheses** and must be under 30 characters.
