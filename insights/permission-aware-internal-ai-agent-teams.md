@@ -5,7 +5,7 @@ topic: Building with AI
 order: 7
 tldr: Claude and I built an internal procurement assistant that runs in Microsoft Teams and answers from Azure SQL and SharePoint as the signed-in person. A manager sees only her own cost center, an employee sees only policies, and none of that relies on the AI behaving: the database and SharePoint enforce it. Tested as two real test users, both passed 8 of 8 permission checks with spend matching the answer key to the cent. It took about 6 hours of my time, and most of it went to identity and sign-in setup, not code.
 description: How an internal, permission-aware AI agent was built on Microsoft Teams, the Microsoft 365 Agents SDK, Azure SQL row-level security and SharePoint: why the data layer enforces permissions, how the agent signs in as each user, fixed tools instead of AI-written SQL, how permissions were tested per persona, cost caps, Azure SQL network access, platform surprises and a reusable prompt.
-dateModified: 2026-12-21
+dateModified: 2026-12-23
 timeSpent: About 6 hours of hands-on time over 4 days, mostly identity and sign-in setup
 timeBasis: estimate
 techStack: Claude Code, Microsoft 365 Agents SDK (Python), Microsoft Teams, Azure Bot Service, Microsoft Entra ID (single sign-on and on-behalf-of tokens, federated credentials), Azure Functions (Flex Consumption), Azure SQL Database (serverless, row-level security), SharePoint Online through Microsoft Graph (Sites.Selected), Azure OpenAI gpt-4.1-mini through Microsoft Foundry, Bicep, GitHub Actions with OIDC
@@ -83,7 +83,7 @@ In three layers, from cheapest to most realistic:
 
 3. **By hand in Teams,** asking the questions a real user would ask.
 
-The next step is a compact evaluation of about 20 questions asked as several personas, covering accuracy, indirect leaks and prompt injection. I'm building it to be platform-neutral, so the same questions can score the Copilot Studio version of this agent and later agents on other clouds side by side.
+These checks have since grown into a platform-neutral eval harness of 20 questions asked as several personas, covering accuracy, indirect leaks and prompt injection. It scores this agent and its [Copilot Studio rebuild](/insights/permission-aware-ai-agent-copilot-studio-mcp/) side by side, and later agents on other clouds.
 
 ## What stops it from running up a bill?
 
