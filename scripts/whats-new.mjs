@@ -39,7 +39,7 @@ const readJSON = async f => JSON.parse(await fs.readFile(f, "utf8"));
 const exists = f => fs.access(f).then(() => true, () => false);
 const longDate = d => new Date(d + "T12:00:00Z").toLocaleDateString("en-US", { month: "long", day: "numeric", year: "numeric", timeZone: "UTC" });
 const money = v => (v == null ? "?" : Number.isInteger(+v) ? `$${v}` : v < 0.1 ? `$${+(+v).toFixed(3)}` : `$${(+v).toFixed(2)}`);
-const PLATFORM_NAMES = { foundry: "Microsoft Foundry", copilotstudio: "Copilot Studio", github: "GitHub Copilot", anthropic: "Claude API", bedrock: "AWS Bedrock", openai: "OpenAI API", google: "Gemini API / Vertex AI" };
+export const PLATFORM_NAMES = { foundry: "Microsoft Foundry", copilotstudio: "Copilot Studio", github: "GitHub Copilot", anthropic: "Claude API", bedrock: "AWS Bedrock", openai: "OpenAI API", google: "Gemini API / Vertex AI" };
 const ORDER = Object.keys(PLATFORM_NAMES);
 
 // ---------- LiteLLM keys -> platform and model ----------
@@ -66,7 +66,7 @@ export const normBase = s => String(s).toLowerCase().replace(/^(gemini|vertex_ai
 const per1M = v => (typeof v === "number" ? +(v * 1e6).toFixed(4) : null);
 const SKIP = /(latest|preview|tts|transcribe|embed|image|live|realtime|audio|search|moderation|healthcare|law|cyber|rosalind|safeguard|contributor|permissive|customtools|-fast$|\d{8}|\d{4}-\d{2}-\d{2})/i;
 const isChat = e => ["chat", "responses", undefined].includes(e.mode) && typeof e.input_cost_per_token === "number" && e.input_cost_per_token > 0;
-const passed = d => d && d <= today;
+export const passed = d => d && d <= today;
 // First-party listings that reveal a vendor's new model (one per vendor, so a model shows up once).
 const FIRST_PARTY = [
   { vendor: "Anthropic", re: /^claude-[a-z]+-\d/ },
@@ -134,12 +134,13 @@ export function newModels(idx, state, pricing) {
   const found = new Map();
   for (const [key, f] of Object.entries(idx.firstParty)) {
     if (before[key] || known.has(f.base) || found.has(f.base)) continue;
-    const where = Object.keys(idx.byBase.get(f.base) || {}).filter(p => ORDER.includes(p));
+    const slots = idx.byBase.get(f.base) || {};
+    const where = Object.keys(slots).filter(p => ORDER.includes(p) && !passed(slots[p].deprecation)); // skip platforms that already retired it
     found.set(f.base, { key, vendor: f.vendor, name: prettyName(key), pin: f.pin, pout: f.pout, platforms: ORDER.filter(p => where.includes(p)) });
   }
   return [...found.values()];
 }
-const prettyName = key => key.split("/").pop().replace(/^(global|us)\.(amazon|meta)\./, "$2 ").split(/[-\s]/)
+export const prettyName = key => key.split("/").pop().replace(/^(global|us)\.(amazon|meta)\./, "$2 ").split(/[-\s]/)
   .map(w => (/^(gpt|mai|phi)$/i.test(w) ? w.toUpperCase() : w.charAt(0).toUpperCase() + w.slice(1))).join(" ")
   .replace(/^(GPT|Claude [A-Z][a-z]+|Gemini) /, m => m).replace(/(\d) (\d)\b/, "$1.$2").replace(/^GPT /, "GPT-");
 
@@ -238,7 +239,7 @@ function edition({ news, notes, prices, scores, pc, cs }) {
       const src = r.sources.map(s => `[${s.title}](${s.url})`).join(", ");
       L.push(`**${n.name}.** ${r.purpose}${r.released ? ` Released ${r.released}.` : ""} Early consensus (confidence: ${r.confidence}): ${r.consensus}${src ? ` Sources: ${src}.` : ""}`, "");
     }
-    L.push("New models are not added to the calculator automatically. A person reviews this list and adds the ones worth comparing.", "");
+    L.push("New models are not added to the calculator automatically. A person decides each week which ones to add.", "");
   }
   L.push("### Price changes", "");
   if (!prices.length) L.push("No list price changes on the models the calculator uses.", "");
@@ -296,7 +297,7 @@ Microsoft Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Google
 
 ### Why isn't every new model added to the calculator?
 
-Some models are previews, niche variants or not yet priced on the platforms the calculator covers. New models are listed here first, and a person adds the ones worth comparing.
+Some models are previews, niche variants or not yet priced on the platforms the calculator covers. New models are listed here first. Each week a person gets a list of every model still missing from the calculator and decides which ones to add.
 
 ### Where do the capability scores come from?
 
@@ -307,12 +308,33 @@ From the Epoch AI Capabilities Index, a public benchmark published under CC BY 4
 They are an early read of independent reviews, not a verdict. Each carries a confidence level, and Low means only vendor claims or very few independent tests were available. Test a model on your own tasks before switching.
 `;
 
+// Adds "In the calculator?" to an edition's new-model table, from today's model list and data/model-decisions.json,
+// so a reader who cross-checks the calculator sees why a model isn't there. Rebuilt every run, so it stays current.
+export function addStatus(text, pricing, decisions) {
+  const listed = new Set(pricing.models.flatMap(m => [normBase(m.name.replace(/ /g, "-")), normBase(m.altKey || m.id)]));
+  const status = name => {
+    const base = normBase(name.replace(/ /g, "-")), d = decisions[base];
+    if (listed.has(base)) return d?.on ? `Yes, added ${longDate(d.on)}` : "Yes";
+    if (d) return `${d.decision === "skip" ? "No" : "Not yet"}${d.why ? `: ${d.why}` : ""}`;
+    return "Not yet: waiting for a person to review it";
+  };
+  let inTable = false;
+  return text.split("\n").map(l => {
+    if (/^\| Model \| Vendor \| Price per 1M tokens \(in \/ out\) \| Where you can use it \|$/.test(l)) { inTable = true; return `${l} In the calculator? |`; }
+    if (!inTable) return l;
+    if (!l.startsWith("|")) { inTable = false; return l; }
+    return /^\|[-|]+\|$/.test(l) ? `${l}---|` : `${l} ${status(l.split("|")[1].trim())} |`;
+  }).join("\n");
+}
+
 async function compose() {
+  const pricing = await readJSON(P("site/pricing.json"));
+  const decisions = (await exists(P("data/model-decisions.json"))) ? await readJSON(P("data/model-decisions.json")) : {};
   const files = (await fs.readdir(EDITIONS).catch(() => [])).filter(f => /^\d{4}-\d{2}-\d{2}\.md$/.test(f)).sort().reverse();
   if (!files.length) throw new Error("no editions in data/whats-new");
   const eds = [];
   for (const f of files.slice(0, KEEP_EDITIONS)) {
-    const text = await fs.readFile(path.join(EDITIONS, f), "utf8");
+    const text = addStatus(await fs.readFile(path.join(EDITIONS, f), "utf8"), pricing, decisions);
     const m = text.match(/^tldr: (.*)\n/);
     eds.push({ date: f.slice(0, 10), tldr: m ? m[1].trim() : "", body: text.replace(/^tldr: .*\n/, "").trim() });
   }

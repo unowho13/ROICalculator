@@ -1,0 +1,28 @@
+{
+ "gpt-6-3-astra": {
+  "decision": "add",
+  "on": "2026-12-23"
+ },
+ "claude-opus-5-6": {
+  "decision": "add",
+  "on": "2026-12-23"
+ },
+ "claude-sonnet-5-6": {
+  "decision": "add",
+  "on": "2026-12-23"
+ },
+ "gemini-helium": {
+  "decision": "add",
+  "on": "2026-12-23"
+ },
+ "mai-code-1-1-flash": {
+  "decision": "skip",
+  "on": "2026-12-23",
+  "why": "GitHub Copilot retired it on December 18, and Microsoft Foundry retires it on February 9, 2027"
+ },
+ "muse-ember-1-1": {
+  "decision": "hold",
+  "on": "2026-12-23",
+  "why": "still under review. It is cheap enough to change which model the calculator recommends on Google's platform"
+ }
+}

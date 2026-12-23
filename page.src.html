@@ -976,7 +976,9 @@ function recommend(pid, p = inputs()){
   let pool = tm.filter(x => lvl(x) >= need);
   if (!pool.length && tm.length) { const top = Math.max(...tm.map(lvl)); pool = tm.filter(x => lvl(x) === top); }
   const cost = x => scenario(pid, p, {m: x, im, vm}).ai;
-  const m = pool.length ? pool.map(x => ({x, c: cost(x)})).sort((a, b) => a.c - b.c)[0].x : tm[0];
+  // Models that cost the same are ordered by benchmark score; one with no score yet doesn't displace one that has a score.
+  const score = x => B?.scores?.eci?.[x.id]?.s ?? -1;
+  const m = pool.length ? pool.map(x => ({x, c: cost(x)})).sort((a, b) => Math.abs(a.c - b.c) > 1e-9 * Math.max(a.c, b.c) ? a.c - b.c : score(b.x) - score(a.x))[0].x : tm[0];
   const tier = m ? lvl(m) : need;
   return {m, im, vm, needTier: TIERS[need], tier: TIERS[tier], why, poolSize: pool.length};
 }
