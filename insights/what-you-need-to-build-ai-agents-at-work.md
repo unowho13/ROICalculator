@@ -134,4 +134,4 @@ Not to use it, but without a Microsoft 365 Copilot license their answers are bil
 
 ### Will this list change?
 
-Yes. It's a running list, updated as each new build turns up a new need, and each build Insight links back here for its setup requirements.
+Yes. It's a running list, updated as each new build turns up a new need, and the agent build Insights link back here for their setup requirements.

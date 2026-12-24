@@ -5,7 +5,7 @@ topic: Building with AI
 order: 1
 tldr: I built applied-ai-center.com with Claude, which wrote the pages, calculator logic, tests and automation while I made the decisions and checked each step. Building it used about $2 of a $20-a-month Claude Pro subscription (prorated for the 3 days it took), and it costs about $10 a month to run: a Microsoft 365 Business Basic license ($7 to $8.40 a month) needed to set up Azure, an $11.17-a-year domain and about 10 cents of API usage per change. Hosting, SSL, source control, automation and analytics all run on free tiers.
 description: How applied-ai-center.com was built with about $2 of a Claude Pro subscription and runs for about $10 a month: every tool and its price, with links to each pricing page, plus the hosting, domain and DNS setup decisions.
-dateModified: 2026-12-21
+dateModified: 2026-12-24
 timeSpent: About 8 hours of hands-on time over 3 days, for two calculators, the custom domain and search setup
 timeBasis: estimate
 techStack: Claude Code (Claude Pro), Claude API, GitHub, GitHub Actions, Azure Static Web Apps, Cloudflare Registrar, Cloudflare DNS, Umami Cloud, Playwright, Python build scripts

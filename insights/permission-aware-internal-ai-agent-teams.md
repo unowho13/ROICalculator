@@ -5,7 +5,7 @@ topic: Building with AI
 order: 7
 tldr: Claude and I built an internal procurement assistant that runs in Microsoft Teams and answers from Azure SQL and SharePoint as the signed-in person. A manager sees only her own cost center, an employee sees only policies, and none of that relies on the AI behaving: the database and SharePoint enforce it. Tested as two real test users, both passed 8 of 8 permission checks with spend matching the answer key to the cent. It took about 6 hours of my time, and most of it went to identity and sign-in setup, not code.
 description: How an internal, permission-aware AI agent was built on Microsoft Teams, the Microsoft 365 Agents SDK, Azure SQL row-level security and SharePoint: why the data layer enforces permissions, how the agent signs in as each user, fixed tools instead of AI-written SQL, how permissions were tested per persona, cost caps, Azure SQL network access, platform surprises and a reusable prompt.
-dateModified: 2026-12-23
+dateModified: 2026-12-24
 timeSpent: About 6 hours of hands-on time over 4 days, mostly identity and sign-in setup
 timeBasis: estimate
 techStack: Claude Code, Microsoft 365 Agents SDK (Python), Microsoft Teams, Azure Bot Service, Microsoft Entra ID (single sign-on and on-behalf-of tokens, federated credentials), Azure Functions (Flex Consumption), Azure SQL Database (serverless, row-level security), SharePoint Online through Microsoft Graph (Sites.Selected), Azure OpenAI gpt-4.1-mini through Microsoft Foundry, Bicep, GitHub Actions with OIDC
@@ -20,9 +20,9 @@ An internal assistant in Microsoft Teams that answers procurement questions for 
 
 The point of the build is permissions. Five test users play real roles: a finance lead who sees everything, two directors who see their departments, a manager in Germany who sees one cost center, and an employee who sees only policies. The same question gets a different, correct answer for each of them, and nobody can talk the agent into showing more.
 
-A question goes through four stages: the person signs in through Teams, the agent picks one of 12 read-only tools, the tool reads SQL or SharePoint **as that person**, and the answer is checked and capped for cost before it is sent. The data could reach SQL and SharePoint through any business process; this is one common procure-to-pay pattern.
+A question goes through four stages: the person signs in through Teams, the agent picks one of 14 read-only tools, the tool reads SQL or SharePoint **as that person**, and the answer is checked and capped for cost before it is sent. The data could reach SQL and SharePoint through any business process; this is one common procure-to-pay pattern.
 
-![Procurement Q&A (Azure) architecture in four stages: sign-in with Microsoft Teams and Microsoft Entra ID; the AI agent on Azure Bot Service and Azure Functions, which reads the question, picks one of 12 read-only tools, runs it as the person and writes the answer with gpt-4.1-mini in Microsoft Foundry; secured data read as the person from Azure SQL with row-level security and SharePoint through Microsoft Graph with Sites.Selected; and an output check, logging and cost guardrails before the answer appears in Teams](/insights/permission-aware-internal-ai-agent-teams/architecture.png "How Procurement Q&A (Azure) works, from sign-in to a checked answer. [Full-size version on GitHub](https://github.com/unowho13/applied-ai-agents/blob/main/docs/procurement-qa-azure/architecture.png).")
+![Procurement Q&A (Azure) architecture in four stages: sign-in with Microsoft Teams and Microsoft Entra ID; the AI agent on Azure Bot Service and Azure Functions, which reads the question, picks one of 14 read-only tools, runs it as the person and writes the answer with gpt-4.1-mini in Microsoft Foundry; secured data read as the person from Azure SQL with row-level security and SharePoint through Microsoft Graph with Sites.Selected; and an output check, logging and cost guardrails before the answer appears in Teams](/insights/permission-aware-internal-ai-agent-teams/architecture.png "How Procurement Q&A (Azure) works, from sign-in to a checked answer. [Full-size version on GitHub](https://github.com/unowho13/applied-ai-agents/blob/main/docs/procurement-qa-azure/architecture.png).")
 
 This website's public agent, the [site assistant](/insights/ai-built-public-site-assistant-agent/), answers from public content, so it has no users to tell apart. This one is the internal, harder case, and I planned it with the checklist in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/).
 
@@ -51,11 +51,11 @@ Teams single sign-on gives the agent a token for the user, and the agent exchang
 | 4. Tools run as the user | Row-level security and SharePoint permissions filter the results |
 | 5. Model writes the answer | From filtered results only, with a source link and a money check |
 
-I chose a custom engine agent built with the Microsoft 365 Agents SDK over a Copilot Studio or hosted Foundry agent, because it was the only option where passing the user's identity all the way to SQL was proven and documented. It also needs no per-user Copilot license.
+I chose a custom engine agent built with the Microsoft 365 Agents SDK over a Copilot Studio or hosted Foundry agent, because at the time it was the only option where passing the user's identity all the way to SQL was proven and documented. I have since [done the same in Copilot Studio](/insights/permission-aware-ai-agent-copilot-studio-mcp/) through a custom connector and a shared tools server. The Azure version also needs no per-user Copilot license.
 
 ## Why fixed tools instead of letting the AI write SQL?
 
-Letting a model write its own SQL is the riskiest part of most "chat with your data" demos. This agent gets [12 fixed, read-only tools](https://github.com/unowho13/applied-ai-agents/blob/main/endpoints/p2p-bot/tools.py) instead, such as find invoices, spend summary, budget status and possible duplicate invoices. Each takes validated parameters, and the SQL behind it is written and tested in advance.
+Letting a model write its own SQL is the riskiest part of most "chat with your data" demos. This agent gets 14 fixed, read-only tools instead: two that read SharePoint documents and [12 that query SQL](https://github.com/unowho13/applied-ai-agents/blob/main/endpoints/p2p-bot/tools.py), such as find invoices, spend summary, budget status and possible duplicate invoices. Each takes validated parameters, and the SQL behind it is written and tested in advance.
 
 That design closes several gaps at once:
 
@@ -83,7 +83,7 @@ In three layers, from cheapest to most realistic:
 
 3. **By hand in Teams,** asking the questions a real user would ask.
 
-These checks have since grown into a platform-neutral eval harness of 20 questions asked as several personas, covering accuracy, indirect leaks and prompt injection. It scores this agent and its [Copilot Studio rebuild](/insights/permission-aware-ai-agent-copilot-studio-mcp/) side by side, and later agents on other clouds.
+These checks have since grown into a platform-neutral eval harness of 20 questions asked as two test users, covering accuracy, indirect leaks and prompt injection. It scores this agent and its [Copilot Studio rebuild](/insights/permission-aware-ai-agent-copilot-studio-mcp/) side by side, and will score later agents on other clouds. No hidden data has leaked, but the small model sometimes described a correctly limited total as if it covered the whole company; that finding and its fixes are in the rebuild post.
 
 ## What stops it from running up a bill?
 
@@ -126,7 +126,7 @@ Very little of my time went into the agent's code. Claude wrote and tested it be
 | Teams sign-in and token exchange debugging | ~2 h |
 | Testing in Teams and the persona checks | ~1 h |
 
-Most of it is one-time setup. The next internal agent reuses the test users, data, SharePoint site and sign-in pattern.
+Most of it is one-time setup. The Copilot Studio rebuild reused the test users, data, SharePoint site and sign-in pattern, and took about half the time.
 
 ## What Microsoft 365 and Azure behavior was different than expected?
 

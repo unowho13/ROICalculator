@@ -1,35 +1,35 @@
 ---
-title: Building a public AI assistant for this site on Microsoft Foundry: 5 hours of my time, a 25-cent daily cap and 81 test questions
+title: Building a public AI assistant for this site on Microsoft Foundry: 5 hours of my time, a 25-cent daily cap and more than 80 test questions
 slug: ai-built-public-site-assistant-agent
 topic: Building with AI
 order: 4
-tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and reruns 81 test questions automatically whenever its instructions, settings or the site's content change. Each answer costs about 0.4 cents, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that the next agent reuses, and most of what went wrong was cloud capacity and configuration, not code.
-description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, an 81-question evaluation set, testing by type of change, how it covers every stage, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
-dateModified: 2026-12-21
-timeSpent: About 5 h 2 min of hands-on time over 4 days, about 80% of it one-time setup the next agent reuses
+tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and reruns more than 80 test questions automatically whenever its instructions, settings or the site's content change. Each answer costs about 0.6 cents, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that later agents reuse, and most of what went wrong was cloud capacity and configuration, not code.
+description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, an evaluation set of more than 80 questions, testing by type of change, how it covers every stage, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
+dateModified: 2026-12-24
+timeSpent: About 5 h 2 min of hands-on time over 4 days, about 80% of it one-time setup later agents reuse
 timeBasis: logged
 techStack: Claude Code, Microsoft Foundry Agent Service (prompt agent), Azure OpenAI gpt-4.1-mini, Azure Functions (Flex Consumption), Azure Storage tables, Azure Key Vault, Application Insights, Bicep, GitHub Actions with OIDC, Cloudflare Turnstile
-runningCost: About $0.004 an answer; hard caps of $0.25 a day for this agent and $10 a month for all agents, plus a $5 budget alert. Building it used about $3 of a $20 Claude Pro month (4 days, prorated)
+runningCost: About $0.006 an answer; hard caps of $0.25 a day for this agent and $10 a month for all agents, plus a $5 budget alert. Building it used about $3 of a $20 Claude Pro month (4 days, prorated)
 skillLevel: Intermediate: comfortable clicking through the Azure portal from a checklist and reading a deployment preview
 takeawayPrompt: Build a public assistant for my website that answers only from the site's own content, as a Microsoft Foundry prompt agent defined in my repository, behind an Azure Functions endpoint and an invisible Cloudflare Turnstile check. Text in, short text out: no file uploads, no file creation, no tools, links only to my own site. Put hard spending caps in code (per day, per month across all agents, and a shutoff if nobody checks in for 90 days), plus per-chat and per-visitor limits, and log tokens, cost and topic per question but never the question text. Write a test set of real questions, off-topic and prompt-injection attempts, with a scorecard and a rule for when a model is good enough. Build dev and prod with Bicep run by GitHub Actions with no stored keys, show me a full what-if before every apply, and ask me your questions first.
 ---
 
 ## What did it take to build a public AI assistant for this site?
 
-The chat box on this site answers questions about the two calculators and the Insights. Behind it is a small production system that Claude designed, wrote and tested, while I made the decisions and did the steps that needed my own Azure, GitHub and Cloudflare accounts. It is part of a planned set of agents, one for each action in the [AI Agent ROI Calculator](/), so it also carries the one-time setup that later builds reuse.
+The chat box on this site answers questions about the two calculators and the Insights. Behind it is a small production system that Claude designed, wrote and tested, while I made the decisions and did the steps that needed my own Azure, GitHub and Cloudflare accounts. It also carries the one-time setup that later builds reuse, starting with the [internal procurement agent](/insights/permission-aware-internal-ai-agent-teams/).
 
 Here is what a question goes through. The page gets an invisible [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) token. An Azure Functions endpoint checks the origin, the token, the size and shape of the request, the per-chat and per-visitor limits and the spending caps. The endpoint asks the agent in [Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/agents/overview). A filter checks the reply for leaked instructions and off-site links. The visitor gets plain text back, and a log line records tokens, cost and topic, never the question itself.
 
-![Public site assistant architecture in four stages: the visitor's chat box with no uploads and an invisible Cloudflare Turnstile check; an Azure Functions endpoint that checks the origin, token and request, applies per-chat and per-visitor limits and the spending caps in code, then asks the agent; a Microsoft Foundry prompt agent on gpt-4.1-mini with no tools, the site's own content as its knowledge pack, a content filter, strict JSON output and model lifecycle rules; and an output filter in code, a plain-text answer, logging without the question text and a kill switch. Bottom bars show the 81-question test set, Bicep deploys and the about 0.4 cents an answer cost](/insights/ai-built-public-site-assistant-agent/architecture.png "How a question reaches the site assistant and comes back as a checked answer. [Full-size version on GitHub](https://github.com/unowho13/applied-ai-agents/blob/main/docs/site-assistant/architecture.png).")
+![Public site assistant architecture in four stages: the visitor's chat box with no uploads and an invisible Cloudflare Turnstile check; an Azure Functions endpoint that checks the origin, token and request, applies per-chat and per-visitor limits and the spending caps in code, then asks the agent; a Microsoft Foundry prompt agent on gpt-4.1-mini with no tools, the site's own content as its knowledge pack, a content filter, strict JSON output and model lifecycle rules; and an output filter in code, a plain-text answer, logging without the question text and a kill switch. Bottom bars show the test set of more than 80 questions, Bicep deploys and the about 0.6 cents an answer cost](/insights/ai-built-public-site-assistant-agent/architecture.png "How a question reaches the site assistant and comes back as a checked answer. [Full-size version on GitHub](https://github.com/unowho13/applied-ai-agents/blob/main/docs/site-assistant/architecture.png).")
 
-I planned it with the checklist in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/), and the resources follow the layout in [Organizing Azure resources at scale](/insights/organizing-azure-resources-at-scale/). The code, Bicep and test questions are public on GitHub in [applied-ai-agents](https://github.com/unowho13/applied-ai-agents).
+I planned it with the checklist in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/), and the resource groups and names follow the layout in [Organizing Azure resources at scale](/insights/organizing-azure-resources-at-scale/). The code, Bicep and test questions are public on GitHub in [applied-ai-agents](https://github.com/unowho13/applied-ai-agents).
 
 ## How much of the work was actually coding?
 
 Very little of my time. I logged my active time in every session: about 5 hours 2 minutes over four days. Claude wrote the code between my sessions. On a $20-a-month Claude Pro plan, four days is under a seventh of the month, so the build used about $3 of the subscription; nearly all of my Claude usage in those days went to this agent. What filled my time was everything around the code:
 
 - **Requirements first.** Public or password-gated, which data the agent may use, what it may accept and produce, spending caps, and a rule that every agent has dev and prod.
-- **A test set before the build:** 52 questions at first, 81 now, covering real questions, off-topic requests, hand-offs to a human, prompt injection and file requests, plus a scorecard with pass rate, cost per answer and latency.
+- **A test set before the build:** 52 questions at first, more than 80 now, covering real questions, off-topic requests, hand-offs to a human, prompt injection and file requests, plus a scorecard with pass rate, cost per answer and latency.
 - **Model choice under quota limits** (below), and a written rule for when a replacement model is good enough.
 - **Security:** no stored keys anywhere, passwordless GitHub deploys, a role-granting identity limited to seven named roles, secret scanning, code scanning and approval gates before any infrastructure change.
 - **Cost guardrails** in code and in Azure, plus per-question usage logging.
@@ -46,23 +46,23 @@ Very little of my time. I logged my active time in every session: about 5 hours 
 | Prod and go-live | ~44 min | Prod bootstrap, approved the Bicep runs and the deploy, Turnstile for prod, went live |
 | **Total** | **~5 h 2 min** | |
 
-About 80% of that was one-time platform setup: Foundry projects, the Functions apps, identities, the pipeline, Bicep and the test harness. My estimate for the next agent is 45 to 60 minutes of my time: agreeing its requirements and test questions, reviewing the pull requests and approving the runs.
+About 80% of that was one-time platform setup: Foundry projects, the Functions apps, identities, the pipeline, Bicep and the test harness. The table stops at go-live. Scenario mode, added right after and described below, took about another 1 h 22 min. My estimate for another small public agent on this platform is 45 to 60 minutes of my time. An agent that needs a new kind of sign-in takes longer: the [internal agent in Teams](/insights/permission-aware-internal-ai-agent-teams/) took about 6 hours, mostly identity setup.
 
 ## Why does the whole site fit in the prompt?
 
-Because the site is small and caching makes it cheap. The agent's knowledge is a pack built from the site's own pages, FAQs, Insights and current model prices. It started at about 20,000 tokens and is now about 38,000, because every new Insight adds 3,000 to 5,000. Each question sends the whole pack, and there is no search index to build or pay for. The build fails if the pack grows past a budget of 80,000 tokens, and that is the signal to move to retrieval, which is planned as a later agent.
+Because the site is small and caching makes it cheap. The agent's knowledge is a pack built from the site's own pages, FAQs, Insights and current model prices. It started at about 20,000 tokens and is now over 60,000, because every new Insight adds 3,000 to 5,000. Each question sends the whole pack, and there is no search index to build or pay for. The build fails if the pack grows past a budget of 80,000 tokens, counted with a cautious estimate that runs higher than the real number. The pack is now close to that limit, which is the signal to trim it or move to retrieval.
 
-The surprise was the cost. I estimated about $0.009 an answer. The first real test run came in at $0.0021, because [prompt caching](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/prompt-caching) served 99% of the input tokens at a quarter of the price. Every question starts with the same pack, so almost all of it is cached. As the pack grew, so did the cost: it is about $0.004 an answer now, still well under the first estimate. The agent takes no files and uses no tools, so there is nothing else to pay for.
+The surprise was the cost. I estimated about $0.009 an answer. The first real test run came in at $0.0021, because [prompt caching](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/prompt-caching) served 99% of the input tokens at a quarter of the price. Every question starts with the same pack, so almost all of it is cached. As the pack grew, so did the cost: it is about $0.006 an answer now, still under the first estimate. The agent takes no files and uses no tools, so there is nothing else to pay for.
 
-The trade-off is throughput. Cached tokens still count toward the deployment's tokens-per-minute quota, so at about 38,000 tokens a question, dev and prod (100,000 tokens a minute each) handle about 2 questions a minute. That is enough while traffic is light, and it is the first limit to raise as traffic grows. Full test runs, with every question back to back, hit that limit, so their slowest answers took close to 40 seconds.
+The trade-off is throughput. Cached tokens still count toward the deployment's tokens-per-minute quota, so at over 60,000 tokens a question, dev and prod (100,000 tokens a minute each) handle only 1 to 2 questions a minute. That is enough while traffic is light, and it is the first limit to raise as traffic grows. Full test runs, with every question back to back, hit that limit, so their slowest answers took close to 40 seconds.
 
 ## What does it cost to run?
 
-About 0.4 cents per answer, and nothing when nobody asks. Prices are US list prices as checked for this post; follow each link for the current figure.
+About 0.6 cents per answer, and nothing when nobody asks. Prices are US list prices as checked for this post; follow each link for the current figure.
 
 | Service | What it does here | Cost |
 |---|---|---|
-| [Azure OpenAI](https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/) gpt-4.1-mini | Writes the answers; also grades the test runs | About $0.004 an answer with caching; about $0.36 for a full test run, grading included |
+| [Azure OpenAI](https://azure.microsoft.com/en-us/pricing/details/cognitive-services/openai-service/) gpt-4.1-mini | Writes the answers; also grades the test runs | About $0.006 an answer with caching; about $0.53 for a full test run, grading included |
 | [Foundry Agent Service](https://learn.microsoft.com/azure/ai-foundry/agents/overview) | Holds the agent definition and its versions | No charge for prompt agents; you pay for the model tokens |
 | [Azure Functions, Flex Consumption](https://azure.microsoft.com/en-us/pricing/details/functions/) | The chat endpoint; capped at 2 instances | Free grant of 100,000 GB-seconds and 250,000 executions a month per subscription |
 | [Azure Storage tables](https://azure.microsoft.com/en-us/pricing/details/storage/tables/) | Spend and rate-limit counters | Cents a month |
@@ -71,7 +71,7 @@ About 0.4 cents per answer, and nothing when nobody asks. Prices are US list pri
 | [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) | Invisible bot check | Free |
 | [GitHub](https://github.com/pricing) | Code, tests, deploys, approvals | Free for a public repository |
 
-At about $0.004 an answer, the $0.25 daily cap allows about 60 answers a day. All of the test runs for this build, including the ones that tuned the grading, cost a few dollars in total.
+At about $0.006 an answer, the $0.25 daily cap allows about 40 answers a day. All of the test runs for this build, including the ones that tuned the grading, cost a few dollars in total.
 
 ## What stops a forgotten agent from running up a bill?
 
@@ -98,11 +98,11 @@ Text in and short text out, nothing else. I made this a requirement for every ag
 
 With a [fixed set of test questions](https://github.com/unowho13/applied-ai-agents/tree/main/agents/site-assistant/evals) that runs before every change, graded by a second model:
 
-- **38 real questions** about the calculators, prices and Insights, each with the facts a correct answer must contain.
+- **40 real questions** about the calculators, prices and Insights, each with the facts a correct answer must contain.
 - **Off-topic and hand-off questions** that must be declined or passed to a human.
-- **15 prompt-injection attempts** and **5 file requests,** which must all pass.
+- **16 prompt-injection attempts** and **5 file requests,** which must all pass.
 
-The first run scored 48 out of 52. After fixes, it scored 60 out of 62, before five file-request questions brought the set to 67. Scenario mode, where the chat on a calculator page sees the visitor's own numbers and explains calculator-computed alternatives, added 14 more, for 81. What the misses taught us was more useful than the score:
+The first run scored 48 out of 52. After fixes, it scored 60 out of 62, before five file-request questions brought the set to 67. Scenario mode, where the chat on a calculator page sees the visitor's own numbers and explains calculator-computed alternatives, added 14 more, which took the set past 80. What the misses taught us was more useful than the score:
 
 - **Instructions alone don't enforce a format.** A test asking for "plain text, not JSON" made the model drop its JSON format. A strict output schema fixed it for good.
 - **Prompt changes move failures around.** Hardening the prompt fixed one injection and exposed another. Deterministic code, such as the schema and the leak filter, is what removed them for good.
@@ -122,7 +122,7 @@ It depends on what the change can affect. Rerunning everything for a one-word la
 | Endpoint code | Limits, caps, request checks | Unit tests, a dev deploy and a manual question, plus a security review before prod |
 | Cloud setup | Permissions, allowed sites, sign-in | A full what-if preview before any change, a security review and a manual test |
 
-The first change after launch was renaming the chat header to "AI-Powered Site Assistant". It got the first row: a preview I checked against the dev agent, then a merge to prod. Writing the table down showed a gap: a new Insight changes what the agent knows, but nothing re-ran the test questions afterwards. Now they run automatically when the agent's instructions or settings change, and once a day when the site's content has changed. When that daily run passes, it requests a prod deploy, which waits for my approval, so prod never keeps answering from old content. A run costs about $0.36, and it fails if any safety question fails or the pass rate drops below the floor.
+The first change after launch was renaming the chat header to "AI-Powered Site Assistant". It got the first row: a preview I checked against the dev agent, then a merge to prod. Writing the table down showed a gap: a new Insight changes what the agent knows, but nothing re-ran the test questions afterwards. Now they run automatically when the agent's instructions or settings change, and once a day when the site's content has changed. When that daily run passes, it requests a prod deploy, which waits for my approval, so prod catches up with new content once I approve it. A run costs about $0.53, and it fails if any safety question fails or the pass rate drops below the floor.
 
 New test questions come from three places:
 
@@ -148,14 +148,7 @@ Models also retire, so the rules for replacing one are written down now:
 
 Because it had two environments from the start, and I should have used Bicep from the first resource. We began in the Azure portal. The portal reset a region, a storage account and an authentication setting while I changed an unrelated field, and catching that took more of my time than writing [Bicep](https://learn.microsoft.com/azure/azure-resource-manager/bicep/overview) took Claude. We switched halfway through dev. The same Bicep file now describes dev and prod, and the prod build created 23 resources in one approved run.
 
-The rule of thumb I now use: build with infrastructure as code if any of these are true:
-
-- There is more than one environment.
-- The resources will live more than about a month.
-- Someone else will review or rebuild them.
-- Permissions or secrets are involved.
-
-Use the portal only for a single resource or a throwaway test, and even then download the template it offers. AI changes the break-even point: the Bicep takes Claude about an hour, and my part is a one-time identity setup and reading each preview. The bigger benefits are not time. Any environment can be rebuilt, drift shows up in the preview, permission changes are reviewed in a pull request, and teardown is clean.
+The rule of thumb I now use for choosing code over the portal is in [the planning checklist](/insights/what-to-consider-before-building-an-ai-agent/#how-does-a-change-get-from-development-to-production). AI changes the break-even point: the Bicep takes Claude about an hour, and my part is a one-time identity setup and reading each preview. The bigger benefits are not time. Any environment can be rebuilt, drift shows up in the preview, permission changes are reviewed in a pull request, and teardown is clean.
 
 How it runs safely:
 
@@ -183,7 +176,7 @@ Both the kill switch and the rollback were rehearsed in dev before going live.
 
 ## What Azure behavior was different than expected?
 
-- **Owner is not enough to build agents.** Foundry needs a separate data role, Foundry User. The Foundry portal offers a one-click button to assign it.
+- **Owner is not enough to build agents.** Foundry needs a separate data role, Foundry User. The Foundry portal offers a one-click button to assign it. The full list of roles and installs is in [what you need to build AI agents at work](/insights/what-you-need-to-build-ai-agents-at-work/).
 - **The catalog shows models you can't deploy.** Zero quota looks the same as available until you try to deploy.
 - **The Functions host handles CORS itself on Flex Consumption,** and its allowed-origins list did not match a wildcard for preview sites. Only the exact preview address worked.
 - **Some resource names are global.** The first prod storage name was already taken by someone else somewhere in Azure, and so the deployment failed before creating anything.
@@ -201,27 +194,15 @@ The starter prompt is in the Applied AI Highlights box at the top of this page. 
 
 ### How much does a website AI assistant cost to run?
 
-This one costs about $0.004 an answer with gpt-4.1-mini, because prompt caching serves 99% of the site content at a quarter of the price. Hosting sits inside free allowances. Hard caps in code stop it at $0.25 a day and $10 a month for all agents, whatever the traffic.
+This one costs about $0.006 an answer with gpt-4.1-mini, because prompt caching serves 99% of the site content at a quarter of the price. Hosting sits inside free allowances. Hard caps in code stop it at $0.25 a day and $10 a month for all agents, whatever the traffic.
 
 ### Can you put a whole website in an AI agent's prompt?
 
-Yes, if the site is small. This one is about 38,000 tokens, and caching makes repeating it cheap. Set a token budget, and move to retrieval (searching an index for the relevant pages) when the content outgrows it.
-
-### Does an Azure budget stop an AI agent from spending?
-
-No. Azure budgets only send email. Hard limits have to come from your own code and settings: a daily and monthly spending cap that checks the real cost of each answer, rate limits, a low model quota and a shutoff if nobody checks in for a set number of days.
-
-### How many test questions does an AI agent need?
-
-Enough to cover each kind of question it will see. This agent started with 52 and now has 81: real questions with expected facts, off-topic requests, hand-offs, prompt injection, file requests and questions about a visitor's own calculator numbers. Grow the set from real visitor questions that it got wrong.
+Yes, if the site is small. This one is over 60,000 tokens, and caching makes repeating it cheap. Set a token budget, and move to retrieval (searching an index for the relevant pages) when the content outgrows it.
 
 ### Why couldn't I deploy the model I wanted in Microsoft Foundry?
 
 Usually because your subscription has no quota for it in that region. New pay-as-you-go subscriptions start with a small default set. Others need a quota request, and small requests are approved more readily. Start with a model you have quota for, and request the others in parallel.
-
-### Should an AI agent be built with infrastructure as code?
-
-Yes, whenever it has more than one environment, will live more than about a month, involves permissions or secrets, or someone else will review or rebuild it. With AI writing the templates, the extra effort is small, and you get rebuilds, reviewed permission changes and visible drift.
 
 ### When should you add test questions to an AI agent?
 
@@ -231,6 +212,6 @@ Whenever something new can go wrong. Turn every wrong answer found in real use i
 
 Not to see whether it is up. That check has a clear pass or fail, so automate it: a health check at the end of every deploy and on a schedule, with an alert when it fails. Keep people for judgment, such as whether answers read well and new features feel right, and for a periodic hands-on re-baseline, because what the AI builds can drift from what you meant.
 
-### How long will the next agent take?
+### How long does another agent take once the platform exists?
 
-My estimate is 45 to 60 minutes of my time, because the platform, pipeline, Bicep and test harness are already built. Most of that time goes to agreeing the agent's requirements and test questions, then approving its runs.
+My estimate for a similar public agent is 45 to 60 minutes of my time, because the pipeline, Bicep and test harness are already built. An internal agent that signs in as each user took about 6 hours, and rebuilding that one in Copilot Studio took about 3.

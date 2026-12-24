@@ -5,7 +5,7 @@ topic: Building with AI
 order: 2
 tldr: Claude built a production contact form for this site on Azure, with a CAPTCHA, rate limiting, a passwordless insert-only database login, a queue so no message is lost while the free database sleeps, dev and prod environments, a deploy approval gate and email alerts. It should cost $0 a month. It took about 4 hours 12 minutes of my time, and most of that was not coding: it was decisions, cloud setup, reviews and testing. About 90% of that time was one-time setup that a second form would not repeat.
 description: How an AI-built contact form on Azure Static Web Apps, Azure Functions and the Azure SQL free offer was planned, secured, tested and shipped for about $0 a month, with every service and its pricing, a time log, a reusable prompt and what changes at app scale.
-dateModified: 2026-12-21
+dateModified: 2026-12-24
 timeSpent: About 4 h 12 min of hands-on time over 3 days, about 90% of it one-time setup a second form would not repeat
 timeBasis: logged
 techStack: Claude Code, Azure Static Web Apps, Azure Functions (Flex Consumption), Azure SQL Database free offer, Azure Storage queues, Azure Key Vault, Application Insights, Azure Communication Services Email, Cloudflare Turnstile, GitHub Actions
@@ -107,9 +107,7 @@ A few things worked differently from what the documentation or the portal sugges
 
 ## What prompt can I reuse to build one?
 
-This is my original request, tightened with what it took to get to production. Paste it into Claude Code in a repository for a static site and adjust the names:
-
-> Add a secure contact form to my static site on Azure Static Web Apps. Fields: name, email, message only. Backend: an Azure Functions app on Flex Consumption and the Azure SQL Database free offer, set to auto-pause at the free limit. Requirements: managed identity for every connection, with an insert-only database role; no secrets in the repository; server-side validation and parameterized queries; Cloudflare Turnstile checked by the server; rate limiting; safe error messages; security headers; logs with no personal data; a queue so a sleeping or paused database never loses a submission; an email to me for each new message with no visitor data in it; a $5 budget alert plus a cost anomaly alert. Separate dev and prod environments, PR previews calling dev, and a GitHub environment approval before prod. Process: ask me your questions first, compare options with verified pricing, give me a threat model, test plan and build plan, then build in small steps I approve. I do every Azure, GitHub and Cloudflare step myself from your checklists. Never create paid resources, change permissions, merge or deploy without my explicit yes, and never ask me to paste a secret. Finish with a runbook covering architecture, access, costs, rollback and how to delete everything.
+The starter prompt is in the Applied AI Highlights box at the top of this page. Paste it into Claude Code in a repository for a static site and adjust the names. One rule is worth adding to it for any build with a backend: never create paid resources, change permissions, merge or deploy without my explicit yes, and never ask me to paste a secret.
 
 ## What changes when this is part of a real app or a CRM?
 
@@ -139,7 +137,7 @@ Even with all of that automated, I still test by hand every so often to re-basel
 
 ### How much of the time was one-time setup?
 
-About 90%. Of my roughly 4 hours 12 minutes, only about 23 minutes would repeat for a second form: reviewing a smaller pull request, running a database script on dev and prod, testing on a preview site and approving the release. Everything else, from the Azure resources and permissions to the deploy pipeline and cost alerts, is done once per app.
+About 90%. Of my roughly 4 hours 12 minutes, only about 25 minutes would repeat for a second form: reviewing a smaller pull request, running a database script on dev and prod, testing on a preview site and approving the release. Everything else, from the Azure resources and permissions to the deploy pipeline and cost alerts, is done once per app.
 
 ### Can an AI build a production-ready contact form?
 
@@ -159,7 +157,7 @@ Send it from the code that saves the submission. This site uses Azure Communicat
 
 ### Does a budget alert stop Azure spending?
 
-No. Azure budgets and cost anomaly alerts only send email; a pay-as-you-go subscription has no built-in spending stop. Hard limits come from instance caps, logging caps and spending caps in your own code. They make sure an unexpected charge is noticed within about a day, so it can be stopped and disputed early.
+No. Azure budgets and cost anomaly alerts only send email; a pay-as-you-go subscription has no built-in spending stop. Hard limits come from instance caps, logging caps and spending caps in your own code. The alerts make sure an unexpected charge is noticed within about a day, so it can be stopped and disputed early.
 
 ### Do you need dev and prod environments for something this small?
 

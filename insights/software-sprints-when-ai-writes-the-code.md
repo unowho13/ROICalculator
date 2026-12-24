@@ -22,7 +22,7 @@ Coding is also a smaller share of the work than most plans assume. In a [survey 
 
 My own builds point the same way. The [secure contact form](/insights/ai-built-secure-contact-form/#how-much-of-the-work-was-actually-coding) on this site took about 4 hours of my time and the [Copilot Studio procurement agent](/insights/permission-aware-ai-agent-copilot-studio-mcp/#where-did-the-time-go) about 3. AI wrote the code between my sessions. My hours went to decisions, setup, permissions, reviews and testing.
 
-The clearest example is [this site's AI assistant](/insights/ai-built-public-site-assistant-agent/). It went from planning to live in four days with about 5 hours of my time. That covered separate development and production environments, spending caps in code, input and output boundaries, and 81 test questions. These were one-person builds, not team projects, but they show how much finished work, not just code, now fits in a few days.
+The clearest example is [this site's AI assistant](/insights/ai-built-public-site-assistant-agent/). It went from planning to live in four days with about 5 hours of my time. That covered separate development and production environments, spending caps in code, input and output boundaries, and 67 test questions. These were one-person builds, not team projects, but they show how much finished work, not just code, now fits in a few days.
 
 ## What has to be in place before a sprint can move this fast?
 

@@ -30,7 +30,7 @@ The code is public on GitHub in [applied-ai-agents](https://github.com/unowho13/
 
 ## Why move the tools into an MCP server?
 
-So the agent's core stops belonging to one platform. The Azure version had 12 read-only tools inside its own code. Rebuilding them as Copilot Studio actions would have meant two copies of every query to keep in sync, and a third copy for the next cloud.
+So the agent's core stops belonging to one platform. The Azure version had 14 read-only tools inside its own code. Rebuilding them as Copilot Studio actions would have meant two copies of every query to keep in sync, and a third copy for the next cloud.
 
 Instead, the tools moved into one small server that speaks the [Model Context Protocol](https://modelcontextprotocol.io/), the open standard that Copilot Studio, Microsoft Foundry, Amazon Bedrock AgentCore and others can call. The server:
 
