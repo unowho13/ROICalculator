@@ -137,6 +137,8 @@ Pick one small application with one job and users who want it. Get the access so
 
 Projects should get shorter this way. Not because people test less, but because the first version reaches users in days, and what they learn shapes the next one.
 
+This is my opinion, and I'm happy to discuss it. If you see it differently, [tell me why](/contact.html).
+
 ## Frequently asked questions
 
 ### How much of a sprint should be spent on coding when using AI?
