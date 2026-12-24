@@ -46,7 +46,7 @@ Very little of my time. I logged my active time in every session: about 5 hours 
 | Prod and go-live | ~44 min | Prod bootstrap, approved the Bicep runs and the deploy, Turnstile for prod, went live |
 | **Total** | **~5 h 2 min** | |
 
-About 80% of that was one-time platform setup: Foundry projects, the Functions apps, identities, the pipeline, Bicep and the test harness. The table stops at go-live. Scenario mode, added right after and described below, took about another 1 h 22 min. My estimate for another small public agent on this platform is 45 to 60 minutes of my time. An agent that needs a new kind of sign-in takes longer: the [internal agent in Teams](/insights/permission-aware-internal-ai-agent-teams/) took about 6 hours, mostly identity setup.
+About 80% of that was one-time platform setup: Foundry projects, the Functions apps, identities, the pipeline, Bicep and the test harness. The table stops at go-live. Scenario mode, added right after and described below, took about another 1 h 22 min. My estimate for another small public agent on this platform is 45 to 60 minutes of my time. An agent that needs a new kind of sign-in takes longer: the [internal agent in Teams](/insights/permission-aware-internal-ai-agent-teams/) took about 6 hours, mostly identity setup. A company should plan for far more: [why the Project Cost Calculator starts at 80 hours](/project.html#faq) comes down mostly to thorough testing and sign-off by several stakeholders.
 
 ## Why does the whole site fit in the prompt?
 
