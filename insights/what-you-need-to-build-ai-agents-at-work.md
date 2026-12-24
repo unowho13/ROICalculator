@@ -5,7 +5,7 @@ topic: Working with AI agents
 order: 4
 tldr: Building an internal AI agent touches four admin worlds at once (your PC, Azure, Microsoft 365 and Entra ID, and Power Platform) plus GitHub, and a locked-down company laptop or a missing role can stop the work for days. This is the running list of every install, role, license and network opening my agent builds actually needed, written for someone doing the same inside a company, with the least you can ask for and what to do when the answer is no.
 description: A running checklist of what a person needs to build internal AI agents at a company: workstation installs (Python, Git, Azure CLI, sqlcmd, PowerShell 7 and PnP.PowerShell), Azure roles, Microsoft Entra ID and Microsoft 365 admin roles, Power Platform and Copilot Studio licenses and roles, GitHub settings, network openings and test accounts, with least-privilege requests and workarounds when a company device blocks them.
-dateModified: 2026-12-23
+dateModified: 2026-12-24
 timeSpent: Reference list, collected across five builds; read in 10 minutes, but asking IT for these can take days
 timeBasis: estimate
 techStack: Windows PC with PowerShell, Python, Git, Azure CLI, sqlcmd, PnP.PowerShell, Azure Cloud Shell, Azure (Functions, SQL, Foundry, Bot Service, Key Vault), Microsoft Entra ID, Microsoft 365 (Teams, SharePoint), Power Platform and Copilot Studio, GitHub Actions with OIDC
@@ -108,7 +108,7 @@ The one thing that usually can't be pushed off your PC is signing in as a test u
 - **Send one request with everything in it,** grouped by team, with the least privilege, the scope (one resource group, one site, one environment) and how long you need it. Piecemeal tickets each wait in a different queue.
 - **Say what you won't do.** For example: no secrets in code, deploys need approval, budgets and kill switches are in place, and test users get removed afterward. My [environment hardening](/insights/hardening-cloud-environment-for-ai/) list is a good starting point.
 - **Offer time-limited access.** A role through Privileged Identity Management for the build week is easier to approve than a permanent one.
-- **Plan the calendar.** Waiting for access is a real cost of an internal agent, and it belongs in the [project estimate](/project.html), not the surprises section.
+- **Plan the calendar.** Waiting for access is a real cost of an internal agent, and it belongs in the [project estimate](/project.html), not the surprises section. It should also be settled before the first sprint: once AI writes the code, [access and testing set the pace](/insights/software-sprints-when-ai-writes-the-code/).
 
 ## Frequently asked questions
 
