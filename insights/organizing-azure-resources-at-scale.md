@@ -5,7 +5,7 @@ topic: Building with AI
 order: 3
 tldr: Building one feature at a time with AI tends to leave Azure resources named after whatever task was in progress. That is fine for one person and a few features, but a company or platform should decide the layout first. The recommended shape is one subscription per workload per environment, one resource group per set of resources that are deployed and deleted together, a fixed naming pattern from the Microsoft Cloud Adoption Framework, required tags, and access and budgets set at the group or subscription level instead of resource by resource.
 description: How a company should organize Azure resources before building AI workloads at scale: subscriptions vs resource groups, Cloud Adoption Framework naming, tags, security boundaries and cost controls, compared with the module-by-module approach.
-dateModified: 2026-12-10
+dateModified: 2026-12-24
 timeSpent: About 1 hour to agree the layout before the first resource exists
 timeBasis: estimate
 techStack: Azure management groups, Azure subscriptions, Azure resource groups, Cloud Adoption Framework naming, Azure Policy, Azure RBAC, Azure Cost Management, Bicep or Terraform, CLAUDE.md
@@ -87,7 +87,7 @@ Set access where the lifecycle boundary already is:
 - **One managed identity per app per environment.** The dev API's [managed identity](https://learn.microsoft.com/entra/identity/managed-identities-azure-resources/overview) has no rights in prod. No connection strings or passwords.
 - **One Key Vault per workload per environment,** so a dev secret can never be read by prod code, or the reverse.
 - **Just-in-time access to prod.** Use [Privileged Identity Management](https://learn.microsoft.com/entra/id-governance/privileged-identity-management/pim-configure) so admin rights on production are requested and expire.
-- **Guardrails above the workload.** Policies on the management group for allowed regions and SKUs, and [resource locks](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources) on production groups so a cleanup script cannot delete them.
+- **Guardrails above the workload.** Policies on the management group for allowed regions and SKUs, and [resource locks](https://learn.microsoft.com/azure/azure-resource-manager/management/lock-resources) on production groups so a cleanup script cannot delete them. [Hardening a cloud environment](/insights/hardening-cloud-environment-for-ai/) shows region and resource-type policies applied to a real subscription.
 
 ## How do you keep costs visible and capped?
 
@@ -99,7 +99,7 @@ Set access where the lifecycle boundary already is:
 
 ## When is the module-by-module approach good enough?
 
-When one person owns everything, there are only a few workloads, nothing is regulated and the bill is small. It gets things live fastest, and each feature can be costed and deleted on its own. This site still has a dev and prod copy of each feature and costs close to $0 a month in Azure, so the approach is not careless. It is just organized by feature instead of by plan. The site's AI agents, started after this post was written, follow the layout and naming pattern above and reuse shared logging where they can.
+When one person owns everything, there are only a few workloads, nothing is regulated and the bill is small. It gets things live fastest, and each feature can be costed and deleted on its own. This site still has a dev and prod copy of each feature and costs close to $0 a month in Azure, so the approach is not careless. It is just organized by feature instead of by plan. The site's AI agents, started after this post was written, follow the naming pattern and the one-group-per-environment rule above. They still share one subscription, which is a fair trade for one owner at this size.
 
 The signals that it is time to plan the layout: a second person needs access, a second workload wants to share a database or logging, costs need to be split by department or customer, someone asks for an audit, or there are more resource groups than anyone can explain from memory.
 
@@ -130,10 +130,6 @@ Most resources cannot be renamed. The usual path is to create a new resource wit
 ### Do resource group tags apply to the resources inside it?
 
 Not by default. Use an Azure Policy that inherits tags from the resource group, or turn on Cost Management tag inheritance for cost reports only.
-
-### Does an Azure budget stop spending when it is reached?
-
-No. Budgets only send alerts, though an alert can trigger your own shutdown automation through an action group. Hard limits have to come from quotas, caps such as a Log Analytics daily cap, or limits in the application code.
 
 ### What naming convention does Microsoft recommend?
 

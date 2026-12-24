@@ -3,9 +3,9 @@ title: Hardening a cloud environment before building AI agents: a 54-minute audi
 slug: hardening-cloud-environment-for-ai
 topic: Building with AI
 order: 5
-tldr: Before building my second AI agent I had Claude audit my Azure subscription, Microsoft 365 tenant, domain and GitHub repositories, read-only, then fixed what it found. Every deploy identity was already scoped correctly, but nine gaps remained, from a domain anyone could send email as to no subscription-wide budget and no emergency admin account. All the controls were free, and the only purchase was two hardware security keys; the honest limit is that budgets and policies stop mistakes, while only strong sign-in protects the bill from someone signed in as you.
+tldr: Before building an internal AI agent I had Claude audit my Azure subscription, Microsoft 365 tenant, domain and GitHub repositories, read-only, then fixed what it found. Every deploy identity was already scoped correctly, but nine gaps remained, from a domain anyone could send email as to no subscription-wide budget and no emergency admin account. All the controls were free, and the only purchase was two hardware security keys; the honest limit is that budgets and policies stop mistakes, while only strong sign-in protects the bill from someone signed in as you.
 description: How to harden an Azure subscription, Microsoft 365 tenant, domain and GitHub before building AI agents: the read-only audit, the nine gaps found, free fixes (Azure Policy, budgets, app consent, SPF/DMARC/null MX, rulesets, passkeys, break-glass account) and what each one does and does not protect against.
-dateModified: 2026-12-21
+dateModified: 2026-12-24
 timeSpent: About 54 minutes of my time, plus about 15 minutes for the emergency admin account once the security keys arrive
 timeBasis: logged
 techStack: Claude Code, Azure Cloud Shell, Azure CLI, Microsoft Graph, Bicep, Azure Policy, Azure Cost Management budgets, Microsoft Entra ID (security defaults, passkeys), Cloudflare DNS, GitHub rulesets, Dependabot, FIDO2 security keys
@@ -20,7 +20,7 @@ AI agents run on pay-as-you-go cloud services, and that changes what an account 
 
 My environment is a demo: no customer data, no real mailboxes. So privacy was not the concern. The two risks I cared about were **a runaway bill** and **someone acting as me**. Every check below maps to one of them.
 
-This website's public agent, [the site assistant](/insights/ai-built-public-site-assistant-agent/), already had its own caps: a low model quota, a daily spending limit in code and a kill switch. Those protect one agent. This audit was about the environment every future agent will live in, before the internal procurement agent adds test users to the tenant.
+This website's public agent, [the site assistant](/insights/ai-built-public-site-assistant-agent/), already had its own caps: a low model quota, a daily spending limit in code and a kill switch. Those protect one agent. This audit was about the environment every future agent will live in, before the [internal procurement agent](/insights/permission-aware-internal-ai-agent-teams/) added test users to the tenant.
 
 The hardened environment has four parts: sign-in to the Microsoft 365 tenant, guardrails on the Azure subscription, protected code on GitHub, and a domain that cannot be used to send email. Each fix protects against a runaway bill, someone acting as me, or both, and the bottom of the diagram is honest about what none of them can stop.
 
@@ -43,7 +43,7 @@ Nine gaps, in a setup that had been built carefully:
 |---|---|---|---|
 | Bill | Budgets covered only the three resource groups that existed, so anything created elsewhere triggered no alert | A subscription-wide monthly budget with alerts at 50% and 100% actual and 100% forecast | Free |
 | Bill | No policy limiting where or what could be created | Azure Policy allowing only the three regions in use, and blocking virtual machines, Kubernetes, container instances, Batch, Databricks, firewalls and other big-ticket types | Free |
-| Bill | A Microsoft 365 license was a trial that would turn into a paid subscription | Checked the renewal terms and kept it on purpose for a planned Copilot Studio agent | Known cost |
+| Bill | A Microsoft 365 license was a trial that would turn into a paid subscription | Checked the renewal terms and kept it on purpose for the [Copilot Studio agent](/insights/permission-aware-ai-agent-copilot-studio-mcp/) | Known cost |
 | Acting as me | The domain had no SPF, DKIM, DMARC or MX records, so anyone could send email that claimed to come from it | Records that say the domain sends no email at all | Free |
 | Acting as me | Users could consent to apps, register apps, create tenants and security groups, and anyone could invite guests | All turned off before any test users exist | Free |
 | Acting as me | One Global Administrator, and no way back in if that account's sign-in methods were lost | A passkey on my account, and an emergency access account on a hardware key | About $60 |
@@ -91,7 +91,7 @@ My time went on running the script twice, clicking through about a dozen portal 
 - Wrote and compiled the Bicep for the budget and policies, checked the policy definition IDs against Microsoft's published list, and opened the pull request
 - Wrote step-by-step portal instructions for everything else, then answered questions while I worked through them
 - Caught that requiring pull requests on the website repository would silently break the weekly data jobs
-- Identified the unknown app from one command's output, and worked out the right licenses for the next two agents
+- Identified the unknown app from one command's output, and worked out the right licenses for the two internal procurement agents
 - Re-ran the audit with me and confirmed every fix except the one waiting on the hardware keys
 
 None of this was new security thinking. Least privilege, multifactor sign-in, emergency accounts and anti-spoofing records have been standard advice for years. What AI changed was the time: a full audit with evidence, costs and the fixes applied in under an hour of my attention.

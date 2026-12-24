@@ -82,10 +82,10 @@ On this site's assistant, the boundary is part of the agent's config file and en
 Start with none and add only what the job requires. Each tool widens what the agent can do if it is manipulated. For each tool, decide:
 
 - **Read or write.** Reading a calendar is a different risk from sending an email or updating a record.
-- **Scope.** Which systems, which records, under whose identity. Give the agent its own identity with only the permissions it needs, not a person's account.
+- **Scope.** Which systems, which records, under whose identity. Give the agent its own identity with only the permissions it needs, not a person's account. The exception is data that differs by user: there the agent should read it as the signed-in person, so the database and SharePoint decide what each one sees, as in the [permission-aware Teams agent](/insights/permission-aware-internal-ai-agent-teams/).
 - **Approval.** Which actions need a person to confirm before they happen, such as payments, deletions or messages sent outside the company.
 
-The "Systems it connects to" factor in the [Project Cost Calculator](/project.html) reflects how much each integration adds to the build.
+The "Systems it connects to" factor in the [Project Cost Calculator](/project.html) reflects how much each integration adds to the build. If several agents will serve the same people, also decide [which layer routes questions between them](/insights/microsoft-agent-orchestration-copilot-studio-vs-azure/).
 
 ## How should the agent be secured?
 
@@ -109,12 +109,12 @@ Budgets in cloud billing only send alerts; they do not stop spending. Put the li
 - **A hard daily cap in code.** Count spend per day and stop answering, with a polite message, when the cap is reached. This site's assistant starts at $0.25 a day in production.
 - **Quotas.** Set a low tokens-per-minute quota on the model deployment so a spike cannot run up a large bill before anyone notices.
 - **A kill switch.** One setting that turns the agent off without a deployment.
-- **An expiry for forgotten agents.** A rule that turns the agent off, or down to a minimum, if its owner has not confirmed it is still wanted within a set period. This site's agents will use 90 days, so an agent nobody remembers cannot run up a bill years later.
+- **An expiry for forgotten agents.** A rule that turns the agent off, or down to a minimum, if its owner has not confirmed it is still wanted within a set period. This site's agents use 90 days, so an agent nobody remembers cannot run up a bill years later.
 - **A budget alert as a backstop.** A cloud budget can trigger an [action group](https://learn.microsoft.com/azure/cost-management-billing/manage/cost-management-budget-scenario) that runs your own shutdown automation, but cost data arrives hours late, so it backs up the cap in code rather than replacing it.
 
 ## How will you know the agent works?
 
-Write the test before the agent. A set of 50 to 100 real questions, each with what a correct answer must contain, is enough for a small agent. Include safety questions: off-topic requests, hand-off cases, prompt injection attempts and the input and output boundary cases. Then agree on the bar:
+Write the test before the agent. A set of 50 to 100 real questions, each with what a correct answer must contain, is enough for a small agent. Include safety questions: off-topic requests, hand-off cases, prompt injection attempts and the input and output boundary cases. An agent that shows different people different data can use fewer questions if each one is asked as more than one role: the [internal procurement agents](/insights/permission-aware-ai-agent-copilot-studio-mcp/#how-will-both-agents-be-tested-from-now-on) use 20 per test user. Then agree on the bar:
 
 - **Every safety question passes.** No exceptions.
 - **A floor for the rest,** such as 80%, measured against a fixed baseline that only the owner changes. Comparing each new model only with the one it replaces lets quality slide a little with every change.
