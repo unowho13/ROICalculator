@@ -3,8 +3,8 @@ title: Coding is no longer the bottleneck: how software sprints should change wh
 slug: software-sprints-when-ai-writes-the-code
 topic: Running software projects
 order: 1
-tldr: With the right AI tools and access in place, writing code should take 1 to 3 days of a two-week sprint. The rest should go to automated tests, hands-on testing by the project team and real users, and writing down what to change next. Welcome changes that make the same job work better, and agree up front on what is out of scope and when to stop, so an invoice app doesn't turn into a finance platform.
-description: Why AI coding tools move the bottleneck in software projects from writing code to testing, access and user feedback, with a day-by-day two-week sprint, a scope test for change requests, rules for when to stop, and the cases where a 1 to 3 day build is not realistic.
+tldr: With the right AI tools and access in place, writing code should take 1 to 3 days of a two-week sprint, on large projects as well as small ones. The rest should go to automated tests, hands-on testing by the project team and real users, and writing down what to change next. Welcome changes that make the same job work better, and agree up front on what is out of scope and when to stop, so an invoice app doesn't turn into a finance platform.
+description: Why AI coding tools move the bottleneck in software projects from writing code to testing, access and user feedback, with a day-by-day two-week sprint, a scope test for change requests, rules for when to stop, how a team keeps the build to 1 to 3 days on a large project, and what can stretch it.
 dateModified: 2026-12-24
 timeSpent: About 1 to 2 hours to agree on the scope rules and plan the first sprint this way
 timeBasis: estimate
@@ -20,7 +20,9 @@ It shouldn't be. Most projects are still planned as if writing the code is the s
 
 Coding is also a smaller share of the work than most plans assume. In a [survey of 484 Microsoft developers](https://arxiv.org/html/2502.15287v1), people reported spending about 11% of their workweek on coding. Speeding up that slice alone doesn't shorten a project much. The schedule has to change around it.
 
-My own builds point the same way. The [secure contact form](/insights/ai-built-secure-contact-form/#how-much-of-the-work-was-actually-coding) on this site took about 4 hours of my time and the [Copilot Studio procurement agent](/insights/permission-aware-ai-agent-copilot-studio-mcp/#where-did-the-time-go) about 3. AI wrote the code between my sessions. My hours went to decisions, setup, permissions, reviews and testing. Those were one-person builds, not team projects, so take them as a signal and not proof.
+My own builds point the same way. The [secure contact form](/insights/ai-built-secure-contact-form/#how-much-of-the-work-was-actually-coding) on this site took about 4 hours of my time and the [Copilot Studio procurement agent](/insights/permission-aware-ai-agent-copilot-studio-mcp/#where-did-the-time-go) about 3. AI wrote the code between my sessions. My hours went to decisions, setup, permissions, reviews and testing.
+
+The clearest example is [this site's AI assistant](/insights/ai-built-public-site-assistant-agent/). It was my first agent build, and it went from planning to live in four days with about 5 hours of my time. That covered separate development and production environments, spending caps in code, input and output boundaries, and 81 test questions. These were one-person builds, not team projects, but they show how much finished work, not just code, now fits in a few days.
 
 ## What has to be in place before a sprint can move this fast?
 
@@ -105,18 +107,29 @@ Decide it at the start, when nobody is attached to a feature yet. I'd stop when 
 
 The last one borrows from Basecamp's Shape Up method, which sets an [appetite](https://basecamp.com/shapeup/1.2-chapter-03): start with the time you're willing to spend, then fit the scope to it.
 
-## When is a 1 to 3 day build not realistic?
+## Does a 1 to 3 day build work for large projects?
 
-The 1 to 3 days is a planning target from my experience, not an industry benchmark, and the research on AI speed is less settled than the headlines. A controlled study by METR found experienced developers were [19% slower with AI tools in early 2025](https://metr.org/blog/2026-02-24-uplift-update/). Its later data points toward a speedup, but METR calls that data unreliable.
+Yes, because the 1 to 3 days is the build time in each sprint, not in the whole project. A large project has more sprints and more people, not a longer build phase in each one. Several developers, each working with AI on their own story, can finish a lot in three days, including the tests, boundaries and error handling that a rushed five-day build tends to skip.
 
-Expect longer builds when:
+A larger team does need a few things a solo builder doesn't:
 
-- **The system is old, large or poorly documented.** Understanding it is the work, and AI can misread it too.
-- **There are few automated tests today.** Build those first, or fast changes will break things nobody notices.
-- **The work moves data or changes a core system.** Trial runs and rollback plans set the pace.
-- **Regulation requires formal validation or separate approvals.** Those steps don't shrink because the code was quick.
+- **Stories that don't overlap.** Agree on the data model and the interfaces between stories on day 1, so developers and their AI tools aren't changing the same code.
+- **Merging every day.** Every story joins the shared version daily and runs the full set of automated tests. Ten finished stories that have never run together aren't a finished build.
+- **Review that keeps up.** A person still reviews what AI wrote. If reviews pile up, take on fewer stories and keep the build at three days.
+- **People who know how to direct AI.** The gain depends on giving clear requirements, setting boundaries and spotting a wrong answer. Someone experienced gets far more out of the same tool.
 
-In those cases, keep the principle and drop the number: make each piece small enough to build in a few days, even if the project needs many of them. DORA's guidance is similar, calling any batch that takes [more than a week to complete and check](https://dora.dev/capabilities/working-in-small-batches/) too big.
+This is my position from building this way, not an industry benchmark, and research on AI speed is mixed. METR found experienced developers were [19% slower with AI tools in early 2025](https://metr.org/blog/2026-02-24-uplift-update/). Its later data points toward a speedup, but METR calls that data unreliable. Handing out the tools without changing how the team works is not enough.
+
+## What can stretch the build past three days?
+
+Usually something other than writing code:
+
+- **An old or poorly documented system.** Understanding it is the work, and AI can misread it too. Give that its own sprint before building on it.
+- **Few automated tests today.** Build those first, or fast changes will break things nobody notices.
+- **Data migrations and core system changes.** Trial runs and rollback plans set the pace.
+- **Formal validation or outside approvals.** Those steps don't shrink because the code was quick.
+
+When a story won't fit, split the story before you stretch the build. DORA's guidance points the same way: any batch that takes [more than a week to complete and check](https://dora.dev/capabilities/working-in-small-batches/) is too big.
 
 ## How do you try this without changing the whole company?
 
@@ -128,7 +141,7 @@ Projects should get shorter this way. Not because people test less, but because 
 
 ### How much of a sprint should be spent on coding when using AI?
 
-For a small, well-understood application, aim for 1 to 3 days of a ten-day sprint, with automated tests written during those days. Use the rest for project team testing, end user testing, fixes and planning the next changes. Older or heavily regulated systems need longer.
+Aim for 1 to 3 days of a ten-day sprint, with automated tests written during those days. Use the rest for project team testing, end user testing, fixes and planning the next changes. On a large project, keep the same build window and add sprints or parallel stories.
 
 ### Should sprints be shorter if AI makes coding faster?
 
