@@ -8,7 +8,7 @@ const require = createRequire(import.meta.url);
 let chromium;
 try { ({ chromium } = require("playwright")); } catch { console.error("Playwright isn't installed. Install it (npm i -g playwright && npx playwright install chromium) and run again."); process.exit(2); }
 
-const page = "file://" + path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site/index.html");
+const page = "file://" + path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../site/tools/ai-agent-roi-calculator/index.html");
 const browser = await chromium.launch();
 const ctx = await browser.newContext();
 const pg = await ctx.newPage();

@@ -40,7 +40,7 @@
   panel.id = "aa-panel"; panel.hidden = true; panel.setAttribute("aria-label", "AI-Powered Site Assistant");
   panel.innerHTML = `<div id="aa-head"><span>AI-Powered Site Assistant</span><button id="aa-close" type="button" aria-label="Close">×</button></div>
 <div id="aa-log" aria-live="polite"></div>
-<p class="aa-note">You're chatting with an AI. Answers come only from this site's content, can be wrong, and are planning estimates, not advice. We log usage (tokens, cost, topic), never your question. Text only: no files. Please don't enter personal information.<span id="aa-ctx-note" hidden> Your calculator numbers are sent with each question and not stored.</span> <a href="/#about">Privacy</a></p>
+<p class="aa-note">You're chatting with an AI. Answers come only from this site's content, can be wrong, and are planning estimates, not advice. We log usage (tokens, cost, topic), never your question. Text only: no files. Please don't enter personal information.<span id="aa-ctx-note" hidden> Your calculator numbers are sent with each question and not stored.</span> <a href="/tools/ai-agent-roi-calculator/#about">Privacy</a></p>
 <form id="aa-form"><label for="aa-in" class="visually-hidden" style="position:absolute;left:-9999px">Your question</label>
 <textarea id="aa-in" maxlength="${MAX}" placeholder="Ask about the calculators, prices or Insights"></textarea>
 <button id="aa-send" type="submit">Send</button></form><div id="aa-ts"></div>`;
@@ -50,9 +50,9 @@
   // Scenario mode (v2): calculator pages expose window.aacContext(), the visitor's current numbers and what-if
   // alternatives computed by the page. Only numbers and fixed ids are sent; the endpoint refuses anything else.
   const ctx = () => { try { return typeof window.aacContext === "function" ? window.aacContext() : null; } catch (e) { return null; } };
-  const ROI = location.pathname === "/" || /\/index\.html$/.test(location.pathname);
-  const HELP = typeof window.aacContext !== "function" && !ROI && !/\/project\.html$/.test(location.pathname) ? null
-    : /\/project\.html$/.test(location.pathname)
+  const ROI = location.pathname.startsWith("/tools/ai-agent-roi-calculator"), COST = location.pathname.startsWith("/tools/ai-project-cost-calculator");
+  const HELP = typeof window.aacContext !== "function" && !ROI && !COST ? null
+    : COST
       ? { intro: "I can see your estimate on this page. Ask about your build cost, team or how to finish sooner.", ph: "Ask about your estimate" }
       : { intro: "I can see your numbers on this page. Ask about your ROI, a cheaper model or platform, or how to cut costs.", ph: "Ask about your results, models or costs" };
   if (HELP) { $("aa-in").placeholder = HELP.ph; $("aa-ctx-note").hidden = false; }
@@ -130,6 +130,8 @@
   }
   btn.addEventListener("click", () => toggle(panel.hidden));
   $("aa-close").addEventListener("click", () => toggle(false));
+  // "Ask this site's agent" buttons on the home page stay hidden until the assistant is ready.
+  document.querySelectorAll("[data-ask]").forEach(b => { b.classList.add("on"); b.addEventListener("click", () => toggle(true)); });
   panel.addEventListener("keydown", e => { if (e.key === "Escape") toggle(false); });
   $("aa-in").addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey) { e.preventDefault(); $("aa-form").requestSubmit(); } });
 

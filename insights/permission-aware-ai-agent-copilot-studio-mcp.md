@@ -8,6 +8,7 @@ description: How a permission-aware internal AI agent was rebuilt in Microsoft C
 dateModified: 2026-12-24
 timeSpent: About 3 hours of hands-on build time over 3 days, mostly Copilot Studio and connector setup, plus about 3 hours of automated test runs and speed troubleshooting
 timeBasis: estimate
+platforms: Azure, Copilot Studio, Claude Code
 techStack: Claude Code, Microsoft Copilot Studio (standard harness), Claude Opus 4.8 in Copilot Studio, Model Context Protocol (MCP), Power Platform custom connector with Microsoft Entra ID on-behalf-of sign-in, Azure Functions (Flex Consumption), Azure SQL Database (row-level security), SharePoint Online through Microsoft Graph (Sites.Selected), Copilot Studio SharePoint knowledge, Microsoft Teams, Bicep, GitHub Actions with OIDC, a platform-neutral Python eval harness
 runningCost: $0 per answer for people with a Microsoft 365 Copilot license using it as themselves; an unlicensed user would use Copilot Credits per answer and per tool call, and pay-as-you-go billing is switched off. The tools server costs pennies a month with a $5 budget alert. Building it used about $2 of a $20 Claude Pro month (3 days, prorated)
 skillLevel: Intermediate: comfortable in Copilot Studio and the Power Platform admin center, and able to follow Cloud Shell commands

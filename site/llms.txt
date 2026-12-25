@@ -1,22 +1,32 @@
-# AI Agent ROI Calculator
+# Applied AI Center
 
-> Free, vendor-neutral web calculators for estimating what a custom AI agent costs to build and run, and whether it pays back, before the project starts. Built and maintained by Joel Hill. No sign-in; everything runs in the browser.
+> How to build, secure and cost AI agents: practical guides, free vendor-neutral calculators and working agents published with their test results, running costs and code. Written and maintained by Joel Hill, Principal AI Architect. An independent learning site, not a company.
 
-The tools are for custom agents (for example a support agent, invoice processor or voice receptionist), not company-wide AI seat rollouts. Model prices are checked weekly against vendor pricing pages and the date of the last check is shown on the page. Estimates are planning figures: enterprise, government and nonprofit discounts, and committed-use pricing, are not included.
+## About
+
+- [About Joel Hill](https://applied-ai-center.com/about/): AI strategy, governance, cost and enterprise architecture; background and focus areas.
+- [Contact](https://applied-ai-center.com/contact.html): executive, advisory and board inquiries, and questions about the site.
+
+## Working examples
+
+- [Working examples](https://applied-ai-center.com/#examples): Procurement Q&A in Microsoft Teams on Azure and Microsoft Foundry, the same agent in Copilot Studio, this site's assistant on Microsoft Foundry, and a version of it on Amazon Bedrock.
+- [Code for the agents](https://github.com/unowho13/applied-ai-agents): agents, infrastructure as code and test sets.
 
 ## Calculators
 
-- [AI Agent ROI Calculator](https://applied-ai-center.com/): pick what the agent produces (Q&A, answers from documents, multi-step tool use, file generation, document extraction, image generation, real-time voice, coding tasks), a platform (Microsoft Foundry, Copilot Studio, GitHub Copilot, Claude API, Gemini API / Vertex AI, AWS Bedrock, OpenAI API) and a model. It returns monthly AI cost, value from time saved or cost per outcome, ROI, payback, and comparisons with other models and platforms. Model capability is compared using public benchmarks from Epoch AI and LMArena.
-- [AI Project Cost Calculator](https://applied-ai-center.com/project.html): choose a build type and effort factors, add team roles and rates, and get suggested build hours, cost and duration. The build cost can be sent into the ROI calculator.
+Free, no sign-in; everything runs in the browser. For custom agents, not company-wide AI seat rollouts. Model prices are checked weekly against vendor pricing pages and the date of the last check is shown. Estimates are planning figures: enterprise, government and nonprofit discounts, and committed-use pricing, are not included.
+
+- [AI Agent ROI Calculator](https://applied-ai-center.com/tools/ai-agent-roi-calculator/): pick what the agent produces (Q&A, answers from documents, multi-step tool use, file generation, document extraction, image generation, real-time voice, coding tasks), a platform (Microsoft Foundry, Copilot Studio, GitHub Copilot, Claude API, Gemini API / Vertex AI, AWS Bedrock, OpenAI API) and a model. It returns monthly AI cost, value from time saved or cost per outcome, ROI, payback, and comparisons with other models and platforms. Model capability is compared using public benchmarks from Epoch AI and LMArena.
+- [AI Project Cost Calculator](https://applied-ai-center.com/tools/ai-project-cost-calculator/): choose a build type and effort factors, add team roles and rates, and get suggested build hours, cost and duration. The build cost can be sent into the ROI calculator.
 
 ## Frequently asked questions
 
-- [AI Agent ROI Calculator FAQ](https://applied-ai-center.com/#faq): how AI agent ROI is calculated, which costs to include, estimating business value and time savings, payback, ROI vs total cost of ownership, how model and platform prices affect ROI, and how accurate the estimates are.
-- [AI Project Cost Calculator FAQ](https://applied-ai-center.com/project.html#faq): what it costs and how long it takes to build an AI agent, the factors that drive effort, roles, project phases, low-code vs custom development, and how accurate early estimates are.
+- [AI Agent ROI Calculator FAQ](https://applied-ai-center.com/tools/ai-agent-roi-calculator/#faq): how AI agent ROI is calculated, which costs to include, estimating business value and time savings, payback, ROI vs total cost of ownership, how model and platform prices affect ROI, and how accurate the estimates are.
+- [AI Project Cost Calculator FAQ](https://applied-ai-center.com/tools/ai-project-cost-calculator/#faq): what it costs and how long it takes to build an AI agent, the factors that drive effort, roles, project phases, low-code vs custom development, and how accurate early estimates are.
 
 ## Insights
 
-- [Insights index](https://applied-ai-center.com/insights/): Practical write-ups on building, costing and running AI agents and AI-built tools, from the builder of the AI Agent ROI Calculator.
+- [Insights index](https://applied-ai-center.com/insights/): First-hand write-ups on building, securing, costing and running AI agents, with test results and real costs.
 - [Building a website with Claude: every tool, what it costs, and the setup decisions](https://applied-ai-center.com/insights/building-a-website-with-claude/): I built applied-ai-center.com with Claude, which wrote the pages, calculator logic, tests and automation while I made the decisions and checked each step. Building it used about $2 of a $20-a-month Claude Pro subscription (prorated for the 3 days it took), and it costs about $10 a month to run: a Microsoft 365 Business Basic license ($7 to $8.40 a month) needed to set up Azure, an $11.17-a-year domain and about 10 cents of API usage per change. Hosting, SSL, source control, automation and analytics all run on free tiers.
 - [Adding a secure contact form with AI: the services, the $0 monthly bill and the 4 hours of my time it took](https://applied-ai-center.com/insights/ai-built-secure-contact-form/): Claude built a production contact form for this site on Azure, with a CAPTCHA, rate limiting, a passwordless insert-only database login, a queue so no message is lost while the free database sleeps, dev and prod environments, a deploy approval gate and email alerts. It should cost $0 a month. It took about 4 hours 12 minutes of my time, and most of that was not coding: it was decisions, cloud setup, reviews and testing. About 90% of that time was one-time setup that a second form would not repeat.
 - [Organizing Azure resources at scale: subscriptions, resource groups, naming, security and cost](https://applied-ai-center.com/insights/organizing-azure-resources-at-scale/): Building one feature at a time with AI tends to leave Azure resources named after whatever task was in progress. That is fine for one person and a few features, but a company or platform should decide the layout first. The recommended shape is one subscription per workload per environment, one resource group per set of resources that are deployed and deleted together, a fixed naming pattern from the Microsoft Cloud Adoption Framework, required tags, and access and budgets set at the group or subscription level instead of resource by resource.

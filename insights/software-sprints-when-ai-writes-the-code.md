@@ -8,6 +8,7 @@ description: Why AI coding tools move the bottleneck in software projects from w
 dateModified: 2026-12-24
 timeSpent: About 1 to 2 hours to agree on the scope rules and plan the first sprint this way
 timeBasis: estimate
+platforms: Platform Agnostic
 techStack: AI coding assistant, Automated tests, Build pipeline, Test environment, Test users, Shared change list
 runningCost: No new tools beyond an AI coding assistant. The real cost is people's time, especially the hours users set aside to test
 skillLevel: Beginner to intermediate: project managers, product owners and technical leads
@@ -58,7 +59,7 @@ So each kind of testing gets its own time in the sprint:
 - **Project team testing proves it does what was asked.** The people who know the requirements try the odd cases: the credit note, the missing purchase order, the invoice in another currency.
 - **End user testing proves that what was asked is what they need.** No automated test can tell you that the approval screen is missing the one field an approver looks at first.
 
-The [AI Project Cost Calculator](/project.html) uses a similar balance for AI agent projects: 20% of hours for development and integration, and 30% for testing and evaluation.
+The [AI Project Cost Calculator](/tools/ai-project-cost-calculator/) uses a similar balance for AI agent projects: 20% of hours for development and integration, and 30% for testing and evaluation.
 
 ## What becomes the new bottleneck?
 
@@ -102,7 +103,7 @@ Decide it at the start, when nobody is attached to a feature yet. I'd stop when 
 
 - **The job is done.** Users finish the task in the one-sentence scope without help, and the checks from day 1 pass.
 - **The requests have changed.** New ones are mostly preferences or expansion, and no longer fix something that blocks the job.
-- **The value has run out.** The next sprint would cost more than its changes are worth. The [ROI Calculator](/) can put numbers on that for an AI agent.
+- **The value has run out.** The next sprint would cost more than its changes are worth. The [ROI Calculator](/tools/ai-agent-roi-calculator/) can put numbers on that for an AI agent.
 - **The agreed limit is reached.** Set a maximum number of sprints, such as three. Going past it takes a new decision, not a quiet extension.
 
 The last one borrows from Basecamp's Shape Up method, which sets an [appetite](https://basecamp.com/shapeup/1.2-chapter-03): start with the time you're willing to spend, then fit the scope to it.

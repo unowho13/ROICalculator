@@ -8,6 +8,10 @@ description: A pre-build checklist for any AI agent: business goal and value, da
 dateModified: 2026-12-24
 timeSpent: About 2 to 4 hours of planning for a small agent, before any build work
 timeBasis: estimate
+platforms: Platform Agnostic
+featured: 2
+cardTitle: What to settle before building any AI agent
+cardText: Most of the cost and risk is decided before anyone builds it. A checklist for business and technical teams.
 techStack: AI Agent ROI Calculator, AI Project Cost Calculator, an agent config file in the repository, a test question set, Microsoft Foundry Agent Service (example), Copilot Studio (comparison)
 runningCost: $0: planning costs time, not money
 skillLevel: Beginner to intermediate: a business owner and a technical lead working through it together
@@ -18,20 +22,20 @@ takeawayPrompt: Before we build anything, help me write the requirements for an 
 
 Building an agent is fast now. A working demo can take an afternoon in [Copilot Studio](https://learn.microsoft.com/microsoft-copilot-studio/fundamentals-what-is-copilot-studio) or [Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/agents/overview). That speed is the reason to slow down at the start. The demo hides the decisions that set the real cost and risk: which data the agent can see, what users can send it, what it can send back, what it is allowed to do and who pays when it is used a thousand times a day.
 
-Changing those decisions after launch costs more than settling them first. A data source that was never cleared, an upload button nobody meant to offer, or a missing spend cap turns into rework, a security review or an unplanned bill. The checklist below is what to agree on, in writing, before the first build. Several items are already covered by the [AI Agent ROI Calculator](/) and the [AI Project Cost Calculator](/project.html), and those are linked where they fit.
+Changing those decisions after launch costs more than settling them first. A data source that was never cleared, an upload button nobody meant to offer, or a missing spend cap turns into rework, a security review or an unplanned bill. The checklist below is what to agree on, in writing, before the first build. Several items are already covered by the [AI Agent ROI Calculator](/tools/ai-agent-roi-calculator/) and the [AI Project Cost Calculator](/tools/ai-project-cost-calculator/), and those are linked where they fit.
 
 ## What is the short version of the checklist?
 
 | Area | Decide before building | Where it is covered |
 |---|---|---|
-| Business goal | The one job, the users, what success means, what the agent must never do | [ROI Calculator](/) step 1 |
-| Value and cost | Value per task, volume, build and running cost, payback | [ROI Calculator](/), [Project Cost Calculator](/project.html) |
-| Data sources | Exactly which sources it may use, which it must not, and who owns each | [Project Cost Calculator](/project.html) "Data readiness" |
+| Business goal | The one job, the users, what success means, what the agent must never do | [ROI Calculator](/tools/ai-agent-roi-calculator/) step 1 |
+| Value and cost | Value per task, volume, build and running cost, payback | [ROI Calculator](/tools/ai-agent-roi-calculator/), [Project Cost Calculator](/tools/ai-project-cost-calculator/) |
+| Data sources | Exactly which sources it may use, which it must not, and who owns each | [Project Cost Calculator](/tools/ai-project-cost-calculator/) "Data readiness" |
 | Input boundary | Text only or files, size limits, allowed fields | This post |
 | Output boundary | Format, length, links, and whether it may create files | This post |
-| Tools and actions | Read-only or able to change things, and which need a human approval | [Project Cost Calculator](/project.html) "Systems it connects to" |
-| Security | Audience, sign-in, bot protection, prompt injection, identities, logging | [Project Cost Calculator](/project.html) "Audience and risk" |
-| Cost caps | Model, tokens per answer, a hard daily cap in code, quotas | [ROI Calculator](/) model and platform steps |
+| Tools and actions | Read-only or able to change things, and which need a human approval | [Project Cost Calculator](/tools/ai-project-cost-calculator/) "Systems it connects to" |
+| Security | Audience, sign-in, bot protection, prompt injection, identities, logging | [Project Cost Calculator](/tools/ai-project-cost-calculator/) "Audience and risk" |
+| Cost caps | Model, tokens per answer, a hard daily cap in code, quotas | [ROI Calculator](/tools/ai-agent-roi-calculator/) model and platform steps |
 | Quality | A test question set, safety questions that must all pass, a pass rate floor | This post |
 | Releases | Dev and prod environments, versioned config, approval and rollback | [Organizing Azure resources](/insights/organizing-azure-resources-at-scale/) |
 | Operations | An owner, monitoring, a kill switch, retention, model retirement plan | This post |
@@ -40,8 +44,8 @@ Changing those decisions after launch costs more than settling them first. A dat
 
 Start with the job, not the technology. Write one sentence that names the task, the users and the result, such as "answer visitors' questions about this site's calculators from the site's own content". Then answer:
 
-- **Who uses it?** Internal staff, signed-in customers or the anonymous public. This one answer changes the security, cost and testing work more than any other, which is why the [Project Cost Calculator](/project.html) weights it as "Audience and risk".
-- **What is it worth?** Time saved, tasks handled, errors avoided, at a realistic volume. The [ROI Calculator](/) turns that into monthly value, running cost and payback, with a risk adjustment for the chance it reaches production and a conservative and optimistic range.
+- **Who uses it?** Internal staff, signed-in customers or the anonymous public. This one answer changes the security, cost and testing work more than any other, which is why the [Project Cost Calculator](/tools/ai-project-cost-calculator/) weights it as "Audience and risk".
+- **What is it worth?** Time saved, tasks handled, errors avoided, at a realistic volume. The [ROI Calculator](/tools/ai-agent-roi-calculator/) turns that into monthly value, running cost and payback, with a risk adjustment for the chance it reaches production and a conservative and optimistic range.
 - **What must it never do?** Answer outside its subject, give legal or financial advice, quote prices it cannot back up, or promise anything on the company's behalf. These become test questions later.
 - **When does it hand off to a person?** Define the trigger and the route, such as a contact form or a ticket.
 - **Who owns it?** One named owner for the agent's answers, its budget and its changes.
@@ -53,7 +57,7 @@ The smallest set that does the job. Every source is something to pay for in toke
 
 Write down what is **excluded** as well, because that is where leaks come from. This site's assistant answers only from the site's public pages, Insights and model prices. It is explicitly not connected to contact form messages, source code or the verification spreadsheets, even though all of them sit in the same accounts.
 
-Also decide how the data reaches the model. A small, stable set of content can go straight into the prompt, which needs no search service and is easy to test. Once the content outgrows a fixed size budget, move to search over documents (retrieval). Setting that budget as a build check makes the switch a planned decision instead of a surprise on the bill. The "Data readiness" factor in the [Project Cost Calculator](/project.html) reflects how much cleanup the sources need before any of this works.
+Also decide how the data reaches the model. A small, stable set of content can go straight into the prompt, which needs no search service and is easy to test. Once the content outgrows a fixed size budget, move to search over documents (retrieval). Setting that budget as a build check makes the switch a planned decision instead of a surprise on the bill. The "Data readiness" factor in the [Project Cost Calculator](/tools/ai-project-cost-calculator/) reflects how much cleanup the sources need before any of this works.
 
 ## What should the agent accept, and what should it produce?
 
@@ -85,7 +89,7 @@ Start with none and add only what the job requires. Each tool widens what the ag
 - **Scope.** Which systems, which records, under whose identity. Give the agent its own identity with only the permissions it needs, not a person's account. The exception is data that differs by user: there the agent should read it as the signed-in person, so the database and SharePoint decide what each one sees, as in the [permission-aware Teams agent](/insights/permission-aware-internal-ai-agent-teams/).
 - **Approval.** Which actions need a person to confirm before they happen, such as payments, deletions or messages sent outside the company.
 
-The "Systems it connects to" factor in the [Project Cost Calculator](/project.html) reflects how much each integration adds to the build. If several agents will serve the same people, also decide [which layer routes questions between them](/insights/microsoft-agent-orchestration-copilot-studio-vs-azure/).
+The "Systems it connects to" factor in the [Project Cost Calculator](/tools/ai-project-cost-calculator/) reflects how much each integration adds to the build. If several agents will serve the same people, also decide [which layer routes questions between them](/insights/microsoft-agent-orchestration-copilot-studio-vs-azure/).
 
 ## How should the agent be secured?
 
@@ -104,7 +108,7 @@ Match the controls to the audience you chose:
 
 Budgets in cloud billing only send alerts; they do not stop spending. Put the limits where they act:
 
-- **Model choice.** Pick the cheapest model that meets your quality floor, not the newest one. The [ROI Calculator](/) compares the same agent across models and platforms, and [What's New in AI Models](/insights/whats-new-in-ai-models/) tracks price changes.
+- **Model choice.** Pick the cheapest model that meets your quality floor, not the newest one. The [ROI Calculator](/tools/ai-agent-roi-calculator/) compares the same agent across models and platforms, and [What's New in AI Models](/insights/whats-new-in-ai-models/) tracks price changes.
 - **Per-answer limits.** Cap question length, answer length and the size of the content sent with each question.
 - **A hard daily cap in code.** Count spend per day and stop answering, with a polite message, when the cap is reached. This site's assistant starts at $0.25 a day in production.
 - **Quotas.** Set a low tokens-per-minute quota on the model deployment so a spike cannot run up a large bill before anyone notices.

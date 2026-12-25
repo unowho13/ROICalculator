@@ -1,16 +1,26 @@
-# AI Agent ROI Calculator
+# Applied AI Center
 
-Live: https://applied-ai-center.com (project cost calculator: https://applied-ai-center.com/project.html)
+The code behind https://applied-ai-center.com: guides, working AI agent examples and free planning calculators.
+
+- [AI Agent ROI Calculator](https://applied-ai-center.com/tools/ai-agent-roi-calculator/)
+- [AI Project Cost Calculator](https://applied-ai-center.com/tools/ai-project-cost-calculator/)
+- [Insights](https://applied-ai-center.com/insights/)
+- Agent code: [applied-ai-agents](https://github.com/unowho13/applied-ai-agents)
+
+## AI Agent ROI Calculator
 
 Vendor-neutral, static calculator for the run cost and ROI of a **custom AI agent** (not a broad seat rollout).
 Flow: 1) what the agent produces (start from a template) → 2) platform → 3) model → 4) value (time saved or cost per outcome) → 5) project costs → 6) operating costs and timing → 7) risk adjustments. Every input has a ? help tip.
 
 ```
-site/index.html                 calculator (reads pricing.json; has a built-in fallback copy)
-site/project.html               AI Project Cost Calculator: team, suggested hours, cost, duration (edit directly; no build step)
+chrome.py                       shared header, menu, footer and author details for every page
+build_pages.py                  home, About and 404 pages (the words, tiles and links are lists at the top)
+build_insights.py               Insights posts and index
+site/tools/ai-agent-roi-calculator/index.html   ROI calculator, generated from page.src.html (reads pricing.json; has a built-in fallback copy)
+site/tools/ai-project-cost-calculator/index.html   AI Project Cost Calculator: team, suggested hours, cost, duration (edit directly; build.py only refreshes the header)
 site/pricing.json               platforms, text/image/voice model prices, Copilot Studio credit rates, sources, dates
 site/benchmarks.json            capability scores for the step 3 comparison chart, by task (Epoch AI, LMArena)
-site/staticwebapp.config.json   Azure Static Web Apps headers
+site/staticwebapp.config.json   Azure Static Web Apps headers and redirects (old addresses such as /project.html)
 scripts/update-pricing.mjs      weekly AI-assisted price check
 .github/workflows/update-pricing.yml   runs it every Monday (off until repo + secret exist)
 scripts/update-benchmarks.mjs   weekly benchmark refresh (no API key)
@@ -38,7 +48,7 @@ Diagrams for the site and the features built on it. Each one appears in, and is 
 
 To edit the page, change `page.src.html` and run `python3 build.py`.
 
-## AI Project Cost Calculator (`site/project.html`)
+## AI Project Cost Calculator (`site/tools/ai-project-cost-calculator/index.html`)
 Rough, suggestive estimate of what building an agent takes. Pick the same 8 build types (Simple/Standard/Complex; base hours in steps of 20), set effort factors (systems, low-code vs pro-code, data readiness, risk, team experience, contingency), and add team rows (common or custom role, name, location, $/hr suggested from role × location, % time, weekly cost at 40 hrs). Shows cost, hours with a range, duration, blended rate and hours by phase. "Send build cost to the ROI calculator" fills step 4's seven build categories (same split) through sessionStorage, and returns to the ROI scenario the user came from. Hours and rates are starting-point judgments, not market data.
 
 ## Platforms and how each is billed
@@ -88,7 +98,7 @@ Test offline: `npm run test-benchmarks`
    Azure adds a deploy workflow and a deployment-token secret to the repo, and the site is live at a `*.azurestaticapps.net` address within a few minutes. Every push to `main` redeploys.
 3. GitHub repo → Settings → Secrets and variables → Actions → New secret `ANTHROPIC_API_KEY` (from console.anthropic.com; about $1 to $3 a month).
 4. GitHub → Actions → "Update pricing" → Run workflow once to confirm it works. After that it runs every Monday.
-5. Optional: custom domain in the Static Web App's "Custom domains" page (free certificate). This site uses `applied-ai-center.com` (Cloudflare DNS, DNS only: CNAME `@` and `www` to the `*.azurestaticapps.net` host, plus the Azure TXT validation record). It is set as the **default domain**, so Azure 301-redirects the `azurestaticapps.net` host and `www` to it, keeping the path and `#s=` share code. If the domain changes, update `og:url`, `og:image`, `twitter:image`, `canonical` and Umami `data-domains` in `page.src.html` and `site/project.html`, then run `python3 build.py`.
+5. Optional: custom domain in the Static Web App's "Custom domains" page (free certificate). This site uses `applied-ai-center.com` (Cloudflare DNS, DNS only: CNAME `@` and `www` to the `*.azurestaticapps.net` host, plus the Azure TXT validation record). It is set as the **default domain**, so Azure 301-redirects the `azurestaticapps.net` host and `www` to it, keeping the path and `#s=` share code. If the domain changes, update `og:url`, `og:image`, `twitter:image`, `canonical` and Umami `data-domains` in `page.src.html` , `chrome.py` and `site/tools/ai-project-cost-calculator/index.html`, then run `python3 build.py`.
 
 Prices the checker can't read (marked `"check": "manual"` in `site/pricing.json`, with the reason in `checkWhy`) are skipped and listed under "Checked by hand" in each report: GitHub-only GPT models, Amazon Nova and Llama on Bedrock (AWS loads those with JavaScript), and converted image and voice figures. Check these by hand every few months.
 
@@ -100,7 +110,7 @@ Test offline: `node scripts/update-pricing.mjs --dry-run --fixtures test/fixture
 
 ## Calculation checks
 
-`npm run test-calc` loads `site/index.html` in headless Chromium and checks the calculation engine against 12 scenarios (signed time and outcome value, comparable cost per outcome, per-platform hosting, cost ledger reconciliation, external tools with ramp-up, phased build, growth, incomplete platforms, negative conservative case, share-link round trip). It needs Playwright with Chromium installed; it isn't a project dependency or part of CI.
+`npm run test-calc` loads `site/tools/ai-agent-roi-calculator/index.html` in headless Chromium and checks the calculation engine against 12 scenarios (signed time and outcome value, comparable cost per outcome, per-platform hosting, cost ledger reconciliation, external tools with ramp-up, phased build, growth, incomplete platforms, negative conservative case, share-link round trip). It needs Playwright with Chromium installed; it isn't a project dependency or part of CI.
 
 ## Accessibility checks
 

@@ -8,6 +8,7 @@ description: A plain-English guide to the Azure portal, Azure CLI, Azure Cloud S
 dateModified: 2026-12-13
 timeSpent: About 10 minutes to read; no build time
 timeBasis: estimate
+platforms: Azure
 techStack: Azure portal, Azure Cloud Shell, Azure CLI, Azure PowerShell, Microsoft Graph, Bicep, GitHub Actions
 runningCost: $0: the portal, CLI and Bicep are free; Cloud Shell may create a small storage account if you choose to keep files between sessions
 skillLevel: Beginner: you have signed in to the Azure portal at least once

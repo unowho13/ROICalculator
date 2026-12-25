@@ -8,6 +8,7 @@ description: Weekly update on new AI models, price changes, capability scores an
 dateModified: 2026-12-23
 timeSpent: About 15 minutes of automated checks each week, plus a few minutes of human review
 timeBasis: estimate
+platforms: Model updates
 techStack: GitHub Actions, Claude API with web search, LiteLLM model price list, Epoch AI Capabilities Index, LMArena, Node.js, Python
 runningCost: Under $1 a week in Claude API calls (estimate)
 skillLevel: Beginner to read; intermediate to build the weekly automation
@@ -64,7 +65,7 @@ No platform added or retired a model the calculator lists.
 
 ## How is this update put together?
 
-Every Monday, the site's automated checks read each vendor's public pricing page, a second, open-source price list ([LiteLLM's model price list](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)) and two public benchmarks: the [Epoch AI Capabilities Index](https://epoch.ai/benchmarks/eci) and [LMArena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset). The second price list catches new models and platform changes that a vendor page doesn't show in a form a script can read. A model is added to a platform in the [AI Agent ROI Calculator](/) only when that platform's list price matches; anything else goes to a person. Claude then searches the web for independent reviews of each new model, and a person reads the draft before it is published. The same checks keep the calculator's prices current, as described in [Building a website with Claude](/insights/building-a-website-with-claude/).
+Every Monday, the site's automated checks read each vendor's public pricing page, a second, open-source price list ([LiteLLM's model price list](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)) and two public benchmarks: the [Epoch AI Capabilities Index](https://epoch.ai/benchmarks/eci) and [LMArena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset). The second price list catches new models and platform changes that a vendor page doesn't show in a form a script can read. A model is added to a platform in the [AI Agent ROI Calculator](/tools/ai-agent-roi-calculator/) only when that platform's list price matches; anything else goes to a person. Claude then searches the web for independent reviews of each new model, and a person reads the draft before it is published. The same checks keep the calculator's prices current, as described in [Building a website with Claude](/insights/building-a-website-with-claude/).
 
 > Prices are public list prices in US dollars per million tokens, before discounts, batch pricing, enterprise agreements, government or nonprofit rates, and taxes. Consensus notes are early and can change quickly; each one carries a confidence level.
 
@@ -190,7 +191,7 @@ Every week, after the Monday price and benchmark checks. The newest week is at t
 
 ### Which platforms does the update cover?
 
-Microsoft Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Google's Gemini API and Vertex AI, the Claude API and the OpenAI API: the same platforms as the [AI Agent ROI Calculator](/).
+Microsoft Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Google's Gemini API and Vertex AI, the Claude API and the OpenAI API: the same platforms as the [AI Agent ROI Calculator](/tools/ai-agent-roi-calculator/).
 
 ### Why isn't every new model added to the calculator?
 

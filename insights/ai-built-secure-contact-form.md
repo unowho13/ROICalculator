@@ -8,6 +8,7 @@ description: How an AI-built contact form on Azure Static Web Apps, Azure Functi
 dateModified: 2026-12-24
 timeSpent: About 4 h 12 min of hands-on time over 3 days, about 90% of it one-time setup a second form would not repeat
 timeBasis: logged
+platforms: Azure, Claude Code
 techStack: Claude Code, Azure Static Web Apps, Azure Functions (Flex Consumption), Azure SQL Database free offer, Azure Storage queues, Azure Key Vault, Application Insights, Azure Communication Services Email, Cloudflare Turnstile, GitHub Actions
 runningCost: About $0 a month at contact-form volume, with a $5 budget alert. Building it used about $2 of a $20 Claude Pro month (3 days, prorated)
 skillLevel: Intermediate: comfortable clicking through the Azure portal from a checklist

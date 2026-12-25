@@ -8,6 +8,7 @@ description: How a public AI site assistant was built on Microsoft Foundry, Azur
 dateModified: 2026-12-24
 timeSpent: About 5 h 2 min of hands-on time over 4 days, about 80% of it one-time setup later agents reuse
 timeBasis: logged
+platforms: Azure, Claude Code
 techStack: Claude Code, Microsoft Foundry Agent Service (prompt agent), Azure OpenAI gpt-4.1-mini, Azure Functions (Flex Consumption), Azure Storage tables, Azure Key Vault, Application Insights, Bicep, GitHub Actions with OIDC, Cloudflare Turnstile
 runningCost: About $0.006 an answer; hard caps of $0.25 a day for this agent and $10 a month for all agents, plus a $5 budget alert. Building it used about $3 of a $20 Claude Pro month (4 days, prorated)
 skillLevel: Intermediate: comfortable clicking through the Azure portal from a checklist and reading a deployment preview
@@ -46,7 +47,7 @@ Very little of my time. I logged my active time in every session: about 5 hours 
 | Prod and go-live | ~44 min | Prod bootstrap, approved the Bicep runs and the deploy, Turnstile for prod, went live |
 | **Total** | **~5 h 2 min** | |
 
-About 80% of that was one-time platform setup: Foundry projects, the Functions apps, identities, the pipeline, Bicep and the test harness. The table stops at go-live. Scenario mode, added right after and described below, took about another 1 h 22 min. My estimate for another small public agent on this platform is 45 to 60 minutes of my time. An agent that needs a new kind of sign-in takes longer: the [internal agent in Teams](/insights/permission-aware-internal-ai-agent-teams/) took about 6 hours, mostly identity setup. A company should plan for far more: [why the Project Cost Calculator starts at 80 hours](/project.html#faq) comes down mostly to thorough testing and sign-off by several stakeholders.
+About 80% of that was one-time platform setup: Foundry projects, the Functions apps, identities, the pipeline, Bicep and the test harness. The table stops at go-live. Scenario mode, added right after and described below, took about another 1 h 22 min. My estimate for another small public agent on this platform is 45 to 60 minutes of my time. An agent that needs a new kind of sign-in takes longer: the [internal agent in Teams](/insights/permission-aware-internal-ai-agent-teams/) took about 6 hours, mostly identity setup. A company should plan for far more: [why the Project Cost Calculator starts at 80 hours](/tools/ai-project-cost-calculator/#faq) comes down mostly to thorough testing and sign-off by several stakeholders.
 
 ## Why does the whole site fit in the prompt?
 
