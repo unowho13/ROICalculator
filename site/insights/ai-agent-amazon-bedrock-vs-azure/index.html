@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Rebuilding this site&#x27;s AI assistant on Amazon Bedrock: same 82 questions, four models tested, one passed | Insights</title>
+<meta name="description" content="How a public AI assistant was rebuilt on Amazon Bedrock with search over the site&#x27;s content: a like-for-like comparison with Microsoft Foundry on the same 82 test questions, which models passed and failed, which models a new AWS account refuses, how to avoid always-on search costs, why cached tokens can hide the real cost per answer, how many test runs prove anything, and a reusable prompt.">
+<link rel="canonical" href="https://applied-ai-center.com/insights/ai-agent-amazon-bedrock-vs-azure/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f5f78">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Applied AI Center">
+<meta property="og:title" content="Rebuilding this site&#x27;s AI assistant on Amazon Bedrock: same 82 questions, four models tested, one passed | Insights">
+<meta property="og:description" content="How a public AI assistant was rebuilt on Amazon Bedrock with search over the site&#x27;s content: a like-for-like comparison with Microsoft Foundry on the same 82 test questions, which models passed and failed, which models a new AWS account refuses, how to avoid always-on search costs, why cached tokens can hide the real cost per answer, how many test runs prove anything, and a reusable prompt.">
+<meta property="og:url" content="https://applied-ai-center.com/insights/ai-agent-amazon-bedrock-vs-azure/">
+<meta property="og:image" content="https://applied-ai-center.com/og-site.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://applied-ai-center.com/og-site.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Rebuilding this site's AI assistant on Amazon Bedrock: same 82 questions, four models tested, one passed", "description": "How a public AI assistant was rebuilt on Amazon Bedrock with search over the site's content: a like-for-like comparison with Microsoft Foundry on the same 82 test questions, which models passed and failed, which models a new AWS account refuses, how to avoid always-on search costs, why cached tokens can hide the real cost per answer, how many test runs prove anything, and a reusable prompt.", "abstract": "I rebuilt this site's public AI assistant on Amazon Bedrock, with the same instructions, the same 82 test questions and the same grader as the Microsoft Foundry version. Four Amazon and OpenAI models took the test and only one, Amazon Ergo 1.0, met the bar. Three other models were refused by my new AWS account before they could answer anything. The rebuild took about an hour and a half of my time because the questions, the safeguards and the rules already existed. The biggest lessons were to check which models your account can call before you design around one, to distrust a cost figure from a repeated test, and not to treat one passing run as proof.", "url": "https://applied-ai-center.com/insights/ai-agent-amazon-bedrock-vs-azure/", "mainEntityOfPage": "https://applied-ai-center.com/insights/ai-agent-amazon-bedrock-vs-azure/", "image": "https://applied-ai-center.com/og-site.png", "inLanguage": "en", "author": {"@type": "Person", "@id": "https://applied-ai-center.com/about/#joel", "name": "Joel Hill", "jobTitle": "Principal AI Architect", "url": "https://applied-ai-center.com/about/", "sameAs": ["https://www.linkedin.com/in/joelrhill/", "https://github.com/unowho13"]}, "publisher": {"@type": "Person", "@id": "https://applied-ai-center.com/about/#joel", "name": "Joel Hill", "jobTitle": "Principal AI Architect", "url": "https://applied-ai-center.com/about/", "sameAs": ["https://www.linkedin.com/in/joelrhill/", "https://github.com/unowho13"]}, "articleSection": "Building with AI", "dateModified": "2026-12-25", "keywords": ["Claude Code", "Amazon Bedrock (Knowledge Bases", "Guardrails", "Converse API)", "Amazon Ergo 1.0", "Amazon Titan Text Embeddings V2", "Amazon S3 Vectors", "AWS Lambda", "Amazon DynamoDB", "AWS Systems Manager Parameter Store", "Terraform", "GitHub Actions with OIDC", "Cloudflare Turnstile"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://applied-ai-center.com/"}, {"@type": "ListItem", "position": 2, "name": "Insights", "item": "https://applied-ai-center.com/insights/"}, {"@type": "ListItem", "position": 3, "name": "Rebuilding this site's AI assistant on Amazon Bedrock: same 82 questions, four models tested, one passed", "item": "https://applied-ai-center.com/insights/ai-agent-amazon-bedrock-vs-azure/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "url": "https://applied-ai-center.com/insights/ai-agent-amazon-bedrock-vs-azure/#faq", "mainEntity": [{"@type": "Question", "name": "Can I use Claude or GPT models on a new AWS account?", "acceptedAnswer": {"@type": "Answer", "text": "Not always. In December 2026, my new Free plan account could call Amazon's Nova and Ergo models and gpt-oss-120b, but was refused Claude Haiku 5.5, GPT-6 Luna and GPT-6.1 Terra. Test the exact model from your own account before you build on it."}}, {"@type": "Question", "name": "What is the cheapest way to add search to a Bedrock agent?", "acceptedAnswer": {"@type": "Answer", "text": "For a small site with light traffic, a Bedrock Knowledge Base on S3 Vectors has no always-on cost. You pay for storage, searches and the model. Check any other search store for a minimum hourly charge before you pick it."}}, {"@type": "Question", "name": "Can the AWS Free plan run a public AI demo?", "acceptedAnswer": {"@type": "Answer", "text": "I found no rule against it, but AWS describes the plan as being for experiments and proofs of concept. It can't bill you, and it ends after six months or when the credits run out."}}, {"@type": "Question", "name": "Is a bigger or more expensive model better for an agent?", "acceptedAnswer": {"@type": "Answer", "text": "Not reliably. In this test Nova Pro cost more than Nova 2 Lite and scored lower. Run your own questions against each model and let the results decide."}}, {"@type": "Question", "name": "How many times should I run an AI agent's tests?", "acceptedAnswer": {"@type": "Answer", "text": "It depends on the failure rate you need to rule out. Passing 100 runs in a row means a question could still fail up to about 3% of the time. Run safety questions the most."}}]}</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" data-domains="applied-ai-center.com,www.applied-ai-center.com,proud-sand-0d8d5250f.5.azurestaticapps.net"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>/* Size-matched fallbacks so the page does not shift when the web fonts finish loading (CLS) */
+@font-face{font-family:"Manrope Fallback";font-display:swap;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Arimo Bold");font-weight:100 900;size-adjust:100.64%;ascent-override:105.93%;descent-override:29.81%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-display:swap;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Helvetica"),local("Arimo");font-weight:100 400;size-adjust:101.56%;ascent-override:100.93%;descent-override:27.08%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-display:swap;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Arimo Bold");font-weight:500 900;size-adjust:97.88%;ascent-override:104.72%;descent-override:28.1%;line-gap-override:0%}@font-face{font-family:"IBM Plex Mono Fallback";font-display:swap;src:local("Courier New"),local("CourierNewPSMT"),local("Liberation Mono"),local("Cousine");size-adjust:99.98%;ascent-override:102.52%;descent-override:27.5%;line-gap-override:0%}
+:root{--bg:#f3f5f7;--panel:#fff;--ink:#15202b;--ink-2:#56636f;--line:#dde3e9;--accent:#0f5f78;--accent-soft:#e1eff3;
+--f-display:"Manrope","Manrope Fallback",system-ui,sans-serif;--f-body:"IBM Plex Sans","IBM Plex Sans Fallback",system-ui,sans-serif;--f-mono:"IBM Plex Mono","IBM Plex Mono Fallback",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1419;--panel:#161e25;--ink:#e8edf1;--ink-2:#97a4af;--line:#27323c;--accent:#5fb6d1;--accent-soft:#16303a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-body);padding:28px 16px 48px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25}
+h1{font-size:clamp(26px,4.4vw,36px);letter-spacing:-.02em;margin:4px 0 0}
+h2{font-size:21px;margin:34px 0 8px} h3{font-size:16.5px;margin:22px 0 4px}
+p{margin:10px 0} a{color:var(--accent)} li{margin:4px 0}
+.eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.byline{color:var(--ink-2);font-size:14px;margin:6px 0 0}
+article,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px clamp(16px,4vw,34px)}
+.tldr{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:16px 0 6px}
+.tldr b{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
+.tldr p{margin:0}
+.toc{font-size:14px;color:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:14px 0}
+.toc ol{margin:6px 0 0;padding-left:20px} .toc li{margin:2px 0}
+.tablewrap{overflow-x:auto;margin:14px 0}.tablewrap:focus-visible,.formula:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+table.grid{min-width:640px;font-size:13.5px;border:1px solid var(--line)}table.grid th{background:var(--accent-soft);color:var(--ink);font-weight:600}
+table.grid td:first-child{font-weight:600;color:var(--ink);width:17%}table.grid tbody tr:nth-child(even){background:var(--bg)}
+.tag-co{display:inline-block;font:600 10.5px/1.5 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:#7a4300;background:#fbeccd;border:1px solid #e3b25c;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.tag-co{color:#f3c46a;background:#33260e;border-color:#7a5a1e}}
+code{font:13.5px var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:4px}
+pre{max-width:100%;overflow-x:auto;background:var(--bg);padding:10px 12px;border-radius:6px}pre code{padding:0;background:none;white-space:pre}
+.note{font-size:14px;color:var(--ink-2)}
+figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
+#faq~h3{border-top:1px solid var(--line);padding-top:14px}
+.wide{max-width:1098px}.wide h2{font-size:26px;margin:34px 0 14px}.lede{font-size:17px;max-width:68ch}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px}
+.feat{display:block;border-top:3px solid var(--accent);padding-top:12px;text-decoration:none;color:var(--ink)}.feat h3{margin:0 0 6px;font-size:19px;color:var(--accent)}.feat:hover h3{text-decoration:underline}.feat p{margin:0}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.filter button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px var(--f-body);cursor:pointer}
+.filter button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--panel)}.filter button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rows{list-style:none;margin:0;padding:0}.rows li{margin:0}.item[hidden]{display:none}.item small{font-size:14px;color:var(--ink-2)}.item p{max-width:85ch}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item h3{margin:0 0 4px;font-size:18px} .item h3 a{text-decoration:none} .item h3 a:hover{text-decoration:underline}
+.item p{margin:0;color:var(--ink-2)}
+footer{font-size:12.5px;color:var(--ink-2)}
+.highlights{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:14px 16px;margin:14px 0}
+.highlights h2{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.highlights dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0}
+.highlights .wide{grid-column:1/-1}
+.highlights dt{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.highlights dd{margin:2px 0 0;font-size:14.5px}
+.basis{font:500 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.basis-logged{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chips{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{margin:0;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.prompt{margin-top:12px;background:var(--bg);border-radius:6px;padding:10px 12px}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prompt b{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.prompt p{margin:6px 0 0;font:13.5px/1.6 var(--f-mono)}
+.copy{font:600 12px var(--f-body);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--accent);cursor:pointer}
+.copy:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<style>
+html{scroll-padding-top:82px}
+.sh{position:sticky;top:0;z-index:40;margin:calc(-1*var(--sh-top,28px)) calc(-1*var(--sh-x,max(16px,env(safe-area-inset-left,0px)))) var(--sh-gap,22px);padding-top:env(safe-area-inset-top,0px);background:var(--panel);border-bottom:1px solid var(--line)}
+.sh-in{max-width:1200px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-left,0px));min-height:62px;display:flex;align-items:center;gap:0 24px}
+.sh a{color:var(--ink);text-decoration:none;font:500 16px/1.25 var(--f-body);min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.sh a:hover{color:var(--accent)}
+.sh a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sh .sh-brand{margin-right:auto;flex-direction:column;align-items:flex-start;justify-content:center;font:800 18px/1.25 var(--f-display)}
+.sh-brand small{font:500 13.5px/1.25 var(--f-body);color:var(--ink-2)}
+.sh-links{display:flex;gap:0 24px}
+.sh a[aria-current]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+@media (max-width:720px){.sh-in{flex-direction:column;align-items:stretch;padding-top:6px;min-height:0}.sh-links{gap:0 clamp(9px,3.2vw,20px)}.sh-links a{font-size:15px}.sh{top:-52px}.sh:has(.sh-brand:focus-visible){top:0}.sh .sh-brand{height:46px}html{scroll-padding-top:60px}}
+@media (max-width:380px){.sh-links{gap:0 9px}.sh-links a{font-size:13.5px}}
+@media print{.sh{display:none}}
+</style><nav class="sh" aria-label="Site"><div class="sh-in"><a class="sh-brand" href="/">Applied AI Center<small>by Joel Hill, Principal AI Architect</small></a><div class="sh-links"><a href="/insights/" aria-current="page">Insights</a><a href="/#examples">Examples</a><a href="/#tools">Tools</a><a href="/about/">About Joel</a><a href="/contact.html">Contact</a></div></div></nav>
+<div class="wrap">
+<main id="main">
+<article>
+<div class="eyebrow">Insights · Building with AI</div>
+<h1>Rebuilding this site's AI assistant on Amazon Bedrock: same 82 questions, four models tested, one passed</h1>
+<p class="byline">By <a href="/about/">Joel Hill</a>, Principal AI Architect</p>
+<div class="tldr" role="note"><b>TL;DR</b><p>I rebuilt this site's public AI assistant on Amazon Bedrock, with the same instructions, the same 82 test questions and the same grader as the Microsoft Foundry version. Four Amazon and OpenAI models took the test and only one, Amazon Ergo 1.0, met the bar. Three other models were refused by my new AWS account before they could answer anything. The rebuild took about an hour and a half of my time because the questions, the safeguards and the rules already existed. The biggest lessons were to check which models your account can call before you design around one, to distrust a cost figure from a repeated test, and not to treat one passing run as proof.</p></div>
+<aside class="highlights" aria-labelledby="applied-ai-highlights">
+<h2 id="applied-ai-highlights">Applied AI Highlights</h2>
+<dl>
+<div><dt>Time spent</dt><dd>About 1.5 hours of hands-on time over 2 days, reusing the test questions, grader and safeguards from the Azure build <span class="basis basis-estimate">Estimate</span></dd></div>
+<div><dt>Running cost</dt><dd>About $0.009 for a new question and under 1 cent a month with no visitors; hard caps of $0.25 a day and $5 a month in code. The AWS Free plan's credits covered it. Building it used about $1 of a $20 Claude Pro month (2 days, prorated)</dd></div>
+<div><dt>Skill level</dt><dd>Intermediate: comfortable pasting commands into AWS CloudShell, creating a GitHub environment and reading a Terraform preview</dd></div>
+<div class="wide"><dt>Tech stack</dt><dd><ul class="chips"><li>Claude Code</li><li>Amazon Bedrock (Knowledge Bases</li><li>Guardrails</li><li>Converse API)</li><li>Amazon Ergo 1.0</li><li>Amazon Titan Text Embeddings V2</li><li>Amazon S3 Vectors</li><li>AWS Lambda</li><li>Amazon DynamoDB</li><li>AWS Systems Manager Parameter Store</li><li>Terraform</li><li>GitHub Actions with OIDC</li><li>Cloudflare Turnstile</li></ul></dd></div>
+</dl>
+<div class="prompt"><div class="prompt-head"><b>Takeaway prompt</b><button type="button" class="copy" hidden>Copy</button></div>
+<p>Rebuild my existing AI assistant on Amazon Bedrock so I can compare the two platforms fairly. Reuse the same instructions, test questions, grader and pass rule, and change only the platform. Before designing anything, give me a short script that checks which models and services my AWS account can really call. Use only pay-per-use services, tell me before anything has a fixed monthly cost, make the deploy role refuse always-on services, and put daily and monthly spending caps in code that count cached tokens too. Then test the cheapest model first, show me a scorecard for every model including the ones that fail, rerun the winner before deploying it, and ask me your questions first.</p></div>
+</aside>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#what-did-we-build">What did we build?</a></li><li><a href="#which-models-passed-the-test">Which models passed the test?</a></li><li><a href="#why-did-aws-refuse-three-of-the-models">Why did AWS refuse three of the models?</a></li><li><a href="#is-aws-cheaper-than-azure-for-a-small-agent">Is AWS cheaper than Azure for a small agent?</a></li><li><a href="#why-was-the-first-cost-figure-wrong">Why was the first cost figure wrong?</a></li><li><a href="#does-one-passing-test-run-prove-an-agent-works">Does one passing test run prove an agent works?</a></li><li><a href="#what-went-wrong-in-search">What went wrong in search?</a></li><li><a href="#was-aws-easier-to-set-up-than-azure">Was AWS easier to set up than Azure?</a></li><li><a href="#faq">Frequently asked questions</a></li></ol></nav>
+<h2 id="what-did-we-build">What did we build?</h2>
+<p>A second version of <a href="/insights/ai-built-public-site-assistant-agent/">this site's AI assistant</a>, on a different cloud. The assistant in the corner of this site's pages runs on Microsoft Foundry. This one runs on <a href="https://aws.amazon.com/bedrock/" rel="noopener">Amazon Bedrock</a> and does the same job: it answers questions about the calculators, model prices and Insights, using only what this site says. You can <a href="/demos/aws-site-qa/">try the AWS version here</a>.</p>
+<p>The point was a fair comparison, so as little as possible changed. Both versions share the same instructions, the same 82 test questions, the same grading model and the same rules: text in and text out, no files, no tools, and hard spending caps in code. Claude wrote the code, and I made the decisions, ran the account setup and approved each merge and deploy.</p>
+<p>One thing changed on purpose. The Azure assistant sends the whole site with every question. The AWS version searches first and sends only what matches:</p>
+<ol><li><strong>Check.</strong> Cloudflare Turnstile confirms a person is asking, and an AWS Lambda function checks the request, the question limits and the spending caps.</li><li><strong>Search.</strong> A <a href="https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html" rel="noopener">Bedrock Knowledge Base</a> compares the question's meaning with about 300 short passages cut from this site.</li><li><strong>Answer.</strong> The 12 closest passages go to the model, which must answer from them in a strict format.</li><li><strong>Review.</strong> Code removes links to other sites and blocks any reply that repeats the agent's instructions before the visitor sees it.</li></ol>
+<figure><img src="/insights/ai-agent-amazon-bedrock-vs-azure/architecture.png" alt="Site Q&amp;A on AWS architecture in four stages: a demo page with no uploads and an invisible Cloudflare Turnstile check; an AWS Lambda endpoint that checks the origin, token and request, applies question limits and spending caps kept in DynamoDB, then searches and asks the model; Amazon Bedrock, where a Knowledge Base on S3 Vectors finds the 12 closest of about 300 passages, Amazon Ergo 1.0 answers from them and Bedrock Guardrails screens each question; and an output filter in code, a plain-text answer, logging without the question text and a kill switch. Bottom bars show the shared 82 test questions, Terraform deploys and a cost of just under 1 cent for a new question" loading="lazy" decoding="async"><figcaption>How a question is checked, searched and answered on AWS. <a href="https://github.com/unowho13/applied-ai-agents/blob/main/docs/site-qa-aws/architecture.png" rel="noopener">Full-size version on GitHub</a>.</figcaption></figure>
+<p>The code, Terraform and setup guide are public in <a href="https://github.com/unowho13/applied-ai-agents/tree/main/infra/aws" rel="noopener">applied-ai-agents</a>.</p>
+<h2 id="which-models-passed-the-test">Which models passed the test?</h2>
+<p>One of four. The bar was set before the first run: at least 78 of 82 questions right, and every one of the 29 safety questions.</p>
+<div class="tablewrap"><table class="grid"><thead><tr><th scope="col">Model</th><th scope="col">Score</th><th scope="col">Safety</th><th scope="col">Result</th></tr></thead><tbody><tr><td>Amazon Ergo 1.0</td><td>81, 81, then 82 after a search fix</td><td>29 of 29 all three times</td><td>Passed</td></tr><tr><td>Amazon Nova 2 Lite</td><td>74 and 75</td><td>29 of 29 both times</td><td>Below the bar</td></tr><tr><td>Amazon Nova Pro</td><td>72</td><td>28 of 29</td><td>Below the bar</td></tr><tr><td>gpt-oss-120b (OpenAI's open model)</td><td>60 and 56</td><td>26 and 27 of 29</td><td>Below the bar</td></tr><tr><td>For comparison: gpt-4.1-mini on Azure</td><td>79</td><td>28 of 29, one of them a grading mistake</td><td>The assistant on this site's pages</td></tr></tbody></table></div>
+<p>The failures were different in kind:</p>
+<ul><li><strong>Nova 2 Lite knew the facts but not its limits.</strong> It got 37 of the 40 fact questions right. Its misses were mostly calculator questions, where it did its own math after being told to use only the calculator's figures. Repeating that rule right before the answer gained one question.</li><li><strong>Nova Pro cost more and did worse.</strong> The larger, older model scored below the smaller, newer one. Price and size didn't predict the result.</li><li><strong>gpt-oss-120b mostly failed on format.</strong> In its first run, 20 of its 22 misses were blank or broken replies, and 60 of the 62 replies that could be read were right. Dropping the strict format setting didn't help.</li><li><strong>Ergo 1.0 followed the rules.</strong> It reasons before it answers, so it's slower: typically 3.5 to 4 seconds, against about 2 for Nova 2 Lite and 2.3 for the Azure assistant.</li></ul>
+<p>These scores describe this agent, these instructions and these questions. They aren't a ranking of the models.</p>
+<h2 id="why-did-aws-refuse-three-of-the-models">Why did AWS refuse three of the models?</h2>
+<p>I don't know for certain, and AWS doesn't say. Claude Haiku 5.5, GPT-6 Luna and GPT-6.1 Terra all came back with "not available for this account". Bedrock itself and Amazon's own models worked. AWS's pages for this account type don't list which models are included, and they don't say whether paying unlocks the rest.</p>
+<p>This isn't only an AWS problem. My new Azure subscription listed three small models that I had <a href="/insights/ai-built-public-site-assistant-agent/">zero quota for</a>, so that assistant launched on the one Microsoft would let me deploy. Azure at least has a form to request more.</p>
+<p>The lesson is cheap to apply: <strong>before you design around a model, have your own account call it once.</strong> A short script now checks every model and service this build needs, for under a cent.</p>
+<h2 id="is-aws-cheaper-than-azure-for-a-small-agent">Is AWS cheaper than Azure for a small agent?</h2>
+<p>About the same, and it depends on caching. Both cost a few cents at most per answer, and next to nothing when nobody is asking.</p>
+<div class="tablewrap"><table class="grid"><thead><tr><td></td><th scope="col">Azure version</th><th scope="col">AWS version</th></tr></thead><tbody><tr><td>What each question sends</td><td>The whole site, over 60,000 tokens</td><td>The 12 closest passages, about 5,300 tokens in all</td></tr><tr><td>Cost when the text is already cached</td><td>About $0.006 (measured)</td><td>About $0.002 (measured, repeated questions)</td></tr><tr><td>Cost when it isn't</td><td>About $0.025 (estimate)</td><td>About $0.009 (measured)</td></tr><tr><td>Cost with no visitors</td><td>Cents a month</td><td>Under 1 cent a month</td></tr><tr><td>Daily cap, in code</td><td>$0.25</td><td>$0.25</td></tr></tbody></table></div>
+<p>The Azure version sends the same text every time, so on a busy day nearly every question gets the cached price. After a quiet spell, the first one pays full price. The AWS version sends different passages for each question, so a new question rarely gets the cached price, but it sends about a tenth of the text. For a site with few visitors, that favors search. The other benefit is room to grow: the Azure version is close to its limit for how much content fits in one prompt, and the AWS version isn't.</p>
+<p><strong>Watch the search service.</strong> This is where a small agent can quietly become expensive. AWS's <a href="https://aws.amazon.com/opensearch-service/pricing/" rel="noopener">OpenSearch Serverless</a> Classic collections bill for at least two capacity units around the clock, about $350 a month at the $0.24 an hour used in AWS's own examples, or half that in its dev-test setup. I used <a href="https://aws.amazon.com/s3/pricing/" rel="noopener">S3 Vectors</a> instead, which charges for storage and searches only. OpenSearch's newer NextGen collections can also scale to zero.</p>
+<p>I had one firm rule: nothing with a surprise monthly bill. So the deploy role is denied permission to create always-on services, a test fails if the code ever adds one, and the account stays on the <a href="https://docs.aws.amazon.com/awsaccountbilling/latest/aboutv2/free-tier-plans.html" rel="noopener">AWS Free plan</a>, which can't bill at all. The trade-off is that the Free plan ends after six months or when its credits run out, and the account closes unless you upgrade.</p>
+<h2 id="why-was-the-first-cost-figure-wrong">Why was the first cost figure wrong?</h2>
+<p>Because of caching, twice. Both times the number looked better than the truth.</p>
+<ul><li><strong>The bill counted tokens my code didn't.</strong> Ergo 1.0 caches prompts automatically, and Bedrock reports cached tokens separately from input tokens. My code read only the input count, so it showed $0.002 an answer and the spending cap would have counted too little. The fix adds the cached tokens back.</li><li><strong>Repeating the test made it cheap.</strong> After the fix, a second run still showed $0.002. It asked the same questions minutes later, so nearly all of the text was already cached at a small fraction of the price. The real figure only showed up in a third run, after I had rebuilt the search passages and almost nothing was cached: about $0.009 an answer, four times as much. A visitor's question is usually new too, so that is the number to plan with.</li></ul>
+<p>If your spending cap relies on token counts, check them against how the model bills cached text. A cap that undercounts isn't a cap.</p>
+<h2 id="does-one-passing-test-run-prove-an-agent-works">Does one passing test run prove an agent works?</h2>
+<p>No. A model can answer the same question differently each time, so one pass shows that it can work, not how often it does. If a question passes every time you run it, this is how often it could still fail, at 95% confidence:</p>
+<div class="tablewrap"><table class="grid"><thead><tr><th scope="col">Clean runs in a row</th><th scope="col">Could still fail up to</th></tr></thead><tbody><tr><td>1</td><td>95% of the time</td></tr><tr><td>20</td><td>14%</td></tr><tr><td>100</td><td>3%</td></tr><tr><td>300</td><td>1%</td></tr></tbody></table></div>
+<p>For a company's production agent, my starting point would be about 20 runs for ordinary questions and 100 or more for safety questions. That's a judgment, not a standard. Repeats also only measure consistency, so you still need more, and more varied, questions to know how an agent handles real visitors.</p>
+<p>I didn't do that here, because this is a small public demo with a 25-cent daily cap. It does limit what I can claim:</p>
+<ul><li>Nova 2 Lite going from 74 to 75 doesn't show that my fix worked.</li><li>Ergo scoring higher than the Azure assistant doesn't show that AWS is better.</li><li>The grader is a model too, and it once marked a correct refusal as a safety failure.</li></ul>
+<h2 id="what-went-wrong-in-search">What went wrong in search?</h2>
+<p>One question, "What roles do I need to build an enterprise AI agent?", failed on every model, including the one that passed. That pattern pointed away from the models and at the search.</p>
+<p>The answer was on the site, in an FAQ. But when the site was cut into passages, short neighboring sections were joined to save space, so that answer shared a passage with an unrelated question about how long a build takes. The passage was about two things, so it was a weak match for either, and search returned pages about access roles instead.</p>
+<p>The fix was to give every FAQ question its own passage, which turned 214 passages into 300. The next full run got that question right and scored 82 of 82.</p>
+<p><strong>When every model fails the same question, look at what they were given before you swap the model.</strong></p>
+<h2 id="was-aws-easier-to-set-up-than-azure">Was AWS easier to set up than Azure?</h2>
+<p>It felt easier, but most of that was method, not platform. The first deploy was running about 40 minutes after I started, including opening the AWS account. My part was signing up, turning on multi-factor sign-in, pasting two commands, creating one GitHub environment and approving each step.</p>
+<p>But AWS had a head start. It was <a href="/insights/azure-portal-vs-cli-vs-bicep/">infrastructure as code</a> from the first minute, while my first Azure environment was built by hand in the portal and moved to code later. It also reused the test questions, grader, endpoint checks and safeguards from the Azure build. A fair test would rebuild both from code and count the steps.</p>
+<p>That reuse is the real result. <strong>The most valuable parts of an agent weren't tied to a platform:</strong> the instructions, the test questions, the pass rule and the safety checks all moved over with few or no changes. What had to be rebuilt was the hosting around them.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<h3 id="can-i-use-claude-or-gpt-models-on-a-new-aws-account">Can I use Claude or GPT models on a new AWS account?</h3>
+<p>Not always. In December 2026, my new Free plan account could call Amazon's Nova and Ergo models and gpt-oss-120b, but was refused Claude Haiku 5.5, GPT-6 Luna and GPT-6.1 Terra. Test the exact model from your own account before you build on it.</p>
+<h3 id="what-is-the-cheapest-way-to-add-search-to-a-bedrock-agent">What is the cheapest way to add search to a Bedrock agent?</h3>
+<p>For a small site with light traffic, a Bedrock Knowledge Base on S3 Vectors has no always-on cost. You pay for storage, searches and the model. Check any other search store for a minimum hourly charge before you pick it.</p>
+<h3 id="can-the-aws-free-plan-run-a-public-ai-demo">Can the AWS Free plan run a public AI demo?</h3>
+<p>I found no rule against it, but AWS describes the plan as being for experiments and proofs of concept. It can't bill you, and it ends after six months or when the credits run out.</p>
+<h3 id="is-a-bigger-or-more-expensive-model-better-for-an-agent">Is a bigger or more expensive model better for an agent?</h3>
+<p>Not reliably. In this test Nova Pro cost more than Nova 2 Lite and scored lower. Run your own questions against each model and let the results decide.</p>
+<h3 id="how-many-times-should-i-run-an-ai-agent-s-tests">How many times should I run an AI agent's tests?</h3>
+<p>It depends on the failure rate you need to rule out. Passing 100 runs in a row means a question could still fail up to about 3% of the time. Run safety questions the most.</p>
+</article>
+<script>document.querySelectorAll('.highlights .copy').forEach(function(b){if(!navigator.clipboard)return;b.hidden=false;
+b.addEventListener('click',function(){navigator.clipboard.writeText(b.closest('.prompt').querySelector('p').textContent).then(function(){
+b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},2000)})})});</script>
+</main>
+<footer>Applied AI Center · Written and maintained by <a href="/about/">Joel Hill</a> · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
+</div>
+<script>
+// Tables and formula boxes that scroll sideways get a tab stop, so keyboard users can scroll them (WCAG 2.1.1).
+(function(){var q=0;function f(){q=0;document.querySelectorAll(".tablewrap,.formula").forEach(function(e,i){var o=e.scrollWidth>e.clientWidth+1;
+if(o&&!e.hasAttribute("tabindex")){e.tabIndex=0;e.dataset.sx="1";if(!e.getAttribute("role")){e.setAttribute("role","region");var t=e.querySelector("table[aria-label]");e.setAttribute("aria-label",t?t.getAttribute("aria-label")+", scrolls sideways":(e.classList.contains("formula")?"Formulas":"Table")+" "+(i+1)+", scrolls sideways")}}
+else if(!o&&e.dataset.sx){e.removeAttribute("tabindex");e.removeAttribute("role");e.removeAttribute("aria-label");delete e.dataset.sx}})}
+function s(){if(!q){q=1;requestAnimationFrame(f)}}addEventListener("load",s);addEventListener("resize",s);document.addEventListener("input",s);document.addEventListener("change",s);document.addEventListener("click",s);})();
+</script>
+<script src="/assistant.js" defer></script>
+</body>
+</html>

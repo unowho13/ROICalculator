@@ -5,7 +5,7 @@ topic: Building with AI
 order: 4
 tldr: Claude and I built the assistant that answers questions on this site. It is a Microsoft Foundry agent whose only knowledge is the site's own content. It runs on Azure Functions, has dev and prod copies built from Bicep, and reruns more than 80 test questions automatically whenever its instructions, settings or the site's content change. Each answer costs about 0.6 cents, and hard caps in code stop it at $0.25 a day, $10 a month for all agents, or 90 days without a check-in. It took about 5 hours of my time. Most of that was one-time setup that later agents reuse, and most of what went wrong was cloud capacity and configuration, not code.
 description: How a public AI site assistant was built on Microsoft Foundry, Azure Functions and Bicep: design, real cost per answer, hard spending caps, input and output boundaries, an evaluation set of more than 80 questions, testing by type of change, how it covers every stage, model choice under quota limits, infrastructure as code, a time log and a reusable prompt.
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 timeSpent: About 5 h 2 min of hands-on time over 4 days, about 80% of it one-time setup later agents reuse
 timeBasis: logged
 platforms: Azure, Claude Code
@@ -199,7 +199,7 @@ This one costs about $0.006 an answer with gpt-4.1-mini, because prompt caching 
 
 ### Can you put a whole website in an AI agent's prompt?
 
-Yes, if the site is small. This one is over 60,000 tokens, and caching makes repeating it cheap. Set a token budget, and move to retrieval (searching an index for the relevant pages) when the content outgrows it.
+Yes, if the site is small. This one is over 60,000 tokens, and caching makes repeating it cheap. Set a token budget, and move to retrieval (searching an index for the relevant pages) when the content outgrows it. I later rebuilt this assistant that way in [a version on Amazon Bedrock](/insights/ai-agent-amazon-bedrock-vs-azure/).
 
 ### Why couldn't I deploy the model I wanted in Microsoft Foundry?
 
