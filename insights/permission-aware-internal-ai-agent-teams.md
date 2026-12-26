@@ -8,6 +8,10 @@ description: How an internal, permission-aware AI agent was built on Microsoft T
 dateModified: 2026-12-24
 timeSpent: About 6 hours of hands-on time over 4 days, mostly identity and sign-in setup
 timeBasis: estimate
+platforms: Azure, Claude Code
+featured: 1
+cardTitle: How an AI agent can respect who sees what
+cardText: Permissions live in the database and SharePoint, so a clever question can’t talk the agent past them.
 techStack: Claude Code, Microsoft 365 Agents SDK (Python), Microsoft Teams, Azure Bot Service, Microsoft Entra ID (single sign-on and on-behalf-of tokens, federated credentials), Azure Functions (Flex Consumption), Azure SQL Database (serverless, row-level security), SharePoint Online through Microsoft Graph (Sites.Selected), Azure OpenAI gpt-4.1-mini through Microsoft Foundry, Bicep, GitHub Actions with OIDC
 runningCost: A fraction of a cent per answer; hard caps of $0.50 a day and 40 questions per person per day in code, plus a $5 monthly budget alert. Building it used about $3 of a $20 Claude Pro month (4 days, prorated)
 skillLevel: Intermediate to advanced: comfortable with the Azure portal, Cloud Shell commands and reading sign-in error codes

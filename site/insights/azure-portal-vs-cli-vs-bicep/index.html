@@ -15,20 +15,18 @@
 <meta property="og:title" content="Azure portal vs CLI vs Bicep: three ways to do the same thing, and when to use each | Insights">
 <meta property="og:description" content="A plain-English guide to the Azure portal, Azure CLI, Azure Cloud Shell, Bash vs PowerShell, Microsoft Graph via az rest, and Bicep infrastructure as code, with when to use each, using a real security audit as the worked example.">
 <meta property="og:url" content="https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/">
-<meta property="og:image" content="https://applied-ai-center.com/og-image.png">
+<meta property="og:image" content="https://applied-ai-center.com/og-site.png">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://applied-ai-center.com/og-image.png">
-<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Azure portal vs CLI vs Bicep: three ways to do the same thing, and when to use each", "description": "A plain-English guide to the Azure portal, Azure CLI, Azure Cloud Shell, Bash vs PowerShell, Microsoft Graph via az rest, and Bicep infrastructure as code, with when to use each, using a real security audit as the worked example.", "abstract": "The Azure portal is clicking, the Azure CLI is the same actions typed as commands, and Bicep is a file that declares the end state you want Azure to match. Use the portal to look around and for one-off settings, the CLI for repeatable checks and quick reads, and Bicep for anything you build more than once or need to review before it changes. Azure Cloud Shell gives you the CLI in the browser, already signed in, with nothing to install.", "url": "https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/", "mainEntityOfPage": "https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/", "image": "https://applied-ai-center.com/og-image.png", "inLanguage": "en", "author": {"@type": "Person", "name": "Joel Hill", "url": "https://applied-ai-center.com/"}, "publisher": {"@type": "Person", "name": "Joel Hill", "url": "https://applied-ai-center.com/"}, "articleSection": "Building with AI", "dateModified": "2026-12-13", "keywords": ["Azure portal", "Azure Cloud Shell", "Azure CLI", "Azure PowerShell", "Microsoft Graph", "Bicep", "GitHub Actions"]}</script>
+<meta name="twitter:image" content="https://applied-ai-center.com/og-site.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Azure portal vs CLI vs Bicep: three ways to do the same thing, and when to use each", "description": "A plain-English guide to the Azure portal, Azure CLI, Azure Cloud Shell, Bash vs PowerShell, Microsoft Graph via az rest, and Bicep infrastructure as code, with when to use each, using a real security audit as the worked example.", "abstract": "The Azure portal is clicking, the Azure CLI is the same actions typed as commands, and Bicep is a file that declares the end state you want Azure to match. Use the portal to look around and for one-off settings, the CLI for repeatable checks and quick reads, and Bicep for anything you build more than once or need to review before it changes. Azure Cloud Shell gives you the CLI in the browser, already signed in, with nothing to install.", "url": "https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/", "mainEntityOfPage": "https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/", "image": "https://applied-ai-center.com/og-site.png", "inLanguage": "en", "author": {"@type": "Person", "@id": "https://applied-ai-center.com/about/#joel", "name": "Joel Hill", "jobTitle": "Principal AI Architect", "url": "https://applied-ai-center.com/about/", "sameAs": ["https://www.linkedin.com/in/joelrhill/", "https://github.com/unowho13"]}, "publisher": {"@type": "Person", "@id": "https://applied-ai-center.com/about/#joel", "name": "Joel Hill", "jobTitle": "Principal AI Architect", "url": "https://applied-ai-center.com/about/", "sameAs": ["https://www.linkedin.com/in/joelrhill/", "https://github.com/unowho13"]}, "articleSection": "Building with AI", "dateModified": "2026-12-13", "keywords": ["Azure portal", "Azure Cloud Shell", "Azure CLI", "Azure PowerShell", "Microsoft Graph", "Bicep", "GitHub Actions"]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://applied-ai-center.com/"}, {"@type": "ListItem", "position": 2, "name": "Insights", "item": "https://applied-ai-center.com/insights/"}, {"@type": "ListItem", "position": 3, "name": "Azure portal vs CLI vs Bicep: three ways to do the same thing, and when to use each", "item": "https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/"}]}</script>
 <script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "url": "https://applied-ai-center.com/insights/azure-portal-vs-cli-vs-bicep/#faq", "mainEntity": [{"@type": "Question", "name": "What is the difference between the Azure portal and the Azure CLI?", "acceptedAnswer": {"@type": "Answer", "text": "The portal is the website you click through. The CLI is a command-line tool that performs the same actions as typed commands. The CLI is better for anything you want to repeat, script or record, and the portal is better for exploring and for one-off settings."}}, {"@type": "Question", "name": "What is Bicep in Azure?", "acceptedAnswer": {"@type": "Answer", "text": "Bicep is Microsoft's language for infrastructure as code. You write a file that describes the Azure resources you want, and Azure creates or updates resources to match it. Running the same file again changes nothing if Azure already matches it."}}, {"@type": "Question", "name": "Is Azure Cloud Shell free?", "acceptedAnswer": {"@type": "Answer", "text": "Using Cloud Shell is free. If you choose to keep files between sessions, it stores them in an Azure storage account in your subscription, which costs a few cents a month. You can also use it without storage, but your files are lost when the session ends."}}, {"@type": "Question", "name": "Should I learn Bash or PowerShell for Azure?", "acceptedAnswer": {"@type": "Answer", "text": "Either works, and Cloud Shell offers both. Bash with the az command matches most online examples. PowerShell suits people who already use it on Windows. Choose the one you can read well enough to check what a script does before you run it."}}, {"@type": "Question", "name": "Why does az rest return access denied for some Microsoft Graph requests?", "acceptedAnswer": {"@type": "Answer", "text": "The Azure CLI signs in with a fixed set of permissions that does not include every Graph permission. Reads such as security defaults or Conditional Access policies need permissions it does not carry. Check those in the Microsoft Entra admin center, or use the Microsoft Graph PowerShell module."}}, {"@type": "Question", "name": "What does Bicep what-if do?", "acceptedAnswer": {"@type": "Answer", "text": "It shows every resource a Bicep deployment would create, modify or delete, without changing anything. Read it before every deployment and compare it with what you expected. A surprise delete or modify is the signal to stop."}}]}</script>
 <script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" data-domains="applied-ai-center.com,www.applied-ai-center.com,proud-sand-0d8d5250f.5.azurestaticapps.net"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<style>
-/* Size-matched fallbacks so the page does not shift when the web fonts finish loading (CLS) */
+<style>/* Size-matched fallbacks so the page does not shift when the web fonts finish loading (CLS) */
 @font-face{font-family:"Manrope Fallback";font-display:swap;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Arimo Bold");font-weight:100 900;size-adjust:100.64%;ascent-override:105.93%;descent-override:29.81%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-display:swap;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Helvetica"),local("Arimo");font-weight:100 400;size-adjust:101.56%;ascent-override:100.93%;descent-override:27.08%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-display:swap;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Arimo Bold");font-weight:500 900;size-adjust:97.88%;ascent-override:104.72%;descent-override:28.1%;line-gap-override:0%}@font-face{font-family:"IBM Plex Mono Fallback";font-display:swap;src:local("Courier New"),local("CourierNewPSMT"),local("Liberation Mono"),local("Cousine");size-adjust:99.98%;ascent-override:102.52%;descent-override:27.5%;line-gap-override:0%}
-
 :root{--bg:#f3f5f7;--panel:#fff;--ink:#15202b;--ink-2:#56636f;--line:#dde3e9;--accent:#0f5f78;--accent-soft:#e1eff3;
 --f-display:"Manrope","Manrope Fallback",system-ui,sans-serif;--f-body:"IBM Plex Sans","IBM Plex Sans Fallback",system-ui,sans-serif;--f-mono:"IBM Plex Mono","IBM Plex Mono Fallback",ui-monospace,Menlo,monospace}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1419;--panel:#161e25;--ink:#e8edf1;--ink-2:#97a4af;--line:#27323c;--accent:#5fb6d1;--accent-soft:#16303a;color-scheme:dark}}
@@ -41,21 +39,6 @@ h2{font-size:21px;margin:34px 0 8px} h3{font-size:16.5px;margin:22px 0 4px}
 p{margin:10px 0} a{color:var(--accent)} li{margin:4px 0}
 .eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .byline{color:var(--ink-2);font-size:14px;margin:6px 0 0}
-.nav{display:flex;gap:6px;flex-wrap:wrap}
-.nav a{font:600 13px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink-2);background:var(--panel)}
-.nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
-.nav a:hover{border-color:var(--accent);color:var(--accent)}
-.nav a[aria-current]:hover{color:var(--panel)}
-/* Sticky site navigation: always visible on desktop; on phones it hides while scrolling down and returns on any scroll up */
-html{scroll-padding-top:66px}
-.nav{position:sticky;top:0;z-index:40;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-8px 0 -8px;padding:max(8px,env(safe-area-inset-top,0px)) 3px 8px;background:var(--bg);clip-path:inset(0 -100vmax -1px);transition:transform .2s ease}
-.nav::-webkit-scrollbar{display:none}
-.nav a{flex:none;white-space:nowrap}
-.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.nav.stuck{box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line)}
-@media (max-width:640px){.nav{gap:4px}.nav a{font-size:12px;padding:6px 9px}.nav .nx{display:none}.nav.hide{transform:translateY(calc(-100% - 2px))}}
-@media (prefers-reduced-motion:reduce){.nav{transition:none}}
-@media print{.nav{position:static;box-shadow:none}}
 article,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px clamp(16px,4vw,34px)}
 .tldr{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:16px 0 6px}
 .tldr b{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
@@ -75,7 +58,13 @@ pre{max-width:100%;overflow-x:auto;background:var(--bg);padding:10px 12px;border
 .note{font-size:14px;color:var(--ink-2)}
 figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
 #faq~h3{border-top:1px solid var(--line);padding-top:14px}
-.list h2{font-size:13px;font-family:var(--f-mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 6px}
+.wide{max-width:1098px}.wide h2{font-size:26px;margin:34px 0 14px}.lede{font-size:17px;max-width:68ch}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px}
+.feat{display:block;border-top:3px solid var(--accent);padding-top:12px;text-decoration:none;color:var(--ink)}.feat h3{margin:0 0 6px;font-size:19px;color:var(--accent)}.feat:hover h3{text-decoration:underline}.feat p{margin:0}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.filter button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px var(--f-body);cursor:pointer}
+.filter button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--panel)}.filter button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rows{list-style:none;margin:0;padding:0}.rows li{margin:0}.item[hidden]{display:none}.item small{font-size:14px;color:var(--ink-2)}.item p{max-width:85ch}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .item{border-top:1px solid var(--line);padding:14px 0}
 .item h3{margin:0 0 4px;font-size:18px} .item h3 a{text-decoration:none} .item h3 a:hover{text-decoration:underline}
 .item p{margin:0;color:var(--ink-2)}
@@ -99,13 +88,27 @@ footer{font-size:12.5px;color:var(--ink-2)}
 </style>
 </head>
 <body>
+<style>
+html{scroll-padding-top:82px}
+.sh{position:sticky;top:0;z-index:40;margin:calc(-1*var(--sh-top,28px)) calc(-1*var(--sh-x,max(16px,env(safe-area-inset-left,0px)))) var(--sh-gap,22px);padding-top:env(safe-area-inset-top,0px);background:var(--panel);border-bottom:1px solid var(--line)}
+.sh-in{max-width:1200px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-left,0px));min-height:62px;display:flex;align-items:center;gap:0 24px}
+.sh a{color:var(--ink);text-decoration:none;font:500 16px/1.25 var(--f-body);min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.sh a:hover{color:var(--accent)}
+.sh a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sh .sh-brand{margin-right:auto;flex-direction:column;align-items:flex-start;justify-content:center;font:800 18px/1.25 var(--f-display)}
+.sh-brand small{font:500 13.5px/1.25 var(--f-body);color:var(--ink-2)}
+.sh-links{display:flex;gap:0 24px}
+.sh a[aria-current]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+@media (max-width:720px){.sh-in{flex-direction:column;align-items:stretch;padding-top:6px;min-height:0}.sh-links{gap:0 clamp(9px,3.2vw,20px)}.sh-links a{font-size:15px}.sh{top:-52px}.sh:has(.sh-brand:focus-visible){top:0}.sh .sh-brand{height:46px}html{scroll-padding-top:60px}}
+@media (max-width:380px){.sh-links{gap:0 9px}.sh-links a{font-size:13.5px}}
+@media print{.sh{display:none}}
+</style><nav class="sh" aria-label="Site"><div class="sh-in"><a class="sh-brand" href="/">Applied AI Center<small>by Joel Hill, Principal AI Architect</small></a><div class="sh-links"><a href="/insights/" aria-current="page">Insights</a><a href="/#examples">Examples</a><a href="/#tools">Tools</a><a href="/about/">About Joel</a><a href="/contact.html">Contact</a></div></div></nav>
 <div class="wrap">
-<nav class="nav" aria-label="Site"><a href="/"><span class="nx">AI </span>Agent ROI<span class="nx"> Calculator</span></a><a href="/project.html"><span class="nx">AI </span>Project Cost<span class="nx"> Calculator</span></a><a href="/insights/" aria-current="page">Insights</a><a href="/contact.html">Contact</a></nav><script>(function(){var n=document.currentScript.previousElementSibling,m=matchMedia("(max-width:640px)"),y=scrollY;function f(){var s=scrollY,d=s-y;n.classList.toggle("stuck",s>4);if(!m.matches||s<=120){n.classList.remove("hide");y=s;return}if(Math.abs(d)<8)return;n.classList.toggle("hide",d>0);y=s}addEventListener("scroll",f,{passive:true});n.addEventListener("focusin",function(){n.classList.remove("hide")});f()})()</script>
 <main id="main">
 <article>
 <div class="eyebrow">Insights · Building with AI</div>
 <h1>Azure portal vs CLI vs Bicep: three ways to do the same thing, and when to use each</h1>
-<p class="byline">By Joel Hill</p>
+<p class="byline">By <a href="/about/">Joel Hill</a>, Principal AI Architect</p>
 <div class="tldr" role="note"><b>TL;DR</b><p>The Azure portal is clicking, the Azure CLI is the same actions typed as commands, and Bicep is a file that declares the end state you want Azure to match. Use the portal to look around and for one-off settings, the CLI for repeatable checks and quick reads, and Bicep for anything you build more than once or need to review before it changes. Azure Cloud Shell gives you the CLI in the browser, already signed in, with nothing to install.</p></div>
 <aside class="highlights" aria-labelledby="applied-ai-highlights">
 <h2 id="applied-ai-highlights">Applied AI Highlights</h2>
@@ -165,7 +168,7 @@ footer{font-size:12.5px;color:var(--ink-2)}
 b.addEventListener('click',function(){navigator.clipboard.writeText(b.closest('.prompt').querySelector('p').textContent).then(function(){
 b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},2000)})})});</script>
 </main>
-<footer>Insights from building the AI Agent ROI Calculator and AI Project Cost Calculator · Written and maintained by Joel Hill · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
+<footer>Applied AI Center · Written and maintained by <a href="/about/">Joel Hill</a> · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
 </div>
 <script>
 // Tables and formula boxes that scroll sideways get a tab stop, so keyboard users can scroll them (WCAG 2.1.1).

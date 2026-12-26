@@ -33,20 +33,6 @@ h1{font-family:var(--f-display);font-size:clamp(26px,4vw,36px);letter-spacing:-.
 .lede{color:var(--ink-2);max-width:72ch;margin:6px 0 0}
 .eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 a{color:var(--accent)}
-.nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px}
-.nav a{font:600 13px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink-2);background:var(--panel)}
-.nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
-.nav a:hover{border-color:var(--accent);color:var(--accent)}
-/* Sticky site navigation: always visible on desktop; on phones it hides while scrolling down and returns on any scroll up */
-html{scroll-padding-top:66px}
-.nav{position:sticky;top:0;z-index:40;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-8px 0 -16px;padding:max(8px,env(safe-area-inset-top,0px)) 3px 8px;background:var(--bg);clip-path:inset(0 -100vmax -1px);transition:transform .2s ease}
-.nav::-webkit-scrollbar{display:none}
-.nav a{flex:none;white-space:nowrap}
-.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.nav.stuck{box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line)}
-@media (max-width:640px){.nav{gap:4px}.nav a{font-size:12px;padding:6px 9px}.nav .nx{display:none}.nav.hide{transform:translateY(calc(-100% - 2px))}}
-@media (prefers-reduced-motion:reduce){.nav{transition:none}}
-@media print{.nav{position:static;box-shadow:none}}
 .panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px;display:flex;flex-direction:column;gap:14px}
 main{display:flex;flex-direction:column;gap:20px}
 h2{font-family:var(--f-display);font-size:19px;margin:0}
@@ -76,8 +62,22 @@ footer{font-size:12.5px;color:var(--ink-2)}
 </style>
 </head>
 <body>
+<!--SITE-HEADER:examples--><style>
+html{scroll-padding-top:82px}
+.sh{position:sticky;top:0;z-index:40;margin:calc(-1*var(--sh-top,28px)) calc(-1*var(--sh-x,max(16px,env(safe-area-inset-left,0px)))) var(--sh-gap,22px);padding-top:env(safe-area-inset-top,0px);background:var(--panel);border-bottom:1px solid var(--line)}
+.sh-in{max-width:1200px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-left,0px));min-height:62px;display:flex;align-items:center;gap:0 24px}
+.sh a{color:var(--ink);text-decoration:none;font:500 16px/1.25 var(--f-body);min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.sh a:hover{color:var(--accent)}
+.sh a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sh .sh-brand{margin-right:auto;flex-direction:column;align-items:flex-start;justify-content:center;font:800 18px/1.25 var(--f-display)}
+.sh-brand small{font:500 13.5px/1.25 var(--f-body);color:var(--ink-2)}
+.sh-links{display:flex;gap:0 24px}
+.sh a[aria-current]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+@media (max-width:720px){.sh-in{flex-direction:column;align-items:stretch;padding-top:6px;min-height:0}.sh-links{gap:0 clamp(9px,3.2vw,20px)}.sh-links a{font-size:15px}.sh{top:-52px}.sh:has(.sh-brand:focus-visible){top:0}.sh .sh-brand{height:46px}html{scroll-padding-top:60px}}
+@media (max-width:380px){.sh-links{gap:0 9px}.sh-links a{font-size:13.5px}}
+@media print{.sh{display:none}}
+</style><nav class="sh" aria-label="Site"><div class="sh-in"><a class="sh-brand" href="/">Applied AI Center<small>by Joel Hill, Principal AI Architect</small></a><div class="sh-links"><a href="/insights/">Insights</a><a href="/#examples" aria-current="page">Examples</a><a href="/#tools">Tools</a><a href="/about/">About Joel</a><a href="/contact.html">Contact</a></div></div></nav><!--/SITE-HEADER-->
 <div class="wrap">
-  <nav class="nav" aria-label="Site"><a href="/"><span class="nx">AI </span>Agent ROI<span class="nx"> Calculator</span></a><a href="/project.html"><span class="nx">AI </span>Project Cost<span class="nx"> Calculator</span></a><a href="/insights/">Insights</a><a href="/contact.html">Contact</a></nav><script>(function(){var n=document.currentScript.previousElementSibling,m=matchMedia("(max-width:640px)"),y=scrollY;function f(){var s=scrollY,d=s-y;n.classList.toggle("stuck",s>4);if(!m.matches||s<=120){n.classList.remove("hide");y=s;return}if(Math.abs(d)<8)return;n.classList.toggle("hide",d>0);y=s}addEventListener("scroll",f,{passive:true});n.addEventListener("focusin",function(){n.classList.remove("hide")});f()})()</script>
   <header>
     <div class="eyebrow">Demo · Amazon Bedrock</div>
     <h1>Site Q&amp;A on AWS</h1>
@@ -97,7 +97,7 @@ footer{font-size:12.5px;color:var(--ink-2)}
       <div class="row"><span class="count" id="count">0 / 500</span><button class="btn" id="send" type="submit">Ask</button></div>
     </form>
     <div id="ts"></div>
-    <p class="note">You're chatting with an AI that can be wrong. Each question is answered on its own, so include any context it needs. Please don't enter personal information. Your question goes to Amazon Web Services to be answered. We log usage (tokens, cost, topic), never your question. Cloudflare Turnstile checks invisibly that you're a person; see its <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener">Privacy Addendum</a>. <a href="/#about">Site privacy</a></p>
+    <p class="note">You're chatting with an AI that can be wrong. Each question is answered on its own, so include any context it needs. Please don't enter personal information. Your question goes to Amazon Web Services to be answered. We log usage (tokens, cost, topic), never your question. Cloudflare Turnstile checks invisibly that you're a person; see its <a href="https://www.cloudflare.com/turnstile-privacy-policy/" rel="noopener">Privacy Addendum</a>. <a href="/tools/ai-agent-roi-calculator/#about">Site privacy</a></p>
   </section>
   <section class="panel" aria-labelledby="how">
     <h2 id="how">How it works</h2>

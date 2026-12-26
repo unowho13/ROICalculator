@@ -8,6 +8,7 @@ description: How applied-ai-center.com was built with about $2 of a Claude Pro s
 dateModified: 2026-12-24
 timeSpent: About 8 hours of hands-on time over 3 days, for two calculators, the custom domain and search setup
 timeBasis: estimate
+platforms: Azure, Claude Code
 techStack: Claude Code (Claude Pro), Claude API, GitHub, GitHub Actions, Azure Static Web Apps, Cloudflare Registrar, Cloudflare DNS, Umami Cloud, Playwright, Python build scripts
 runningCost: About $10 a month, mostly the Microsoft 365 license; hosting is $0. Building it used about $2 of Claude Pro (3 days of a $20 month)
 skillLevel: Beginner: you make the decisions and follow dashboard steps, Claude writes the code
@@ -16,7 +17,7 @@ takeawayPrompt: Build me a static website for [your purpose] that I can host fre
 
 ## What tools does it take to build a website with Claude?
 
-This site has two calculators, the [AI Agent ROI Calculator](/) and the [AI Project Cost Calculator](/project.html), plus this Insights section. [Claude](https://claude.com/pricing) wrote nearly all of it: the HTML, CSS and JavaScript, the calculator math, the test scripts, the weekly price-check automation, the structured data for search engines and most of the written copy. My part was deciding what to build, reviewing every result, and doing the steps that needed my own accounts, such as buying the domain and working through the Azure and Cloudflare dashboards.
+This site has two calculators, the [AI Agent ROI Calculator](/tools/ai-agent-roi-calculator/) and the [AI Project Cost Calculator](/tools/ai-project-cost-calculator/), plus this Insights section. [Claude](https://claude.com/pricing) wrote nearly all of it: the HTML, CSS and JavaScript, the calculator math, the test scripts, the weekly price-check automation, the structured data for search engines and most of the written copy. My part was deciding what to build, reviewing every result, and doing the steps that needed my own accounts, such as buying the domain and working through the Azure and Cloudflare dashboards.
 
 The site works in four stages. I describe a change and Claude builds it and opens a pull request. GitHub builds and tests it and Azure gives it a preview site, then a merge deploys it. Azure Static Web Apps serves the site to visitors through a Cloudflare domain. Every Monday a scheduled job checks AI model prices and only updates them on its own when nothing looks doubtful. Two later additions have their own write-ups and diagrams: the [secure contact form](/insights/ai-built-secure-contact-form/) and the [public site assistant](/insights/ai-built-public-site-assistant-agent/).
 

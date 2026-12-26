@@ -18,7 +18,7 @@ const pages = [];
   for (const f of readdirSync(d)) {
     const p = path.join(d, f);
     if (statSync(p).isDirectory()) walk(p);
-    else if (f.endsWith(".html")) pages.push("/" + path.relative(SITE, p).replace(/\\/g, "/").replace(/(^|\/)index\.html$/, "$1"));
+    else if (f.endsWith(".html") && f !== "404.html") pages.push("/" + path.relative(SITE, p).replace(/\\/g, "/").replace(/(^|\/)index\.html$/, "$1"));
   }
 })(SITE);
 pages.sort();

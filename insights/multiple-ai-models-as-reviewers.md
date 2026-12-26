@@ -8,6 +8,7 @@ description: Why using a second AI model to review and challenge the first one's
 dateModified: 2026-12-24
 timeSpent: About 30 minutes to set up a drafter, a reviewer and a final checker
 timeBasis: estimate
+platforms: Platform Agnostic, Claude Code
 techStack: Claude Code, Claude Code sub-agents, a drafting model, a reviewer model from a different family
 runningCost: Roughly 2 to 3 times the model usage of a single pass, so save it for work where mistakes are costly
 skillLevel: Beginner to intermediate: writing role prompts, no code required
@@ -42,7 +43,7 @@ In practice, one sub-agent owns the analysis. Another reviews the findings. A th
 
 Because the best single model still has blind spots, and it can't see them in its own output. Swapping in a newer model raises the baseline, but it doesn't add a second point of view. A reviewer with different defaults does.
 
-There's also a practical benefit. The workflow outlives any one model. As new models are released, I swap out the models behind the agents and keep the roles, prompts and review loop intact. Choosing which model fills each role is a cost and capability decision, which is what the [AI Agent ROI Calculator](/) helps estimate.
+There's also a practical benefit. The workflow outlives any one model. As new models are released, I swap out the models behind the agents and keep the roles, prompts and review loop intact. Choosing which model fills each role is a cost and capability decision, which is what the [AI Agent ROI Calculator](/tools/ai-agent-roi-calculator/) helps estimate.
 
 ## How do you write a good prompt for an AI reviewer?
 
@@ -107,4 +108,4 @@ The workflow stays the same. You swap the model behind each agent role and keep 
 
 ### Does adding reviewer models cost more?
 
-Yes, each extra model call adds token cost, so a review loop costs more per task than a single call. Whether it pays off depends on how costly a missed mistake is. The [AI Agent ROI Calculator](/) can help compare model costs for a workload.
+Yes, each extra model call adds token cost, so a review loop costs more per task than a single call. Whether it pays off depends on how costly a missed mistake is. The [AI Agent ROI Calculator](/tools/ai-agent-roi-calculator/) can help compare model costs for a workload.

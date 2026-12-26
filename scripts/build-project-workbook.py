@@ -1,5 +1,5 @@
-# Builds site/ai-project-cost-calculator.xlsx, the Excel version of site/project.html.
-# Keep its constants and formulas in step with project.html. Run: python3 scripts/build-project-workbook.py site/ai-project-cost-calculator.xlsx
+# Builds site/ai-project-cost-calculator.xlsx, the Excel version of site/tools/ai-project-cost-calculator/index.html.
+# Keep its constants and formulas in step with that page. Run: python3 scripts/build-project-workbook.py site/ai-project-cost-calculator.xlsx
 # then open and save it in Excel (or recalculate with LibreOffice) so cached values are stored.
 import sys
 from openpyxl import Workbook

@@ -8,6 +8,7 @@ description: Why business calculations like depreciation should be their own rev
 dateModified: 2026-12-10
 timeSpent: About 2 to 4 hours of review with finance to adapt the free skill, plus time to wire the data tools
 timeBasis: estimate
+platforms: Platform Agnostic
 techStack: Agent skill or sub-agent instructions, Code Interpreter with Python decimal, fixed-asset system and general-ledger data tools, separate evaluator agent
 runningCost: A few model calls per question; costs grow with portfolio-size data pulls, so load large extracts as files
 skillLevel: Intermediate: comfortable writing agent instructions and working with finance on accounting policy
@@ -78,7 +79,7 @@ On this site I used a similar approach for the calculators: outside AI critique,
 
 Any calculation where the company has a policy, an owner and an audit trail. Good candidates are lease accounting, revenue recognition, cost allocations, currency translation, capitalization decisions, commission calculations and anything that feeds a forecast leadership signs off on. A useful test: if finance would want to approve a spreadsheet that does this, they should approve the agent instructions that do it too.
 
-This pattern becomes more important as AI agents move beyond answering questions and start producing numbers people use to make decisions. Specialized skills aren't necessarily about making the AI smarter. They're about making important business logic intentional, reviewable, testable and agreed upon by the people responsible for it. If you are estimating whether a financial agent like this is worth building, the [AI Agent ROI Calculator](/) and the [AI Project Cost Calculator](/project.html) can help size it.
+This pattern becomes more important as AI agents move beyond answering questions and start producing numbers people use to make decisions. Specialized skills aren't necessarily about making the AI smarter. They're about making important business logic intentional, reviewable, testable and agreed upon by the people responsible for it. If you are estimating whether a financial agent like this is worth building, the [AI Agent ROI Calculator](/tools/ai-agent-roi-calculator/) and the [AI Project Cost Calculator](/tools/ai-project-cost-calculator/) can help size it.
 
 ## Where can you download the free depreciation skill?
 

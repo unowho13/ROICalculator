@@ -271,6 +271,7 @@ description: Weekly update on new AI models, price changes, capability scores an
 dateModified: ${d.date}
 timeSpent: About 15 minutes of automated checks each week, plus a few minutes of human review
 timeBasis: estimate
+platforms: Model updates
 techStack: GitHub Actions, Claude API with web search, LiteLLM model price list, Epoch AI Capabilities Index, LMArena, Node.js, Python
 runningCost: Under $1 a week in Claude API calls (estimate)
 skillLevel: Beginner to read; intermediate to build the weekly automation

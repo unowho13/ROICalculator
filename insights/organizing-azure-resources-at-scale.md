@@ -8,6 +8,7 @@ description: How a company should organize Azure resources before building AI wo
 dateModified: 2026-12-24
 timeSpent: About 1 hour to agree the layout before the first resource exists
 timeBasis: estimate
+platforms: Azure
 techStack: Azure management groups, Azure subscriptions, Azure resource groups, Cloud Adoption Framework naming, Azure Policy, Azure RBAC, Azure Cost Management, Bicep or Terraform, CLAUDE.md
 runningCost: $0: the layout, tags, policies and budgets are free; you pay only for the resources inside
 skillLevel: Intermediate: basic Azure portal and role assignment knowledge

@@ -15,6 +15,8 @@ Posts live in insights/*.md with front matter:
     techStack: Azure Functions, Azure SQL, GitHub Actions          -> comma-separated, shown as chips
     runningCost: About $0 a month
     skillLevel: Intermediate: comfortable in the Azure portal
+    platforms: Azure, Claude Code -> filter tags on the index; see PLATFORMS for the allowed values
+    featured: 1                   -> optional: shows in Featured, in this order; needs cardTitle and cardText
     takeawayPrompt: 4-6 sentence starter prompt for building what the post covers
     ---
 
@@ -29,16 +31,16 @@ Run: python3 build_insights.py   (build.py also runs it)
 """
 import html, json, os, re, glob
 
-SITE = "https://applied-ai-center.com"
+import chrome
+
+SITE = chrome.SITE
 ROOT = os.path.dirname(os.path.abspath(__file__))
 SRC = os.path.join(ROOT, "insights")
 OUT = os.path.join(ROOT, "site", "insights")
 OUT_ROOT = os.path.join(ROOT, "site")
-AUTHOR = {"@type": "Person", "name": "Joel Hill", "url": SITE + "/"}
+AUTHOR = chrome.AUTHOR
 FAQ_HEADING = "frequently asked questions"
-HIGHLIGHTS = ("timeSpent", "timeBasis", "techStack", "runningCost", "skillLevel", "takeawayPrompt")
-UMAMI = ('<script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" '
-         'data-domains="applied-ai-center.com,www.applied-ai-center.com,proud-sand-0d8d5250f.5.azurestaticapps.net"></script>')
+HIGHLIGHTS = ("timeSpent", "timeBasis", "techStack", "runningCost", "skillLevel", "takeawayPrompt", "platforms")
 
 
 # ---------- front matter and Markdown ----------
@@ -188,9 +190,6 @@ def highlights(meta):
 </aside>"""
 
 
-# Sticky site navigation: adds a divider once scrolled; on phones hides on scroll down, returns on scroll up
-NAV_JS = """<script>(function(){var n=document.currentScript.previousElementSibling,m=matchMedia("(max-width:640px)"),y=scrollY;function f(){var s=scrollY,d=s-y;n.classList.toggle("stuck",s>4);if(!m.matches||s<=120){n.classList.remove("hide");y=s;return}if(Math.abs(d)<8)return;n.classList.toggle("hide",d>0);y=s}addEventListener("scroll",f,{passive:true});n.addEventListener("focusin",function(){n.classList.remove("hide")});f()})()</script>"""
-
 SCROLL_JS = """<script>
 // Tables and formula boxes that scroll sideways get a tab stop, so keyboard users can scroll them (WCAG 2.1.1).
 (function(){var q=0;function f(){q=0;document.querySelectorAll(".tablewrap,.formula").forEach(function(e,i){var o=e.scrollWidth>e.clientWidth+1;
@@ -205,6 +204,19 @@ b.addEventListener('click',function(){navigator.clipboard.writeText(b.closest('.
 b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},2000)})})});</script>"""
 
 
+PLATFORMS = ["Azure", "AWS", "Copilot Studio", "Claude Code", "Platform Agnostic", "Model updates"]
+
+FILTER_JS = """<script>(function(){var f=document.querySelector(".filter"),r=[].slice.call(document.querySelectorAll(".rows li"));
+f.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.textContent,n=0;
+[].forEach.call(f.children,function(x){x.setAttribute("aria-pressed",String(x===b))});
+r.forEach(function(l){l.hidden=k!=="All"&&l.dataset.p.split("|").indexOf(k)<0;if(!l.hidden)n++});
+document.getElementById("shown").textContent=n+" insights shown"})})()</script>"""
+
+
+def first_sentence(s):
+    return re.split(r"(?<=[.!?])\s+(?=[A-Z])", s)[0]
+
+
 def describe(meta):
     if meta.get("description"):
         return plain(meta["description"])
@@ -217,9 +229,6 @@ def describe(meta):
 
 # ---------- page shell ----------
 CSS = """
-/* Size-matched fallbacks so the page does not shift when the web fonts finish loading (CLS) */
-@font-face{font-family:"Manrope Fallback";font-display:swap;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Arimo Bold");font-weight:100 900;size-adjust:100.64%;ascent-override:105.93%;descent-override:29.81%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-display:swap;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Helvetica"),local("Arimo");font-weight:100 400;size-adjust:101.56%;ascent-override:100.93%;descent-override:27.08%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-display:swap;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Arimo Bold");font-weight:500 900;size-adjust:97.88%;ascent-override:104.72%;descent-override:28.1%;line-gap-override:0%}@font-face{font-family:"IBM Plex Mono Fallback";font-display:swap;src:local("Courier New"),local("CourierNewPSMT"),local("Liberation Mono"),local("Cousine");size-adjust:99.98%;ascent-override:102.52%;descent-override:27.5%;line-gap-override:0%}
-
 :root{--bg:#f3f5f7;--panel:#fff;--ink:#15202b;--ink-2:#56636f;--line:#dde3e9;--accent:#0f5f78;--accent-soft:#e1eff3;
 --f-display:"Manrope","Manrope Fallback",system-ui,sans-serif;--f-body:"IBM Plex Sans","IBM Plex Sans Fallback",system-ui,sans-serif;--f-mono:"IBM Plex Mono","IBM Plex Mono Fallback",ui-monospace,Menlo,monospace}
 @media (prefers-color-scheme:dark){:root{--bg:#0e1419;--panel:#161e25;--ink:#e8edf1;--ink-2:#97a4af;--line:#27323c;--accent:#5fb6d1;--accent-soft:#16303a;color-scheme:dark}}
@@ -232,21 +241,6 @@ h2{font-size:21px;margin:34px 0 8px} h3{font-size:16.5px;margin:22px 0 4px}
 p{margin:10px 0} a{color:var(--accent)} li{margin:4px 0}
 .eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
 .byline{color:var(--ink-2);font-size:14px;margin:6px 0 0}
-.nav{display:flex;gap:6px;flex-wrap:wrap}
-.nav a{font:600 13px var(--f-body);padding:6px 12px;border-radius:999px;border:1px solid var(--line);text-decoration:none;color:var(--ink-2);background:var(--panel)}
-.nav a[aria-current]{background:var(--accent);border-color:var(--accent);color:var(--panel)}
-.nav a:hover{border-color:var(--accent);color:var(--accent)}
-.nav a[aria-current]:hover{color:var(--panel)}
-/* Sticky site navigation: always visible on desktop; on phones it hides while scrolling down and returns on any scroll up */
-html{scroll-padding-top:66px}
-.nav{position:sticky;top:0;z-index:40;flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none;margin:-8px 0 -8px;padding:max(8px,env(safe-area-inset-top,0px)) 3px 8px;background:var(--bg);clip-path:inset(0 -100vmax -1px);transition:transform .2s ease}
-.nav::-webkit-scrollbar{display:none}
-.nav a{flex:none;white-space:nowrap}
-.nav a:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
-.nav.stuck{box-shadow:0 0 0 100vmax var(--bg),0 1px 0 100vmax var(--line)}
-@media (max-width:640px){.nav{gap:4px}.nav a{font-size:12px;padding:6px 9px}.nav .nx{display:none}.nav.hide{transform:translateY(calc(-100% - 2px))}}
-@media (prefers-reduced-motion:reduce){.nav{transition:none}}
-@media print{.nav{position:static;box-shadow:none}}
 article,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px clamp(16px,4vw,34px)}
 .tldr{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:16px 0 6px}
 .tldr b{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
@@ -266,7 +260,13 @@ pre{max-width:100%;overflow-x:auto;background:var(--bg);padding:10px 12px;border
 .note{font-size:14px;color:var(--ink-2)}
 figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
 #faq~h3{border-top:1px solid var(--line);padding-top:14px}
-.list h2{font-size:13px;font-family:var(--f-mono);font-weight:500;letter-spacing:.08em;text-transform:uppercase;color:var(--ink-2);margin:26px 0 6px}
+.wide{max-width:1098px}.wide h2{font-size:26px;margin:34px 0 14px}.lede{font-size:17px;max-width:68ch}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px}
+.feat{display:block;border-top:3px solid var(--accent);padding-top:12px;text-decoration:none;color:var(--ink)}.feat h3{margin:0 0 6px;font-size:19px;color:var(--accent)}.feat:hover h3{text-decoration:underline}.feat p{margin:0}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.filter button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px var(--f-body);cursor:pointer}
+.filter button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--panel)}.filter button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rows{list-style:none;margin:0;padding:0}.rows li{margin:0}.item[hidden]{display:none}.item small{font-size:14px;color:var(--ink-2)}.item p{max-width:85ch}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
 .item{border-top:1px solid var(--line);padding:14px 0}
 .item h3{margin:0 0 4px;font-size:18px} .item h3 a{text-decoration:none} .item h3 a:hover{text-decoration:underline}
 .item p{margin:0;color:var(--ink-2)}
@@ -290,44 +290,14 @@ footer{font-size:12.5px;color:var(--ink-2)}
 """
 
 
-def page(title, desc, canonical, body, schema, og_type="article"):
-    blobs = [json.dumps(s, ensure_ascii=False).replace("</", "<\\/") for s in schema]
-    ld = "\n".join(f'<script type="application/ld+json">{b}</script>' for b in blobs)
-    e = lambda s: html.escape(s, quote=True)
-    return f"""<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
-<title>{e(title)}</title>
-<meta name="description" content="{e(desc)}">
-<link rel="canonical" href="{canonical}">
-<link rel="icon" href="/favicon.svg" type="image/svg+xml">
-<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
-<link rel="apple-touch-icon" href="/apple-touch-icon.png">
-<meta name="theme-color" content="#0f5f78">
-<meta property="og:type" content="{og_type}">
-<meta property="og:site_name" content="Applied AI Center">
-<meta property="og:title" content="{e(title)}">
-<meta property="og:description" content="{e(desc)}">
-<meta property="og:url" content="{canonical}">
-<meta property="og:image" content="{SITE}/og-image.png">
-<meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="{SITE}/og-image.png">
-{ld}
-{UMAMI}
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
-<style>{CSS}</style>
-</head>
-<body>
-<div class="wrap">
-<nav class="nav" aria-label="Site"><a href="/"><span class="nx">AI </span>Agent ROI<span class="nx"> Calculator</span></a><a href="/project.html"><span class="nx">AI </span>Project Cost<span class="nx"> Calculator</span></a><a href="/insights/" aria-current="page">Insights</a><a href="/contact.html">Contact</a></nav>{NAV_JS}
+def page(title, desc, canonical, body, schema, og_type="article", wrap="wrap"):
+    return f"""{chrome.head(title, desc, canonical, schema, CSS, og_type)}<body>
+{chrome.header("insights")}
+<div class="{wrap}">
 <main id="main">
 {body}
 </main>
-<footer>Insights from building the AI Agent ROI Calculator and AI Project Cost Calculator · Written and maintained by Joel Hill · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
+<footer>{chrome.NAME} · Written and maintained by <a href="/about/">Joel Hill</a> · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
 </div>
 {SCROLL_JS}
 <script src="/assistant.js" defer></script>
@@ -367,7 +337,7 @@ def build():
             {"@type": "ListItem", "position": 3, "name": plain(p["title"]), "item": p["url"]}]}
         article = {"@context": "https://schema.org", "@type": "Article", "headline": plain(p["title"]),
                    "description": p["desc"], "abstract": plain(p["tldr"]), "url": p["url"],
-                   "mainEntityOfPage": p["url"], "image": SITE + "/og-image.png", "inLanguage": "en",
+                   "mainEntityOfPage": p["url"], "image": SITE + "/og-site.png", "inLanguage": "en",
                    "author": AUTHOR, "publisher": AUTHOR, "articleSection": p["topic"]}
         if p.get("dateModified"): article["dateModified"] = p["dateModified"]
         article["keywords"] = [t.strip() for t in p["techStack"].split(",") if t.strip()]
@@ -379,7 +349,7 @@ def build():
         body = f"""<article>
 <div class="eyebrow">Insights · {html.escape(p['topic'])}</div>
 <h1>{inline(p['title'])}</h1>
-<p class="byline">By Joel Hill</p>
+<p class="byline">By <a href="/about/">Joel Hill</a>, Principal AI Architect</p>
 <div class="tldr" role="note"><b>TL;DR</b><p>{inline(p['tldr'])}</p></div>
 {highlights(p)}
 <nav class="toc" aria-label="On this page"><b>On this page</b><ol>{toc}</ol></nav>
@@ -390,23 +360,30 @@ def build():
         with open(os.path.join(OUT, p["slug"], "index.html"), "w", encoding="utf-8") as f:
             f.write(page(plain(p["title"]) + " | Insights", p["desc"], p["url"], body, schema))
 
-    # index
-    groups = ""
-    for t in topics:
-        items = "".join(f'<div class="item"><h3><a href="/insights/{p["slug"]}/">{inline(p["title"])}</a></h3><p>{inline(p["tldr"])}</p></div>'
-                        for p in posts if p["topic"] == t)
-        groups += f'<section class="list"><h2>{html.escape(t)}</h2>{items}</section>'
-    idx_desc = "Practical write-ups on building, costing and running AI agents and AI-built tools, from the builder of the AI Agent ROI Calculator."
+    # index: featured posts, then every post with a platform filter (all of it is in the HTML; the script only hides rows)
+    for p in posts:
+        p["tags"] = [t.strip() for t in p["platforms"].split(",") if t.strip()]
+        if not p["tags"] or set(p["tags"]) - set(PLATFORMS):
+            raise SystemExit(f"{p['slug']}: platforms must come from {PLATFORMS}")
+    feat = "".join(f'<a class="feat" href="/insights/{p["slug"]}/"><h3>{html.escape(p["cardTitle"])}</h3><p>{html.escape(p["cardText"])}</p></a>'
+                   for p in sorted((p for p in posts if p.get("featured")), key=lambda p: int(p["featured"])))
+    rows = "".join(f'<li class="item" data-p="{"|".join(p["tags"])}"><h3><a href="/insights/{p["slug"]}/">{inline(p["title"])}</a></h3>'
+                   f'<p>{inline(first_sentence(p["tldr"]))}</p><small>{" · ".join(p["tags"])}</small></li>' for p in posts)
+    chips = "".join(f'<button type="button" aria-pressed="{"true" if k == "All" else "false"}">{k}</button>' for k in ["All"] + [k for k in PLATFORMS if any(k in p["tags"] for p in posts)])
+    idx_desc = "First-hand write-ups on building, securing, costing and running AI agents, with test results and real costs."
     idx_schema = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Insights", "url": SITE + "/insights/",
                    "description": idx_desc, "author": AUTHOR, "hasPart": [{"@type": "Article", "headline": plain(p["title"]), "url": p["url"]} for p in posts]}]
-    body = f"""<div class="panel">
-<div class="eyebrow">Insights</div>
-<h1>Insights</h1>
-<p class="byline">{html.escape(idx_desc)} Each one opens with a short answer.</p>
-{groups}
-</div>"""
+    body = f"""<h1>Insights</h1>
+<p class="lede">{html.escape(idx_desc)} Each one opens with a short answer.</p>
+<h2>Featured</h2>
+<div class="feats">{feat}</div>
+<h2 id="all">All insights</h2>
+<div class="filter" role="group" aria-label="Filter by platform">{chips}</div>
+<p class="vh" role="status" id="shown"></p>
+<ul class="rows">{rows}</ul>
+{FILTER_JS}"""
     with open(os.path.join(OUT, "index.html"), "w", encoding="utf-8") as f:
-        f.write(page("Insights | Applied AI Center", idx_desc, SITE + "/insights/", body, idx_schema, og_type="website"))
+        f.write(page("Insights | Applied AI Center", idx_desc, SITE + "/insights/", body, idx_schema, og_type="website", wrap="wrap wide"))
 
     # llms.txt: rewrite the "## Insights" section, placed before "## Resources"
     lt_path = os.path.join(ROOT, "site", "llms.txt")

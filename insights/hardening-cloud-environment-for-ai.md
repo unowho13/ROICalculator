@@ -8,6 +8,7 @@ description: How to harden an Azure subscription, Microsoft 365 tenant, domain a
 dateModified: 2026-12-24
 timeSpent: About 54 minutes of my time, plus about 15 minutes for the emergency admin account once the security keys arrive
 timeBasis: logged
+platforms: Azure, Claude Code
 techStack: Claude Code, Azure Cloud Shell, Azure CLI, Microsoft Graph, Bicep, Azure Policy, Azure Cost Management budgets, Microsoft Entra ID (security defaults, passkeys), Cloudflare DNS, GitHub rulesets, Dependabot, FIDO2 security keys
 runningCost: $0 a month for every control; about $60 one time for two hardware security keys. The work used about $1 of a $20 Claude Pro month (1 day, prorated)
 skillLevel: Beginner to intermediate: able to sign in to the Azure portal as an admin and paste commands into Cloud Shell
