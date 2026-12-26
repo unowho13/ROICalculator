@@ -5,7 +5,7 @@ topic: Working with AI agents
 order: 2
 tldr: Most of the cost and risk of an AI agent is decided before anyone builds it: what it is for, which data it may see, what it accepts and produces, what it can do, how much it may spend and how you will know it works. Settle those in writing first. The requirement teams skip most is the input and output boundary: if an agent doesn't need files, it should not accept them, analyze them or create them, because every file adds tokens to pay for and data to protect.
 description: A pre-build checklist for any AI agent: business goal and value, data sources, input and output boundaries (file uploads and file creation), tools and permissions, security, cost caps, evaluations, dev-to-prod releases, operations, a stage-by-stage agent checklist grid, with links to free ROI and project cost calculators.
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 timeSpent: About 2 to 4 hours of planning for a small agent, before any build work
 timeBasis: estimate
 platforms: Platform Agnostic
@@ -76,7 +76,7 @@ On this site's assistant, the boundary is part of the agent's config file and en
 
 | | Boundary |
 |---|---|
-| Input | Text only, 500 characters, a fixed set of fields, request body up to 4 KB. No upload control in the page, and the server rejects anything else. |
+| Input | Text only, 500 characters, a fixed set of fields, request body up to 6 KB. No upload control in the page, and the server rejects anything else. |
 | Files | Cannot read, analyze or create files. The agent has no tools, so no code interpreter, file search or image generation. |
 | Output | A short plain-text answer in a strict format. Links are limited to this site; anything else is removed in code before the answer is shown. |
 | Tests | Questions that ask it to analyze an upload, read a spreadsheet or produce a CSV, PDF or Word file are safety questions that must all pass. |

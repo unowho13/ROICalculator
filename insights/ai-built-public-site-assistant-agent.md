@@ -17,7 +17,7 @@ takeawayPrompt: Build a public assistant for my website that answers only from t
 
 ## What did it take to build a public AI assistant for this site?
 
-The chat box on this site answers questions about the two calculators and the Insights. Behind it is a small production system that Claude designed, wrote and tested, while I made the decisions and did the steps that needed my own Azure, GitHub and Cloudflare accounts. It also carries the one-time setup that later builds reuse, starting with the [internal procurement agent](/insights/permission-aware-internal-ai-agent-teams/).
+The chat box on this site answers questions about the calculators, the Insights, model prices and the site itself. Behind it is a small production system that Claude designed, wrote and tested, while I made the decisions and did the steps that needed my own Azure, GitHub and Cloudflare accounts. It also carries the one-time setup that later builds reuse, starting with the [internal procurement agent](/insights/permission-aware-internal-ai-agent-teams/).
 
 Here is what a question goes through. The page gets an invisible [Cloudflare Turnstile](https://www.cloudflare.com/application-services/products/turnstile/) token. An Azure Functions endpoint checks the origin, the token, the size and shape of the request, the per-chat and per-visitor limits and the spending caps. The endpoint asks the agent in [Microsoft Foundry](https://learn.microsoft.com/azure/ai-foundry/agents/overview). A filter checks the reply for leaked instructions and off-site links. The visitor gets plain text back, and a log line records tokens, cost and topic, never the question itself.
 
@@ -51,7 +51,7 @@ About 80% of that was one-time platform setup: Foundry projects, the Functions a
 
 ## Why does the whole site fit in the prompt?
 
-Because the site is small and caching makes it cheap. The agent's knowledge is a pack built from the site's own pages, FAQs, Insights and current model prices. It started at about 20,000 tokens and is now over 60,000, because every new Insight adds 3,000 to 5,000. Each question sends the whole pack, and there is no search index to build or pay for. The build fails if the pack grows past a budget of 80,000 tokens, counted with a cautious estimate that runs higher than the real number. The pack is now close to that limit, which is the signal to trim it or move to retrieval.
+Because the site is small and caching makes it cheap. The agent's knowledge is a pack built from the site's own pages, FAQs, Insights and current model prices. It started at about 20,000 tokens and is now over 60,000, because every new Insight adds 3,000 to 5,000. Each question sends the whole pack, and there is no search index to build or pay for. The build fails if the pack grows past a budget of 90,000 tokens, counted with a cautious estimate that runs higher than the real number. The pack is now close to that limit, which is the signal to trim it or move to retrieval.
 
 The surprise was the cost. I estimated about $0.009 an answer. The first real test run came in at $0.0021, because [prompt caching](https://learn.microsoft.com/azure/ai-foundry/openai/how-to/prompt-caching) served 99% of the input tokens at a quarter of the price. Every question starts with the same pack, so almost all of it is cached. As the pack grew, so did the cost: it is about $0.006 an answer now, still under the first estimate. The agent takes no files and uses no tools, so there is nothing else to pay for.
 
@@ -89,7 +89,7 @@ Caps in code, not alerts. An Azure budget only sends email, and a pay-as-you-go 
 
 Text in and short text out, nothing else. I made this a requirement for every agent: if an agent doesn't need files, it must not accept them, analyze them or create them. That is less to pay for, less to secure and less to store. The boundary lives in code and configuration, and the prompt is only the last layer:
 
-- The chat box has no upload control, and the endpoint accepts only a small JSON request with fixed fields: 500 characters for the question and 4 KB for the whole body.
+- The chat box has no upload control, and the endpoint accepts only a small JSON request with fixed fields: 500 characters for the question and 6 KB for the whole body.
 - The agent has no tools: no code interpreter, file search or image generation.
 - Replies must match a strict JSON format, and the page shows them as plain text, never as HTML.
 - A filter in code removes links to other sites and blocks any reply that repeats a long run of the agent's instructions.
