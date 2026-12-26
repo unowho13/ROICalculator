@@ -9,9 +9,6 @@ dateModified: 2026-12-26
 timeSpent: About an hour analyzing different orchestration options within Microsoft
 timeBasis: estimate
 platforms: Azure, Copilot Studio
-featured: 3
-cardTitle: Copilot Studio or Azure to run many agents?
-cardText: When agents act as the signed-in person, identity decides the platform, not convenience.
 techStack: Microsoft 365 Agents SDK (Python), Microsoft Teams, Azure Bot Service, Microsoft Entra ID (single sign-on and on-behalf-of tokens), Copilot Studio, Microsoft Foundry, SharePoint Framework (comparison), Agent2Agent protocol (comparison)
 runningCost: $0 to decide. Running cost depends on the choice: Copilot Studio bills Copilot Credits for people without a Microsoft 365 Copilot license, a custom orchestrator bills model tokens and hosting
 skillLevel: Intermediate: you know what Teams apps, Copilot Studio and Azure subscriptions are, and have built or planned at least one agent
