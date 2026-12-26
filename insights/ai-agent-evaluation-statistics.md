@@ -9,6 +9,9 @@ dateModified: 2026-12-26
 timeSpent: No new test runs. This reuses results saved from two agent builds, so your time goes into the analysis, about 1 to 2 hours with AI
 timeBasis: estimate
 platforms: Platform Agnostic
+featured: 3
+cardTitle: How sure are you that your AI agent works?
+cardText: The same agent scored 81, 79 and 82 on one test in a day. How many tests it takes to trust a score, and why.
 techStack: Python, NumPy, SciPy, GitHub Actions run logs, Claude Code
 runningCost: $0 to analyze runs you already have. New runs depend on your model's price. On a model that caches prompts, repeating a question can cost about 75% less than asking a new one
 skillLevel: Intermediate: comfortable with basic probability. The summary table needs no math
