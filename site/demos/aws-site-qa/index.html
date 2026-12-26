@@ -4,7 +4,6 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Site Q&amp;A on AWS · Applied AI Center</title>
-<meta name="robots" content="noindex">
 <meta name="description" content="Ask an AI agent built on Amazon Bedrock about this site: the calculators, model prices and Insights. It searches the site and answers with links.">
 <link rel="icon" href="/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
@@ -117,9 +116,9 @@ footer{font-size:12.5px;color:var(--ink-2)}
 <script>
 (() => {
 // Same boundaries as the site assistant: text only, no files, replies shown as plain text, links to this site only.
-// The page answers only where an environment is filled in. prod stays empty until go-live.
+// The page answers only where an environment is filled in.
 const ENVS = {
-  prod: { api: "", siteKey: "" },
+  prod: { api: "https://upuun65yj6lrjd5gyx4daz7l5a0ixyyw.lambda-url.us-east-2.on.aws/api/chat", siteKey: "0x4AAAAAAHBvgKLBszgMSLgp" },
   dev:  { api: "https://vm7m6jnd3i5u2cyr5knjwb3yei0hrnll.lambda-url.us-east-2.on.aws/api/chat", siteKey: "0x4AAAAAAHBjMR0SftbIs3hR" },
 };
 const host = location.hostname;
