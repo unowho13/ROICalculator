@@ -5,7 +5,7 @@ topic: Building with AI
 order: 1
 tldr: I built applied-ai-center.com with Claude, which wrote the pages, calculator logic, tests and automation while I made the decisions and checked each step. Building it used about $2 of a $20-a-month Claude Pro subscription (prorated for the 3 days it took), and it costs about $10 a month to run: a Microsoft 365 Business Basic license ($7 to $8.40 a month) needed to set up Azure, an $11.17-a-year domain and about 10 cents of API usage per change. Hosting, SSL, source control, automation and analytics all run on free tiers.
 description: How applied-ai-center.com was built with about $2 of a Claude Pro subscription and runs for about $10 a month: every tool and its price, with links to each pricing page, plus the hosting, domain and DNS setup decisions.
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 timeSpent: About 8 hours of hands-on time over 3 days, for two calculators, the custom domain and search setup
 timeBasis: estimate
 platforms: Azure, Claude Code
@@ -17,7 +17,7 @@ takeawayPrompt: Build me a static website for [your purpose] that I can host fre
 
 ## What tools does it take to build a website with Claude?
 
-This site has two calculators, the [AI Agent ROI Calculator](/tools/ai-agent-roi-calculator/) and the [AI Project Cost Calculator](/tools/ai-project-cost-calculator/), plus this Insights section. [Claude](https://claude.com/pricing) wrote nearly all of it: the HTML, CSS and JavaScript, the calculator math, the test scripts, the weekly price-check automation, the structured data for search engines and most of the written copy. My part was deciding what to build, reviewing every result, and doing the steps that needed my own accounts, such as buying the domain and working through the Azure and Cloudflare dashboards.
+This site has two calculators, the [AI Agent ROI Calculator](/tools/ai-agent-roi-calculator/) and the [AI Project Cost Calculator](/tools/ai-project-cost-calculator/), plus this Insights section and [working AI agent examples](/#examples), which have their own write-ups. [Claude](https://claude.com/pricing) wrote nearly all of it: the HTML, CSS and JavaScript, the calculator math, the test scripts, the weekly price-check automation, the structured data for search engines and most of the written copy. My part was deciding what to build, reviewing every result, and doing the steps that needed my own accounts, such as buying the domain and working through the Azure and Cloudflare dashboards.
 
 The site works in four stages. I describe a change and Claude builds it and opens a pull request. GitHub builds and tests it and Azure gives it a preview site, then a merge deploys it. Azure Static Web Apps serves the site to visitors through a Cloudflare domain. Every Monday a scheduled job checks AI model prices and only updates them on its own when nothing looks doubtful. Two later additions have their own write-ups and diagrams: the [secure contact form](/insights/ai-built-secure-contact-form/) and the [public site assistant](/insights/ai-built-public-site-assistant-agent/).
 

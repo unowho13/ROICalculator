@@ -34,7 +34,7 @@ QUESTIONS = [
 ]
 
 FACTS = [("0 leaks", "in permission tests of both procurement agents"),
-         ("81 of 82", "acceptance questions passed by this site's agent"),
+         ("80+ questions", "rerun whenever this site's agent or its content changes"),
          ("$0.25 a day", "hard spending cap in code, about $0.006 an answer")]
 
 # image, alt text, name, status, description, built with, links

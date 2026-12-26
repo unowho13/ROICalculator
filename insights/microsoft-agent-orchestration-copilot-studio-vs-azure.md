@@ -5,7 +5,7 @@ topic: Working with AI agents
 order: 3
 tldr: When several AI agents serve the same people, one orchestrator should decide which agent answers. In Microsoft 365 there are three ways to build it, and for agents that must act as the signed-in person, the deciding question is identity, not convenience. I chose a custom orchestrator on Azure over a Copilot Studio one because it carries the user's identity to every agent, reuses the cost caps and tests I already have, and isn't tied to Microsoft. Copilot Studio is still the faster choice when agents don't need to act as the user.
 description: How to choose an orchestration layer for multiple AI agents in Microsoft 365 and Teams: Copilot Studio orchestrator vs a Foundry agent vs a custom engine orchestrator built with the Microsoft 365 Agents SDK on Azure. Covers identity pass-through, cost, testing, governance, infrastructure as code, where each can appear (Teams, Microsoft 365 Copilot, SharePoint, web pages) and a routing pattern between standalone agents.
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 timeSpent: About an hour analyzing different orchestration options within Microsoft
 timeBasis: estimate
 platforms: Azure, Copilot Studio
@@ -57,7 +57,7 @@ Four reasons, in order of weight:
 1. **Identity.** The whole point of Procurement Q&A (Azure) is that a manager sees only her own cost center because the data layer filters by who she is. An orchestrator that can't prove it passes her identity through would either break that or quietly fall back to a shared identity. That's not a trade I'd make for convenience.
 2. **Testing.** Routing written as code can be tested question by question. The same tests check that no answer leaks data from one role to another, whichever agent answered.
 3. **Reuse and cost control.** The daily cost cap, per-person cap, kill switch, 90-day automatic shutoff and logging already exist and are tested. The orchestrator gets them for free.
-4. **Portability.** My next agents will run outside Microsoft. A custom engine carries over; a Copilot Studio orchestrator doesn't.
+4. **Portability.** Not every agent I build runs on Microsoft: [this site's assistant also runs on Amazon Bedrock](/insights/ai-agent-amazon-bedrock-vs-azure/). A custom engine carries over; a Copilot Studio orchestrator doesn't.
 
 Copilot Studio still has a full role: it powers one of the agents behind the orchestrator, so the comparison of cost, gaps and user experience happens agent to agent, on identical data.
 
