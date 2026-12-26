@@ -1,0 +1,175 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Who should test your AI agent? Why the agent that builds it shouldn&#x27;t | Insights</title>
+<meta name="description" content="A design for testing enterprise AI agents with independent agents: the roles of the build agent, question writers, test manager agent, test agent and grader, what each one must not see, how one automated test cycle works, how to draw random but balanced questions, what can go wrong, and how to start small.">
+<link rel="canonical" href="https://applied-ai-center.com/insights/independent-ai-test-agents/">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="/favicon-32.png" type="image/png" sizes="32x32">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<meta name="theme-color" content="#0f5f78">
+<meta property="og:type" content="article">
+<meta property="og:site_name" content="Applied AI Center">
+<meta property="og:title" content="Who should test your AI agent? Why the agent that builds it shouldn&#x27;t | Insights">
+<meta property="og:description" content="A design for testing enterprise AI agents with independent agents: the roles of the build agent, question writers, test manager agent, test agent and grader, what each one must not see, how one automated test cycle works, how to draw random but balanced questions, what can go wrong, and how to start small.">
+<meta property="og:url" content="https://applied-ai-center.com/insights/independent-ai-test-agents/">
+<meta property="og:image" content="https://applied-ai-center.com/og-site.png">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://applied-ai-center.com/og-site.png">
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "Article", "headline": "Who should test your AI agent? Why the agent that builds it shouldn't", "description": "A design for testing enterprise AI agents with independent agents: the roles of the build agent, question writers, test manager agent, test agent and grader, what each one must not see, how one automated test cycle works, how to draw random but balanced questions, what can go wrong, and how to start small.", "abstract": "An agent that writes its own test will pass it. For an enterprise AI agent, I'd split the work between separate agents: one builds, one manages the tests, one runs them and one grades, and a person sets the bar and approves the release. The test manager draws random questions the build agent has never seen, so the score means something. Automating that cycle is what makes it practical to collect enough evidence for every release.", "url": "https://applied-ai-center.com/insights/independent-ai-test-agents/", "mainEntityOfPage": "https://applied-ai-center.com/insights/independent-ai-test-agents/", "image": "https://applied-ai-center.com/og-site.png", "inLanguage": "en", "author": {"@type": "Person", "@id": "https://applied-ai-center.com/about/#joel", "name": "Joel Hill", "jobTitle": "Principal AI Architect", "url": "https://applied-ai-center.com/about/", "sameAs": ["https://www.linkedin.com/in/joelrhill/", "https://github.com/unowho13"]}, "publisher": {"@type": "Person", "@id": "https://applied-ai-center.com/about/#joel", "name": "Joel Hill", "jobTitle": "Principal AI Architect", "url": "https://applied-ai-center.com/about/", "sameAs": ["https://www.linkedin.com/in/joelrhill/", "https://github.com/unowho13"]}, "articleSection": "Working with AI agents", "dateModified": "2026-12-26", "keywords": ["Build agent", "Test manager agent", "Test agent", "Grading model", "Question bank", "CI/CD pipeline"]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Home", "item": "https://applied-ai-center.com/"}, {"@type": "ListItem", "position": 2, "name": "Insights", "item": "https://applied-ai-center.com/insights/"}, {"@type": "ListItem", "position": 3, "name": "Who should test your AI agent? Why the agent that builds it shouldn't", "item": "https://applied-ai-center.com/insights/independent-ai-test-agents/"}]}</script>
+<script type="application/ld+json">{"@context": "https://schema.org", "@type": "FAQPage", "url": "https://applied-ai-center.com/insights/independent-ai-test-agents/#faq", "mainEntity": [{"@type": "Question", "name": "What is a test agent?", "acceptedAnswer": {"@type": "Answer", "text": "An AI agent whose only job is to test another agent. It asks questions, records the answers and passes them to a separate grader. It should be independent of the agent that did the building."}}, {"@type": "Question", "name": "What does a test manager agent do?", "acceptedAnswer": {"@type": "Answer", "text": "It owns the question bank, draws a random and balanced sample for each test cycle, keeps everything else constant, and applies the pass and stopping rules. It can't change those rules."}}, {"@type": "Question", "name": "Can the same AI model build an agent and test it?", "acceptedAnswer": {"@type": "Answer", "text": "It can, but it's likely to share its own blind spots. Use a different model at least for grading, and keep the test questions away from whichever model does the building."}}, {"@type": "Question", "name": "Do people still need to test AI agents?", "acceptedAnswer": {"@type": "Answer", "text": "Yes. People set the pass bar, check the questions, review a sample of the grading and approve the release. Agents provide the volume, and people provide the judgment."}}, {"@type": "Question", "name": "How is this different from normal software testing?", "acceptedAnswer": {"@type": "Answer", "text": "Normal software usually gives the same result every time, so one pass means something. An AI agent can answer the same question differently, so you need many answers and a statistical rule to decide what a pass means."}}]}</script>
+<script defer src="https://cloud.umami.is/script.js" data-website-id="fc80d448-751d-422c-953f-f27f54824bd9" data-domains="applied-ai-center.com,www.applied-ai-center.com,proud-sand-0d8d5250f.5.azurestaticapps.net"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@600;700;800&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>/* Size-matched fallbacks so the page does not shift when the web fonts finish loading (CLS) */
+@font-face{font-family:"Manrope Fallback";font-display:swap;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Arimo Bold");font-weight:100 900;size-adjust:100.64%;ascent-override:105.93%;descent-override:29.81%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-display:swap;src:local("Arial"),local("ArialMT"),local("Liberation Sans"),local("Helvetica"),local("Arimo");font-weight:100 400;size-adjust:101.56%;ascent-override:100.93%;descent-override:27.08%;line-gap-override:0%}@font-face{font-family:"IBM Plex Sans Fallback";font-display:swap;src:local("Arial Bold"),local("Arial-BoldMT"),local("Liberation Sans Bold"),local("Helvetica Bold"),local("Arimo Bold");font-weight:500 900;size-adjust:97.88%;ascent-override:104.72%;descent-override:28.1%;line-gap-override:0%}@font-face{font-family:"IBM Plex Mono Fallback";font-display:swap;src:local("Courier New"),local("CourierNewPSMT"),local("Liberation Mono"),local("Cousine");size-adjust:99.98%;ascent-override:102.52%;descent-override:27.5%;line-gap-override:0%}
+:root{--bg:#f3f5f7;--panel:#fff;--ink:#15202b;--ink-2:#56636f;--line:#dde3e9;--accent:#0f5f78;--accent-soft:#e1eff3;
+--f-display:"Manrope","Manrope Fallback",system-ui,sans-serif;--f-body:"IBM Plex Sans","IBM Plex Sans Fallback",system-ui,sans-serif;--f-mono:"IBM Plex Mono","IBM Plex Mono Fallback",ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--bg:#0e1419;--panel:#161e25;--ink:#e8edf1;--ink-2:#97a4af;--line:#27323c;--accent:#5fb6d1;--accent-soft:#16303a;color-scheme:dark}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.65 var(--f-body);padding:28px 16px 48px}
+.wrap{max-width:780px;margin:0 auto;display:flex;flex-direction:column;gap:18px}
+h1,h2,h3{font-family:var(--f-display);text-wrap:balance;line-height:1.25}
+h1{font-size:clamp(26px,4.4vw,36px);letter-spacing:-.02em;margin:4px 0 0}
+h2{font-size:21px;margin:34px 0 8px} h3{font-size:16.5px;margin:22px 0 4px}
+p{margin:10px 0} a{color:var(--accent)} li{margin:4px 0}
+.eyebrow{font:500 11px/1 var(--f-mono);letter-spacing:.12em;text-transform:uppercase;color:var(--accent)}
+.byline{color:var(--ink-2);font-size:14px;margin:6px 0 0}
+article,.panel{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:22px clamp(16px,4vw,34px)}
+.tldr{border-left:3px solid var(--accent);background:var(--accent-soft);border-radius:8px;padding:12px 16px;margin:16px 0 6px}
+.tldr b{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);display:block;margin-bottom:6px}
+.tldr p{margin:0}
+.toc{font-size:14px;color:var(--ink-2);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:10px 0;margin:14px 0}
+.toc ol{margin:6px 0 0;padding-left:20px} .toc li{margin:2px 0}
+.tablewrap{overflow-x:auto;margin:14px 0}.tablewrap:focus-visible,.formula:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+table{border-collapse:collapse;width:100%;font-size:14px}
+th,td{padding:8px 8px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}
+th{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+table.grid{min-width:640px;font-size:13.5px;border:1px solid var(--line)}table.grid th{background:var(--accent-soft);color:var(--ink);font-weight:600}
+table.grid td:first-child{font-weight:600;color:var(--ink);width:17%}table.grid tbody tr:nth-child(even){background:var(--bg)}
+.tag-co{display:inline-block;font:600 10.5px/1.5 var(--f-mono);letter-spacing:.04em;text-transform:uppercase;color:#7a4300;background:#fbeccd;border:1px solid #e3b25c;border-radius:4px;padding:0 5px;margin-left:4px;vertical-align:1px;white-space:nowrap}
+@media (prefers-color-scheme:dark){.tag-co{color:#f3c46a;background:#33260e;border-color:#7a5a1e}}
+code{font:13.5px var(--f-mono);background:var(--bg);padding:1px 5px;border-radius:4px}
+pre{max-width:100%;overflow-x:auto;background:var(--bg);padding:10px 12px;border-radius:6px}pre code{padding:0;background:none;white-space:pre}
+.note{font-size:14px;color:var(--ink-2)}
+figure{margin:18px 0}figure img{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;background:#fff}figcaption{font-size:14px;color:var(--ink-2);margin-top:6px}
+#faq~h3{border-top:1px solid var(--line);padding-top:14px}
+.wide{max-width:1098px}.wide h2{font-size:26px;margin:34px 0 14px}.lede{font-size:17px;max-width:68ch}
+.feats{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:26px}
+.feat{display:block;border-top:3px solid var(--accent);padding-top:12px;text-decoration:none;color:var(--ink)}.feat h3{margin:0 0 6px;font-size:19px;color:var(--accent)}.feat:hover h3{text-decoration:underline}.feat p{margin:0}
+.filter{display:flex;flex-wrap:wrap;gap:8px;margin:0 0 18px}.filter button{min-height:44px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font:500 15px var(--f-body);cursor:pointer}
+.filter button[aria-pressed=true]{background:var(--accent);border-color:var(--accent);color:var(--panel)}.filter button:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.rows{list-style:none;margin:0;padding:0}.rows li{margin:0}.item[hidden]{display:none}.item small{font-size:14px;color:var(--ink-2)}.item p{max-width:85ch}
+.vh{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);margin:0}
+.item{border-top:1px solid var(--line);padding:14px 0}
+.item h3{margin:0 0 4px;font-size:18px} .item h3 a{text-decoration:none} .item h3 a:hover{text-decoration:underline}
+.item p{margin:0;color:var(--ink-2)}
+footer{font-size:12.5px;color:var(--ink-2)}
+.highlights{border:1px solid var(--line);border-top:3px solid var(--accent);border-radius:8px;padding:14px 16px;margin:14px 0}
+.highlights h2{font:600 11px/1 var(--f-mono);letter-spacing:.1em;text-transform:uppercase;color:var(--accent);margin:0 0 10px}
+.highlights dl{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px 18px;margin:0}
+.highlights .wide{grid-column:1/-1}
+.highlights dt{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.highlights dd{margin:2px 0 0;font-size:14.5px}
+.basis{font:500 10.5px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;padding:1px 6px;border-radius:999px;border:1px solid var(--line);color:var(--ink-2);white-space:nowrap}
+.basis-logged{background:var(--accent-soft);border-color:var(--accent);color:var(--accent)}
+.chips{list-style:none;padding:0;margin:4px 0 0;display:flex;flex-wrap:wrap;gap:6px}
+.chips li{margin:0;font-size:13px;padding:2px 9px;border-radius:999px;background:var(--bg);border:1px solid var(--line)}
+.prompt{margin-top:12px;background:var(--bg);border-radius:6px;padding:10px 12px}
+.prompt-head{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.prompt b{font:500 11px var(--f-mono);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2)}
+.prompt p{margin:6px 0 0;font:13.5px/1.6 var(--f-mono)}
+.copy{font:600 12px var(--f-body);padding:3px 10px;border-radius:999px;border:1px solid var(--line);background:var(--panel);color:var(--accent);cursor:pointer}
+.copy:hover{border-color:var(--accent)}
+</style>
+</head>
+<body>
+<style>
+html{scroll-padding-top:82px}
+.sh{position:sticky;top:0;z-index:40;margin:calc(-1*var(--sh-top,28px)) calc(-1*var(--sh-x,max(16px,env(safe-area-inset-left,0px)))) var(--sh-gap,22px);padding-top:env(safe-area-inset-top,0px);background:var(--panel);border-bottom:1px solid var(--line)}
+.sh-in{max-width:1200px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-left,0px));min-height:62px;display:flex;align-items:center;gap:0 24px}
+.sh a{color:var(--ink);text-decoration:none;font:500 16px/1.25 var(--f-body);min-height:44px;display:flex;align-items:center;white-space:nowrap}
+.sh a:hover{color:var(--accent)}
+.sh a:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.sh .sh-brand{margin-right:auto;flex-direction:column;align-items:flex-start;justify-content:center;font:800 18px/1.25 var(--f-display)}
+.sh-brand small{font:500 13.5px/1.25 var(--f-body);color:var(--ink-2)}
+.sh-links{display:flex;gap:0 24px}
+.sh a[aria-current]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
+@media (max-width:720px){.sh-in{flex-direction:column;align-items:stretch;padding-top:6px;min-height:0}.sh-links{gap:0 clamp(9px,3.2vw,20px)}.sh-links a{font-size:15px}.sh{top:-52px}.sh:has(.sh-brand:focus-visible){top:0}.sh .sh-brand{height:46px}html{scroll-padding-top:60px}}
+@media (max-width:380px){.sh-links{gap:0 9px}.sh-links a{font-size:13.5px}}
+@media print{.sh{display:none}}
+</style><nav class="sh" aria-label="Site"><div class="sh-in"><a class="sh-brand" href="/">Applied AI Center<small>by Joel Hill, Principal AI Architect</small></a><div class="sh-links"><a href="/insights/" aria-current="page">Insights</a><a href="/#examples">Examples</a><a href="/#tools">Tools</a><a href="/about/">About Joel</a><a href="/contact.html">Contact</a></div></div></nav>
+<div class="wrap">
+<main id="main">
+<article>
+<div class="eyebrow">Insights · Working with AI agents</div>
+<h1>Who should test your AI agent? Why the agent that builds it shouldn't</h1>
+<p class="byline">By <a href="/about/">Joel Hill</a>, Principal AI Architect</p>
+<div class="tldr" role="note"><b>TL;DR</b><p>An agent that writes its own test will pass it. For an enterprise AI agent, I'd split the work between separate agents: one builds, one manages the tests, one runs them and one grades, and a person sets the bar and approves the release. The test manager draws random questions the build agent has never seen, so the score means something. Automating that cycle is what makes it practical to collect enough evidence for every release.</p></div>
+<aside class="highlights" aria-labelledby="applied-ai-highlights">
+<h2 id="applied-ai-highlights">Applied AI Highlights</h2>
+<dl>
+<div><dt>Time spent</dt><dd>This is a design, not a finished build, so there is no build time to report. Allow a few hours to write the roles and rules for your own agent <span class="basis basis-estimate">Estimate</span></dd></div>
+<div><dt>Running cost</dt><dd>Depends on the models you choose and how many questions you draw each cycle. Stopping early when the evidence is clear can cut the number of answers by about 40% to 55%</dd></div>
+<div><dt>Skill level</dt><dd>Intermediate: comfortable with automated tests and separate environments. No statistics needed to follow it</dd></div>
+<div class="wide"><dt>Tech stack</dt><dd><ul class="chips"><li>Build agent</li><li>Test manager agent</li><li>Test agent</li><li>Grading model</li><li>Question bank</li><li>CI/CD pipeline</li></ul></dd></div>
+</dl>
+<div class="prompt"><div class="prompt-head"><b>Takeaway prompt</b><button type="button" class="copy" hidden>Copy</button></div>
+<p>Design an independent test process for my AI agent, and ask me about its users, its data and the cost of a wrong answer first. Define separate roles for building, writing questions, managing tests, running tests and grading, and list what each role must not see or change. Propose the question categories, how many questions to draw at random from each one, and how a question moves from fresh to retired. Write the pass rule and the stopping rule before any test runs, and don&#x27;t let any agent change them. Show me how you would enforce each limit with permissions rather than instructions, and which decisions stay with a person. Finish with the smallest version I could set up this week.</p></div>
+</aside>
+<nav class="toc" aria-label="On this page"><b>On this page</b><ol><li><a href="#why-shouldn-t-the-build-agent-test-its-own-work">Why shouldn&#x27;t the build agent test its own work?</a></li><li><a href="#which-agents-do-you-need">Which agents do you need?</a></li><li><a href="#what-does-one-test-cycle-look-like">What does one test cycle look like?</a></li><li><a href="#how-should-the-test-manager-choose-questions">How should the test manager choose questions?</a></li><li><a href="#why-does-automation-matter-so-much-here">Why does automation matter so much here?</a></li><li><a href="#what-can-still-go-wrong">What can still go wrong?</a></li><li><a href="#how-would-you-start-small">How would you start small?</a></li><li><a href="#faq">Frequently asked questions</a></li></ol></nav>
+<h2 id="why-shouldn-t-the-build-agent-test-its-own-work">Why shouldn't the build agent test its own work?</h2>
+<p>Because it will test the cases it already thought of. The same misunderstanding that causes a bug also leaves that bug out of the test. Companies separate these jobs for people already: developers don't approve their own releases, and accountants don't audit their own books.</p>
+<p>AI makes the problem sharper. A coding agent that can see the test will fix the agent until that test passes, quickly and very literally. The score goes up, and nobody can tell how much of it is real. <a href="/insights/ai-agent-evaluation-statistics/#why-can-t-you-keep-using-the-same-questions">The statistics behind a passing test</a> shows this happening in my own results.</p>
+<p>The idea is the same as <a href="/insights/multiple-ai-models-as-reviewers/">using a different AI model as a reviewer</a>, applied to testing. I haven't built the full version yet. It's the design I'd start from for an enterprise agent.</p>
+<h2 id="which-agents-do-you-need">Which agents do you need?</h2>
+<p>Four agents and a source of questions, plus a person who owns the result:</p>
+<div class="tablewrap"><table><thead><tr><th scope="col">Role</th><th scope="col">Its job</th><th scope="col">What it must not see or do</th></tr></thead><tbody><tr><td>Build agent</td><td>Builds and fixes the agent. Adds questions to the fixed set</td><td>Never sees a fresh question while it is in use</td></tr><tr><td>Question writers</td><td>Write questions and expected answers from the requirements and source documents, and from real user questions with personal details removed</td><td>Don't see the agent's instructions, so they test what it should do, not what it was told</td></tr><tr><td>Test manager agent</td><td>Owns the question bank. Draws a random sample each cycle, holds the constants, and applies the stopping rule</td><td>Can't change the pass bar, or skip a draw it doesn't like</td></tr><tr><td>Test agent</td><td>Asks the questions in a clean copy of the environment and records everything</td><td>Doesn't grade, and doesn't know which version is the new one</td></tr><tr><td>Grader</td><td>Marks answers against the expected facts. A different model from the one being tested</td><td>Doesn't know which version it is marking</td></tr><tr><td>A person</td><td>Sets the pass bar, checks a sample of verdicts, approves the release</td><td>Doesn't hand over the final decision</td></tr></tbody></table></div>
+<p><strong>The last column matters most.</strong> Enforce it with permissions, not instructions: separate identities, a question store the build agent can't read, and a pass bar only a person can change. An agent that is told not to look can still look.</p>
+<h2 id="what-does-one-test-cycle-look-like">What does one test cycle look like?</h2>
+<ol><li><strong>Freeze.</strong> The build agent hands over a version. The test manager records the model, instructions, content and grader versions, so that only the intended change differs.</li><li><strong>Draw.</strong> The test manager picks fresh questions at random from the bank.</li><li><strong>Ask.</strong> The test agent puts the same questions to the new version and to the current one, in a clean environment, without knowing which is which.</li><li><strong>Grade.</strong> The grader marks each answer against the expected facts, also without knowing the version.</li><li><strong>Decide.</strong> The test manager applies the stopping rule: pass, fail, or draw more questions.</li><li><strong>Check.</strong> A person reads every safety failure and a random sample of the other verdicts.</li><li><strong>Retire.</strong> Any question shown to the build agent moves to the fixed set for good, where it guards against the same mistake coming back.</li></ol>
+<p>Step 7 settles a real conflict. The build agent needs to see a failure to fix it, but a question it has seen is no longer a fair test. So each fresh question gets used once for a score, and after that it's a regression test.</p>
+<h2 id="how-should-the-test-manager-choose-questions">How should the test manager choose questions?</h2>
+<p>At random, but balanced. It splits the bank into groups, such as easy, hard, off-topic, unsafe and different user roles, and draws at random within each one. That way a rare but serious group is never skipped by chance.</p>
+<ul><li><strong>It shouldn't pick questions it expects to pass.</strong> That's a natural instinct for a release gate, and it inflates the score. The draw should include questions the agent will probably get wrong.</li><li><strong>The random draw is what makes the statistics valid.</strong> A confidence interval assumes a random sample, and a hand-picked list isn't one. Even then, the result covers the question bank, so the bank has to look like real use.</li><li><strong>If a group is drawn more often than it occurs in real use, weight the total.</strong> Otherwise a large safety group distorts the overall pass rate. Report safety separately anyway.</li><li><strong>The build agent can suggest questions.</strong> They go in the fixed set, not the fresh one.</li></ul>
+<h2 id="why-does-automation-matter-so-much-here">Why does automation matter so much here?</h2>
+<p>Because evidence takes volume. Telling two close agents apart can take hundreds of questions, and nobody runs that by hand for every release. Agents can ask them side by side, overnight or on every change.</p>
+<p>It also creates a new risk: a system that tests constantly will eventually find a "significant" result by luck. The test manager needs a rule for <a href="/insights/ai-agent-evaluation-statistics/#can-you-stop-testing-as-soon-as-the-result-looks-good">when it's allowed to stop</a>, written before the first question. The right rule is also faster. In my simulation, one built for repeated checks needed about 40% to 55% fewer answers than a fixed-size test.</p>
+<h2 id="what-can-still-go-wrong">What can still go wrong?</h2>
+<div class="tablewrap"><table><thead><tr><th scope="col">Risk</th><th scope="col">What helps</th></tr></thead><tbody><tr><td>Every agent runs on the same model and shares its blind spots</td><td>Use a different model for the grader, and ideally for writing questions</td></tr><tr><td>AI-written questions are wrong. In one set covered by <a href="https://arxiv.org/html/2502.17521v2" rel="noopener">a survey of AI benchmarks</a>, reviewers found problems with about 10% of them</td><td>A person checks a sample before questions enter the bank</td></tr><tr><td>The grader is wrong, and nobody notices</td><td>A person grades a sample each cycle, and you track how often they disagree</td></tr><tr><td>The bank goes stale while users move on</td><td>Add real user questions regularly, with personal details removed</td></tr><tr><td>The test environment has real access</td><td>Give it test users and test data, never production credentials</td></tr><tr><td>Nobody owns the result</td><td>Name one person who approves the release and can stop it</td></tr></tbody></table></div>
+<h2 id="how-would-you-start-small">How would you start small?</h2>
+<p>You don't need five agents on the first day. This order gives the most value early:</p>
+<ol><li><strong>Write 50 to 100 questions</strong> with expected answers, as in <a href="/insights/what-to-consider-before-building-an-ai-agent/#how-will-you-know-the-agent-works">What to consider before building any AI agent</a>.</li><li><strong>Hide some of them</strong> from whoever tunes the agent, person or AI.</li><li><strong>Use a different model to grade,</strong> and check a sample yourself.</li><li><strong>Add a test agent</strong> that runs everything on each change.</li><li><strong>Add the test manager last,</strong> once the bank is big enough to draw from.</li></ol>
+<p>Step 2 costs nothing, and it does more for the honesty of the score than any of the agents.</p>
+<h2 id="faq">Frequently asked questions</h2>
+<h3 id="what-is-a-test-agent">What is a test agent?</h3>
+<p>An AI agent whose only job is to test another agent. It asks questions, records the answers and passes them to a separate grader. It should be independent of the agent that did the building.</p>
+<h3 id="what-does-a-test-manager-agent-do">What does a test manager agent do?</h3>
+<p>It owns the question bank, draws a random and balanced sample for each test cycle, keeps everything else constant, and applies the pass and stopping rules. It can't change those rules.</p>
+<h3 id="can-the-same-ai-model-build-an-agent-and-test-it">Can the same AI model build an agent and test it?</h3>
+<p>It can, but it's likely to share its own blind spots. Use a different model at least for grading, and keep the test questions away from whichever model does the building.</p>
+<h3 id="do-people-still-need-to-test-ai-agents">Do people still need to test AI agents?</h3>
+<p>Yes. People set the pass bar, check the questions, review a sample of the grading and approve the release. Agents provide the volume, and people provide the judgment.</p>
+<h3 id="how-is-this-different-from-normal-software-testing">How is this different from normal software testing?</h3>
+<p>Normal software usually gives the same result every time, so one pass means something. An AI agent can answer the same question differently, so you need many answers and a statistical rule to decide what a pass means.</p>
+</article>
+<script>document.querySelectorAll('.highlights .copy').forEach(function(b){if(!navigator.clipboard)return;b.hidden=false;
+b.addEventListener('click',function(){navigator.clipboard.writeText(b.closest('.prompt').querySelector('p').textContent).then(function(){
+b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},2000)})})});</script>
+</main>
+<footer>Applied AI Center · Written and maintained by <a href="/about/">Joel Hill</a> · Independent and vendor-neutral. Prices change; follow the links to each vendor's pricing page for current figures.</footer>
+</div>
+<script>
+// Tables and formula boxes that scroll sideways get a tab stop, so keyboard users can scroll them (WCAG 2.1.1).
+(function(){var q=0;function f(){q=0;document.querySelectorAll(".tablewrap,.formula").forEach(function(e,i){var o=e.scrollWidth>e.clientWidth+1;
+if(o&&!e.hasAttribute("tabindex")){e.tabIndex=0;e.dataset.sx="1";if(!e.getAttribute("role")){e.setAttribute("role","region");var t=e.querySelector("table[aria-label]");e.setAttribute("aria-label",t?t.getAttribute("aria-label")+", scrolls sideways":(e.classList.contains("formula")?"Formulas":"Table")+" "+(i+1)+", scrolls sideways")}}
+else if(!o&&e.dataset.sx){e.removeAttribute("tabindex");e.removeAttribute("role");e.removeAttribute("aria-label");delete e.dataset.sx}})}
+function s(){if(!q){q=1;requestAnimationFrame(f)}}addEventListener("load",s);addEventListener("resize",s);document.addEventListener("input",s);document.addEventListener("change",s);document.addEventListener("click",s);})();
+</script>
+<script src="/assistant.js" defer></script>
+</body>
+</html>
