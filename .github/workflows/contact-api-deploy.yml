@@ -11,6 +11,7 @@ on:
     branches: [main]
     paths:
       - api/**
+      - '!api/**/*.md' # docs don't change the running code, so they don't need a deploy
       - .github/workflows/contact-api-deploy.yml
   workflow_dispatch:
 permissions:
