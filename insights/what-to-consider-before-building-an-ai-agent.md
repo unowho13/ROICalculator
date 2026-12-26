@@ -124,7 +124,7 @@ Write the test before the agent. A set of 50 to 100 real questions, each with wh
 - **A floor for the rest,** such as 80%, measured against a fixed baseline that only the owner changes. Comparing each new model only with the one it replaces lets quality slide a little with every change.
 - **Re-run the set on every change** to the model, the instructions or the data.
 
-Automated grading by a second model helps, as described in [Using multiple AI models as reviewers](/insights/multiple-ai-models-as-reviewers/), but people should still read real answers from time to time. What an AI judge decides is correct can drift from what you meant.
+Automated grading by a second model helps, as described in [Using multiple AI models as reviewers](/insights/multiple-ai-models-as-reviewers/), but people should still read real answers from time to time. What an AI judge decides is correct can drift from what you meant. One passing run also proves less than it seems: [the statistics behind a passing test](/insights/ai-agent-evaluation-statistics/) shows what a score does and doesn't support.
 
 ## How does a change get from development to production?
 

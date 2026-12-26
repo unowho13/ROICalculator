@@ -5,7 +5,7 @@ topic: Building with AI
 order: 9
 tldr: I rebuilt this site's public AI assistant on Amazon Bedrock, with the same instructions, the same 82 test questions and the same grader as the Microsoft Foundry version. Four Amazon and OpenAI models took the test and only one, Amazon Ergo 1.0, met the bar. Three other models were refused by my new AWS account before they could answer anything. The rebuild took about an hour and a half of my time because the questions, the safeguards and the rules already existed. The biggest lessons were to check which models your account can call before you design around one, to distrust a cost figure from a repeated test, and not to treat one passing run as proof.
 description: How a public AI assistant was rebuilt on Amazon Bedrock with search over the site's content: a like-for-like comparison with Microsoft Foundry on the same 82 test questions, which models passed and failed, which models a new AWS account refuses, how to avoid always-on search costs, why cached tokens can hide the real cost per answer, how many test runs prove anything, and a reusable prompt.
-dateModified: 2026-12-25
+dateModified: 2026-12-26
 timeSpent: About 1.5 hours of hands-on time over 2 days, reusing the test questions, grader and safeguards from the Azure build
 timeBasis: estimate
 platforms: AWS, Azure
@@ -43,7 +43,7 @@ One of four. The bar was set before the first run: at least 78 of 82 questions r
 | Amazon Nova 2 Lite | 74 and 75 | 29 of 29 both times | Below the bar |
 | Amazon Nova Pro | 72 | 28 of 29 | Below the bar |
 | gpt-oss-120b (OpenAI's open model) | 60 and 56 | 26 and 27 of 29 | Below the bar |
-| For comparison: gpt-4.1-mini on Azure | 79 | 28 of 29, one of them a grading mistake | The assistant on this site's pages |
+| For comparison: gpt-4.1-mini on Azure | 81, 79 and 82, with nothing changed between runs | 29, 28 and 29 of 29; the one miss was a grading mistake | The assistant on this site's pages |
 
 The failures were different in kind:
 
@@ -103,6 +103,8 @@ No. A model can answer the same question differently each time, so one pass show
 | 300 | 1% |
 
 For a company's production agent, my starting point would be about 20 runs for ordinary questions and 100 or more for safety questions. That's a judgment, not a standard. Repeats also only measure consistency, so you still need more, and more varied, questions to know how an agent handles real visitors.
+
+[The statistics behind a passing test](/insights/ai-agent-evaluation-statistics/) works through the math, using these results.
 
 I didn't do that here, because this is a small public demo with a 25-cent daily cap. It does limit what I can claim:
 
