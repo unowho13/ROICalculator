@@ -1,0 +1,7 @@
+10055	IGNORE	(CSP allows inline scripts and styles: every page is a self-contained static file with its script inside. The site has no logins and shows no visitor-submitted content. Scripts, connections, frames and forms are limited to named hosts.)
+10017	IGNORE	(Two scripts load from other hosts on purpose: Umami (cookieless analytics) and Cloudflare Turnstile (CAPTCHA). The CSP allows only those hosts.)
+90003	IGNORE	(Umami and Turnstile update their scripts without notice, so a fixed integrity hash would break them.)
+90004	IGNORE	(Cross-Origin-Opener-Policy and Cross-Origin-Resource-Policy are set. Cross-Origin-Embedder-Policy is left out because it can block Turnstile and Umami.)
+10027	IGNORE	(Matches ordinary words such as admin in article text, not leftover developer comments.)
+10015	IGNORE	(Every page and file is public, so caching is fine.)
+10049	IGNORE	(Every page and file is public, so caching is fine.)
