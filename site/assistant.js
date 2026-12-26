@@ -14,7 +14,7 @@
   const MAX = 500;
   const chatId = (crypto.randomUUID ? crypto.randomUUID() : String(Date.now()) + Math.random().toString(16).slice(2, 10));
   const css = `
-#aa-btn{position:fixed;right:18px;bottom:18px;z-index:50;background:#b84a14;color:#fff;border:0;border-radius:999px;padding:11px 16px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
+#aa-btn{display:inline-flex;align-items:center;gap:8px;position:fixed;right:18px;bottom:18px;z-index:50;background:#b84a14;color:#fff;border:0;border-radius:999px;padding:11px 16px;font:600 15px system-ui,sans-serif;box-shadow:0 4px 14px rgba(0,0,0,.2);cursor:pointer}
 #aa-btn:hover{background:#9a3d10}
 #aa-btn:focus-visible{outline:3px solid var(--accent,#0f5f78);outline-offset:2px}
 #aa-panel button:focus-visible,#aa-panel textarea:focus-visible{outline:3px solid #0f5f78;outline-offset:2px}
@@ -35,6 +35,8 @@
 
   const btn = document.createElement("button");
   btn.id = "aa-btn"; btn.type = "button"; btn.textContent = "Ask about this site";
+  // The common "AI" sparkle, drawn in the button's text color and hidden from screen readers.
+  btn.insertAdjacentHTML("afterbegin", '<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" stroke-linecap="round" aria-hidden="true" focusable="false"><path d="M14 5.5l2.1 5.4 5.4 2.1-5.4 2.1L14 20.5l-2.1-5.4L6.5 13l5.4-2.1z"/><path d="M5 2.5v5M2.5 5h5"/></svg>');
   btn.setAttribute("aria-expanded", "false"); btn.setAttribute("aria-controls", "aa-panel");
   const panel = document.createElement("section");
   panel.id = "aa-panel"; panel.hidden = true; panel.setAttribute("aria-label", "AI-Powered Site Assistant");
