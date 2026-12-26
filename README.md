@@ -38,6 +38,7 @@ Diagrams for the site and the features built on it. Each one appears in, and is 
 | [Secure contact form (`api/`, `db/`)](docs/architecture/contact-form-architecture.png) | [Adding a secure contact form with AI](https://applied-ai-center.com/insights/ai-built-secure-contact-form/) |
 | [Hardened cloud environment](https://github.com/unowho13/applied-ai-agents/blob/main/docs/environment/architecture.png) | [Hardening a cloud environment before building AI agents](https://applied-ai-center.com/insights/hardening-cloud-environment-for-ai/) |
 | [Public site assistant](https://github.com/unowho13/applied-ai-agents/blob/main/docs/site-assistant/architecture.png) (code in [applied-ai-agents](https://github.com/unowho13/applied-ai-agents)) | [Building a public AI assistant for this site](https://applied-ai-center.com/insights/ai-built-public-site-assistant-agent/) |
+| [Site Q&A on AWS](https://github.com/unowho13/applied-ai-agents/blob/main/docs/site-qa-aws/architecture.png) (page in `site/demos/aws-site-qa/`, code in [applied-ai-agents](https://github.com/unowho13/applied-ai-agents)) | [Rebuilding this site's AI assistant on Amazon Bedrock](https://applied-ai-center.com/insights/ai-agent-amazon-bedrock-vs-azure/) |
 
 ![applied-ai-center.com architecture: build with Claude Code, code, test and deploy on GitHub, hosting on Azure Static Web Apps with a Cloudflare domain, and the Monday price check](docs/architecture/website-architecture.png)
 
