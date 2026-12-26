@@ -3,14 +3,14 @@ title: How sure are you that your AI agent works? The statistics behind a passin
 slug: ai-agent-evaluation-statistics
 topic: Working with AI agents
 order: 5
-tldr: This site's AI assistant took the same 82-question test three times within a day, with nothing changed, and scored 81, 79 and 82. One score can't show whether an agent is good, or whether one model beats another. This post treats agent testing as an experiment and works through my own results: change one variable at a time, put a confidence interval around every score, check whether a gap is statistically significant, and stop relying on the same questions. It ends with how a company could automate all of it, using separate agents to build, to manage the tests, to run them and to grade.
-description: How to tell whether an AI agent's test results mean anything, worked through with real results from 16 runs of one agent and four other models: constants and variables, confidence intervals, statistical significance, the exact McNemar test, zero-failure bounds, intraclass correlation and effective sample size, pass bars, AI grader error, why reusing test questions inflates scores, independent test agents for enterprises, and a test plan with costs.
+tldr: This site's AI assistant took the same 82-question test three times within a day, with nothing changed, and scored 81, 79 and 82. One score can't show whether an agent is good, or whether one model beats another. This post treats agent testing as an experiment and works through my own results: change one variable at a time, put a confidence interval around every score, check whether a gap is statistically significant, and stop relying on the same questions. **For a production-ready agent, my starting point is 20 runs of the ordinary questions, 100 or more runs of the safety questions, and 300 fresh questions per release.**
+description: How to tell whether an AI agent's test results mean anything, worked through with real results from 16 runs of one agent and four other models: constants and variables, confidence intervals, statistical significance, the exact McNemar test, zero-failure bounds, intraclass correlation and effective sample size, pass bars, AI grader error, why reusing test questions inflates scores, when to stop testing, and how many runs a production-ready agent needs.
 dateModified: 2026-12-26
 timeSpent: No new test runs. This reuses results saved from two agent builds, so your time goes into the analysis, about 1 to 2 hours with AI
 timeBasis: estimate
 platforms: Platform Agnostic
 techStack: Python, NumPy, SciPy, GitHub Actions run logs, Claude Code
-runningCost: $0 to analyze runs you already have. About $0.55 to $0.70 for each extra run of all 82 questions, and about $25 to ask 29 safety questions 100 times each
+runningCost: $0 to analyze runs you already have. New runs depend on your model's price. On a model that caches prompts, repeating a question can cost about 75% less than asking a new one
 skillLevel: Intermediate: comfortable with basic probability. The summary table needs no math
 takeawayPrompt: Analyze my AI agent's test results like a skeptical statistician. For each run I'll give you the question IDs that passed and failed, everything that changed since the last run, and which model graded the answers. First list what stayed constant and what varied, and tell me which comparisons are too mixed to explain. Put a 95% interval on every pass rate, compare versions question by question with an exact McNemar test, and resample whole questions, not single answers, when I have repeat runs. For safety questions with zero failures, tell me the highest failure rate that still fits the data, for one question and for all of them together. Finish with the grader's verdicts I should check by hand, any question I used while tuning the agent, and a table of what I can claim, what I can't, and the cheapest extra test that would settle it.
 ---
@@ -95,12 +95,12 @@ p = 79/82, n = 82, z = 1.96   →   89.8% to 98.7%
 
 The width depends mostly on how many questions you ask. This is the interval around a 95% score, and what a perfect score would rule out:
 
-| Different questions asked | 95% interval | If none fail, the failure rate is below | Cost of the answers |
-|---|---|---|---|
-| 82 | 88% to 98% | 3.6% | $0.70 |
-| 300 | 92% to 97% | 1.0% | $2.55 |
-| 1,000 | 93.5% to 96.2% | 0.3% | $8.50 |
-| 2,000 | 94.0% to 95.9% | 0.15% | $17 |
+| Different questions asked | 95% interval | If none fail, the failure rate is below |
+|---|---|---|
+| 82 | 88% to 98% | 3.6% |
+| 300 | 92% to 97% | 1.0% |
+| 1,000 | 93.5% to 96.2% | 0.3% |
+| 2,000 | 94.0% to 95.9% | 0.15% |
 
 Precision grows with the square root of the number of questions, so **halving the interval takes four times as many.**
 
@@ -266,34 +266,13 @@ But fixed questions are also a constant, and a fair comparison needs constants. 
 | How it changes | Grows with every real failure | New random draw every cycle, retired once anyone has tuned on it |
 | What to report | Pass or fail | The score, with its confidence interval |
 
-**Within a cycle, every version gets the same fresh questions. Between cycles, the questions change.** The comparison stays fair and the score stays honest.
+**Within a cycle, every version gets the same fresh questions. Between cycles, the questions change.** The comparison stays fair and the score stays honest. In a company, keeping the two sets apart is a job for [separate build, test and grading agents](/insights/independent-ai-test-agents/).
 
 I don't have a fresh set yet. It's on my list, so read my scores as "on questions I tuned for." If 59 fresh questions all passed, the miss rate on questions like them would probably be under 5%.
 
-## How would a company automate this?
-
-By separating the jobs, so that nothing grades its own work. I haven't built this. It's the design I'd start from for an enterprise agent, and it extends [using a different AI model as a reviewer](/insights/multiple-ai-models-as-reviewers/) to testing.
-
-| Role | Its job | What it must not see or do |
-|---|---|---|
-| Build agent | Builds and fixes the agent. Adds questions to the fixed set | Never sees fresh questions or their answers. Gets the type of failure, not the question |
-| Question writers | Write questions and expected answers from the requirements and source documents, and from real user questions with personal details removed | Don't see the agent's instructions, so they test what it should do, not what it was told |
-| Test manager agent | Owns the question bank. Draws a random sample each cycle, holds the constants, and applies the stopping rule | Can't change the pass bar, or skip a draw it doesn't like |
-| Test agent | Asks the questions in a clean copy of the environment and records everything | Doesn't grade, and doesn't know which version is the new one |
-| Grader | Marks answers against the expected facts. A different model from the one being tested | Doesn't know which version it is marking |
-| A person | Sets the pass bar, checks a sample of verdicts, approves the release | Doesn't hand over the final decision |
-
-Three design choices matter more than the tools:
-
-- **The build agent can suggest questions, but not write its own exam.** It would test the cases it already thought of. Its questions belong in the fixed set, where they guard against breaking things.
-- **The draw is random, but balanced.** The test manager picks at random within each group: easy, hard, off-topic, unsafe, and different user roles. If it picked questions it expects to pass, the score would be too high. The random draw is also what makes the confidence interval valid, which my hand-written set can't claim. Even then, the result covers the question bank, so the bank has to look like real use.
-- **People still check the questions.** AI-written questions can be wrong too. In one set covered by [that survey](https://arxiv.org/html/2502.17521v2), reviewers found problems with about 10% of them.
-
-Speed is the reward. At what my AWS agent costs, 300 fresh questions are about $2.55 in answers, and they can run side by side in minutes instead of one at a time. Enough evidence for a real conclusion becomes a routine step in every release.
-
 ## Can you stop testing as soon as the result looks good?
 
-Not with an ordinary p-value. Automation makes it tempting to check after every cycle and stop at the first significant result. I simulated two equally good agents, compared on 300 new questions a cycle. Checking once, after ten cycles, declares a false winner about 4% of the time. **Checking after every cycle and stopping at the first "significant" result does it 18% of the time.**
+Not with an ordinary p-value. Automated testing makes it tempting to check after every cycle and stop at the first significant result. I simulated two equally good agents, compared on 300 new questions a cycle. Checking once, after ten cycles, declares a false winner about 4% of the time. **Checking after every cycle and stopping at the first "significant" result does it 18% of the time.**
 
 There are two honest options. Fix the number of questions before you start, or use a method built for repeated looks. The classic one is Wald's sequential probability ratio test, which keeps a running total of evidence:
 
@@ -304,22 +283,27 @@ each clean answer adds ln(0.95 / 0.99) = −0.041
 stop and reject at +2.94, stop and accept at −2.94     (5% risk of each mistake)
 ```
 
-An agent with no failures is accepted after 72 answers, and each failure costs it 39 more clean ones. In my simulation it needed about 80 to 110 answers on average, where a fixed-size test with the same error rates needs 181. That is how a test manager agent can go fast without fooling itself.
+An agent with no failures is accepted after 72 answers, and each failure costs it 39 more clean ones. In my simulation it needed about 80 to 110 answers on average, where a fixed-size test with the same error rates needs 181. That is **about 40% to 55% fewer answers for the same confidence,** which matters more as models get more expensive.
 
-## What test plan would I use?
+## How many runs does a production-ready agent need?
 
-It depends on what a wrong answer costs. These are my judgments, not a standard, and the costs use what my AWS agent pays per answer.
+It depends on what a wrong answer costs. These are my judgments, not a standard. I've left out dollar figures, because models differ too much in price. The number of answers applies to any of them.
 
-| Situation | Test plan | Rough cost |
+| Situation | Test plan | Answers to pay for |
 |---|---|---|
-| Quick check after a small change | One run. Look at which questions failed, not just the score | $0.70 |
-| Choosing between two models | At least 5 runs each on the same questions, changing only the model | $7 |
-| Production agent, ordinary questions | 20 runs of the fixed set, plus 300 fresh questions per release | $17 |
-| Production agent, safety questions | 100 or more runs of 29, plus new attacks every round | $25 |
+| Quick check after a small change | One run. Look at which questions failed, not just the score | 82 |
+| Choosing between two models | At least 5 runs each on the same questions, changing only the model | 820 |
+| Production agent, ordinary questions | 20 runs of the fixed set, plus 300 fresh questions per release | 1,940 |
+| Production agent, safety questions | 100 or more runs of 29, plus new attacks every round | 2,900 |
+
+Two things keep the cost lower than those counts suggest:
+
+- **Run only the safety questions 100 times.** That takes 65% fewer answers than running the whole set 100 times.
+- **Repeats can be much cheaper than new questions.** Many models charge less for text they have just read. On my AWS agent, a question repeated within minutes cost about 75% less than a new one, so 100 quick repeats cost about as much as 26 new questions. The answer is still generated fresh each time, so it still counts as a repeat. How much you save depends on the model's cache price and on how much of the prompt repeats.
 
 Every plan also needs three things that cost time instead of money: the hypothesis, constants and pass rule written down before the first run, a person checking a sample of the grader's verdicts, and a fresh look at the questions once real users arrive.
 
-The tests are cheap. **The expensive part is writing questions that deserve to be trusted.**
+**The hard part isn't running the tests. It's writing questions that deserve to be trusted.**
 
 ## Frequently asked questions
 
@@ -327,17 +311,13 @@ The tests are cheap. **The expensive part is writing questions that deserve to b
 
 It depends on the gap you need to see. A [first set of 50 to 100](/insights/what-to-consider-before-building-an-ai-agent/#how-will-you-know-the-agent-works) can separate a good agent from a clearly weaker one. Telling a 96% agent from a 99% one takes roughly 640 to 700, and showing a miss rate under 5% takes 59 straight passes on questions you never tuned for.
 
-### How many times should I run the same test?
+### How many times should I test an AI agent before production?
 
-Use at least 5 runs to compare models, about 20 for a production agent, and 100 or more for safety questions. After that, new questions teach you more than another repeat.
+As a starting point, run the ordinary questions about 20 times and the safety questions 100 times or more, and add about 300 fresh questions per release. To choose between two models, use at least 5 runs each. After that, new questions teach you more than another repeat.
 
 ### Do AI models learn from being tested?
 
 Not from the test itself, because a deployed model's weights don't change when it answers. The people or coding agents improving it learn from the misses, and published questions can end up in a later model's training data. Either way the score rises without the agent getting better at new questions.
-
-### What is a test agent?
-
-An AI agent whose only job is to test another agent. It asks questions, records the answers and passes them to a separate grader. It should be independent of the agent that did the building, so nothing grades its own work.
 
 ### Does a p-value of 0.05 mean a 95% chance that the new model is better?
 
