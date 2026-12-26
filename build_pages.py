@@ -58,7 +58,7 @@ EXAMPLES = [
      "Site Q&A (AWS)", "Live, try it now",
      "The site assistant rebuilt on Amazon Bedrock against the same 82 questions, to compare cost, speed and accuracy.",
      "Amazon Bedrock, S3 Vectors, Lambda, Terraform",
-     [("Ask it a question", "/demos/aws-site-qa/"), CODE]),
+     [("Ask it a question", "/demos/aws-site-qa/"), ("Write-up", POST % "ai-agent-amazon-bedrock-vs-azure"), CODE]),
 ]
 
 TOOLS = [
