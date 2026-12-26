@@ -204,7 +204,7 @@ b.addEventListener('click',function(){navigator.clipboard.writeText(b.closest('.
 b.textContent='Copied';setTimeout(function(){b.textContent='Copy'},2000)})})});</script>"""
 
 
-PLATFORMS = ["Azure", "Copilot Studio", "Claude Code", "Platform Agnostic", "Model updates"]
+PLATFORMS = ["Azure", "AWS", "Copilot Studio", "Claude Code", "Platform Agnostic", "Model updates"]
 
 FILTER_JS = """<script>(function(){var f=document.querySelector(".filter"),r=[].slice.call(document.querySelectorAll(".rows li"));
 f.addEventListener("click",function(e){var b=e.target.closest("button");if(!b)return;var k=b.textContent,n=0;
@@ -369,7 +369,7 @@ def build():
                    for p in sorted((p for p in posts if p.get("featured")), key=lambda p: int(p["featured"])))
     rows = "".join(f'<li class="item" data-p="{"|".join(p["tags"])}"><h3><a href="/insights/{p["slug"]}/">{inline(p["title"])}</a></h3>'
                    f'<p>{inline(first_sentence(p["tldr"]))}</p><small>{" · ".join(p["tags"])}</small></li>' for p in posts)
-    chips = "".join(f'<button type="button" aria-pressed="{"true" if k == "All" else "false"}">{k}</button>' for k in ["All"] + PLATFORMS)
+    chips = "".join(f'<button type="button" aria-pressed="{"true" if k == "All" else "false"}">{k}</button>' for k in ["All"] + [k for k in PLATFORMS if any(k in p["tags"] for p in posts)])
     idx_desc = "First-hand write-ups on building, securing, costing and running AI agents, with test results and real costs."
     idx_schema = [{"@context": "https://schema.org", "@type": "CollectionPage", "name": "Insights", "url": SITE + "/insights/",
                    "description": idx_desc, "author": AUTHOR, "hasPart": [{"@type": "Article", "headline": plain(p["title"]), "url": p["url"]} for p in posts]}]

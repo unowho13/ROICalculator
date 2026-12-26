@@ -70,7 +70,7 @@ p{margin:0;max-width:68ch}a{color:var(--accent)}img{display:block;max-width:100%
 <body>
 <style>
 html{scroll-padding-top:82px}
-.sh{position:sticky;top:0;z-index:40;margin:calc(-1*var(--sh-top,28px)) calc(-1*var(--sh-x,max(16px,env(safe-area-inset-left,0px)))) var(--sh-gap,22px);padding-top:env(safe-area-inset-top,0px);background:var(--panel);border-bottom:1px solid var(--line);transition:transform .2s ease}
+.sh{position:sticky;top:0;z-index:40;margin:calc(-1*var(--sh-top,28px)) calc(-1*var(--sh-x,max(16px,env(safe-area-inset-left,0px)))) var(--sh-gap,22px);padding-top:env(safe-area-inset-top,0px);background:var(--panel);border-bottom:1px solid var(--line)}
 .sh-in{max-width:1200px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-left,0px));min-height:62px;display:flex;align-items:center;gap:0 24px}
 .sh a{color:var(--ink);text-decoration:none;font:500 16px/1.25 var(--f-body);min-height:44px;display:flex;align-items:center;white-space:nowrap}
 .sh a:hover{color:var(--accent)}
@@ -79,11 +79,10 @@ html{scroll-padding-top:82px}
 .sh-brand small{font:500 13.5px/1.25 var(--f-body);color:var(--ink-2)}
 .sh-links{display:flex;gap:0 24px}
 .sh a[aria-current]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
-@media (max-width:720px){.sh-in{flex-direction:column;align-items:stretch;padding-top:6px;min-height:0}.sh-links{gap:0 clamp(9px,3.2vw,20px)}.sh-links a{font-size:15px}.sh.hide{transform:translateY(calc(-100% - 2px))}}
+@media (max-width:720px){.sh-in{flex-direction:column;align-items:stretch;padding-top:6px;min-height:0}.sh-links{gap:0 clamp(9px,3.2vw,20px)}.sh-links a{font-size:15px}.sh{top:-52px}.sh:has(.sh-brand:focus-visible){top:0}.sh .sh-brand{height:46px}html{scroll-padding-top:60px}}
 @media (max-width:380px){.sh-links{gap:0 9px}.sh-links a{font-size:13.5px}}
-@media (prefers-reduced-motion:reduce){.sh{transition:none}}
 @media print{.sh{display:none}}
-</style><nav class="sh" aria-label="Site"><div class="sh-in"><a class="sh-brand" href="/">Applied AI Center<small>by Joel Hill, Principal AI Architect</small></a><div class="sh-links"><a href="/insights/">Insights</a><a href="/#examples">Examples</a><a href="/#tools">Tools</a><a href="/about/" aria-current="page">About Joel</a><a href="/contact.html">Contact</a></div></div></nav><script>(function(){var n=document.currentScript.previousElementSibling,m=matchMedia("(max-width:720px)"),y=scrollY;function f(){var s=scrollY,d=s-y;if(!m.matches||s<=120){n.classList.remove("hide");y=s;return}if(Math.abs(d)<8)return;n.classList.toggle("hide",d>0);y=s}addEventListener("scroll",f,{passive:true});n.addEventListener("focusin",function(){n.classList.remove("hide")})})()</script>
+</style><nav class="sh" aria-label="Site"><div class="sh-in"><a class="sh-brand" href="/">Applied AI Center<small>by Joel Hill, Principal AI Architect</small></a><div class="sh-links"><a href="/insights/">Insights</a><a href="/#examples">Examples</a><a href="/#tools">Tools</a><a href="/about/" aria-current="page">About Joel</a><a href="/contact.html">Contact</a></div></div></nav>
 <main id="main">
 <div class="w band about"><div class="me"><img src="/img/joel-hill.webp" alt="Joel Hill" width="150" height="149"><div><h1>Joel Hill</h1><p class="ti">Principal AI Architect</p></div></div>
 <p class="lead">Joel sets AI strategy with executives at Fortune 50 and Fortune 500 companies: which investments are worth making, how to govern them, and how to get from pilot to production. The work spans healthcare, consumer products, hospitality and industrial technology, and builds on more than 15 years of leading enterprise technology products.</p>

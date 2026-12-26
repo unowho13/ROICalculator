@@ -23,11 +23,11 @@ AUTHOR = {"@type": "Person", "@id": SITE + "/about/#joel", "name": "Joel Hill", 
 MENU = [("insights", "/insights/", "Insights"), ("examples", "/#examples", "Examples"), ("tools", "/#tools", "Tools"),
         ("about", "/about/", "About Joel"), ("contact", "/contact.html", "Contact")]
 
-# Always visible on desktop; on phones it hides while scrolling down and returns on any scroll up.
+# Always visible. On phones the name row scrolls away and the menu row stays fixed, to save space.
 # --sh-x / --sh-top undo the page's own body padding so the bar reaches the edges.
 CSS = """<style>
 html{scroll-padding-top:82px}
-.sh{position:sticky;top:0;z-index:40;margin:calc(-1*var(--sh-top,28px)) calc(-1*var(--sh-x,max(16px,env(safe-area-inset-left,0px)))) var(--sh-gap,22px);padding-top:env(safe-area-inset-top,0px);background:var(--panel);border-bottom:1px solid var(--line);transition:transform .2s ease}
+.sh{position:sticky;top:0;z-index:40;margin:calc(-1*var(--sh-top,28px)) calc(-1*var(--sh-x,max(16px,env(safe-area-inset-left,0px)))) var(--sh-gap,22px);padding-top:env(safe-area-inset-top,0px);background:var(--panel);border-bottom:1px solid var(--line)}
 .sh-in{max-width:1200px;margin:0 auto;padding:0 max(16px,4vw,env(safe-area-inset-left,0px));min-height:62px;display:flex;align-items:center;gap:0 24px}
 .sh a{color:var(--ink);text-decoration:none;font:500 16px/1.25 var(--f-body);min-height:44px;display:flex;align-items:center;white-space:nowrap}
 .sh a:hover{color:var(--accent)}
@@ -36,19 +36,16 @@ html{scroll-padding-top:82px}
 .sh-brand small{font:500 13.5px/1.25 var(--f-body);color:var(--ink-2)}
 .sh-links{display:flex;gap:0 24px}
 .sh a[aria-current]{color:var(--accent);box-shadow:inset 0 -3px var(--accent)}
-@media (max-width:720px){.sh-in{flex-direction:column;align-items:stretch;padding-top:6px;min-height:0}.sh-links{gap:0 clamp(9px,3.2vw,20px)}.sh-links a{font-size:15px}.sh.hide{transform:translateY(calc(-100% - 2px))}}
+@media (max-width:720px){.sh-in{flex-direction:column;align-items:stretch;padding-top:6px;min-height:0}.sh-links{gap:0 clamp(9px,3.2vw,20px)}.sh-links a{font-size:15px}.sh{top:-52px}.sh:has(.sh-brand:focus-visible){top:0}.sh .sh-brand{height:46px}html{scroll-padding-top:60px}}
 @media (max-width:380px){.sh-links{gap:0 9px}.sh-links a{font-size:13.5px}}
-@media (prefers-reduced-motion:reduce){.sh{transition:none}}
 @media print{.sh{display:none}}
 </style>"""
-
-JS = """<script>(function(){var n=document.currentScript.previousElementSibling,m=matchMedia("(max-width:720px)"),y=scrollY;function f(){var s=scrollY,d=s-y;if(!m.matches||s<=120){n.classList.remove("hide");y=s;return}if(Math.abs(d)<8)return;n.classList.toggle("hide",d>0);y=s}addEventListener("scroll",f,{passive:true});n.addEventListener("focusin",function(){n.classList.remove("hide")})})()</script>"""
 
 
 def header(current="none"):
     links = "".join(f'<a href="{u}"' + (' aria-current="page"' if k == current else "") + f">{t}</a>" for k, u, t in MENU)
     return (f'{CSS}<nav class="sh" aria-label="Site"><div class="sh-in"><a class="sh-brand" href="/">{NAME}<small>by Joel Hill, Principal AI Architect</small></a>'
-            f'<div class="sh-links">{links}</div></div></nav>{JS}')
+            f'<div class="sh-links">{links}</div></div></nav>')
 
 
 def stamp(text):
