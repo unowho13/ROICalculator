@@ -5,3 +5,5 @@
 10027	IGNORE	(Matches ordinary words such as admin in article text, not leftover developer comments.)
 10015	IGNORE	(Every page and file is public, so caching is fine.)
 10049	IGNORE	(Every page and file is public, so caching is fine.)
+10202	IGNORE	(The contact form has no sign-in or cookies to forge a request with. It is protected by Turnstile, an origin check and a rate limit.)
+10035	IGNORE	(Azure sets this header itself on every page. Only its own empty reply to a rejected POST lacks it, and site config cannot change that.)
