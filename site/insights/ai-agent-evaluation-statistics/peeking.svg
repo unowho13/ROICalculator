@@ -1,0 +1,30 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 372" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="16" fill="#15202b"><rect width="600" height="372" fill="#fff"/>
+<text x="14" y="25" font-size="18" font-weight="600">Peeking multiplies false winners</text>
+<text x="14.0" y="48.0" text-anchor="start" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Chance of a false winner between two equal agents</text>
+<path d="M66.0 314.0L568.0 314.0" fill="none" stroke="#b9c3cc" stroke-width="1" stroke-linejoin="round"/>
+<text x="57.0" y="319.0" text-anchor="end" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">0%</text>
+<path d="M66.0 252.0L568.0 252.0" fill="none" stroke="#e6ebef" stroke-width="1" stroke-linejoin="round"/>
+<text x="57.0" y="257.0" text-anchor="end" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">5%</text>
+<path d="M66.0 190.0L568.0 190.0" fill="none" stroke="#e6ebef" stroke-width="1" stroke-linejoin="round"/>
+<text x="57.0" y="195.0" text-anchor="end" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">10%</text>
+<path d="M66.0 128.0L568.0 128.0" fill="none" stroke="#e6ebef" stroke-width="1" stroke-linejoin="round"/>
+<text x="57.0" y="133.0" text-anchor="end" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">15%</text>
+<path d="M66.0 66.0L568.0 66.0" fill="none" stroke="#e6ebef" stroke-width="1" stroke-linejoin="round"/>
+<text x="57.0" y="71.0" text-anchor="end" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">20%</text>
+<text x="66.0" y="335.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">1</text>
+<text x="119.7" y="335.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">2</text>
+<text x="173.4" y="335.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">3</text>
+<text x="227.1" y="335.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">4</text>
+<text x="280.8" y="335.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">5</text>
+<text x="334.4" y="335.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">6</text>
+<text x="388.1" y="335.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">7</text>
+<text x="441.8" y="335.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">8</text>
+<text x="495.5" y="335.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">9</text>
+<text x="549.2" y="335.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">10</text>
+<text x="317.0" y="361.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Test cycles completed</text>
+<path d="M66.0 256.1L119.7 219.5L173.4 192.5L227.1 170.8L280.8 153.6L334.4 139.1L388.1 125.6L441.8 114.6L495.5 104.2L549.2 94.6" fill="none" stroke="#0b4a5e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M66.0 256.1L119.7 259.3L173.4 259.3L227.1 259.2L280.8 259.1L334.4 259.6L388.1 258.5L441.8 259.1L495.5 258.9L549.2 258.7" fill="none" stroke="#6db3c8" stroke-width="3" stroke-linejoin="round"/>
+<circle cx="549.2" cy="94.6" r="6" fill="#0b4a5e" stroke="#fff" stroke-width="2"/>
+<circle cx="549.2" cy="258.7" r="6" fill="#6db3c8" stroke="#fff" stroke-width="2"/>
+<text x="355.9" y="103.6" text-anchor="end" fill="#15202b" font-weight="600" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Stop at the first win: 18%</text>
+<text x="549.2" y="244.7" text-anchor="end" fill="#15202b" font-weight="600" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Check once, at the end: 4%</text></svg>

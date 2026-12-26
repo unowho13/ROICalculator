@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 268" font-family="system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif" font-size="16" fill="#15202b"><rect width="600" height="268" fill="#fff"/>
+<text x="14" y="25" font-size="18" font-weight="600">Does the range include zero?</text>
+<text x="30.0" y="231.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">−4</text>
+<text x="138.0" y="231.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">0</text>
+<text x="246.0" y="231.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">+4</text>
+<text x="354.0" y="231.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">+8</text>
+<text x="462.0" y="231.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">+12</text>
+<text x="570.0" y="231.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">+16</text>
+<text x="300.0" y="257.0" text-anchor="middle" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Difference in score, in percentage points</text>
+<path d="M30.0 210.0L570.0 210.0" fill="none" stroke="#b9c3cc" stroke-width="1" stroke-linejoin="round"/>
+<path d="M138.0 210.0L138.0 44.0" fill="none" stroke="#56636f" stroke-width="1.5" stroke-linejoin="round" stroke-dasharray="6 4"/>
+<text x="145.0" y="49.8" text-anchor="start" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">0 = no difference</text>
+<path d="M192.0 110.4L516.0 110.4" fill="none" stroke="#0b4a5e" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="340.5" cy="110.4" r="6" fill="#0b4a5e" stroke="#fff" stroke-width="2"/>
+<path d="M192.0 116.2L192.0 104.6" fill="none" stroke="#0b4a5e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M516.0 116.2L516.0 104.6" fill="none" stroke="#0b4a5e" stroke-width="3" stroke-linejoin="round"/>
+<text x="192.0" y="92.4" text-anchor="start" fill="#15202b" font-weight="600" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Azure over Nova 2 Lite: +7.5</text>
+<text x="192.0" y="138.4" text-anchor="start" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Zero is outside: unlikely to be luck</text>
+<path d="M111.0 185.1L219.0 185.1" fill="none" stroke="#0b4a5e" stroke-width="4" stroke-linejoin="round"/>
+<circle cx="165.0" cy="185.1" r="6" fill="#0b4a5e" stroke="#fff" stroke-width="2"/>
+<path d="M111.0 190.9L111.0 179.3" fill="none" stroke="#0b4a5e" stroke-width="3" stroke-linejoin="round"/>
+<path d="M219.0 190.9L219.0 179.3" fill="none" stroke="#0b4a5e" stroke-width="3" stroke-linejoin="round"/>
+<text x="246.0" y="181.1" text-anchor="start" fill="#15202b" font-weight="600" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Ergo 1.0 over Azure: +1</text>
+<text x="246.0" y="201.1" text-anchor="start" fill="#56636f" font-weight="400" stroke="#fff" stroke-width="4" paint-order="stroke" stroke-linejoin="round">Zero is inside: could be a tie</text></svg>

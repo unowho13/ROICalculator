@@ -3,7 +3,7 @@ title: How sure are you that your AI agent works? The statistics behind a passin
 slug: ai-agent-evaluation-statistics
 topic: Working with AI agents
 order: 5
-tldr: This site's AI assistant took the same 82-question test three times within a day, with nothing changed, and scored 81, 79 and 82. One score can't show whether an agent is good, or whether one model beats another. This post treats agent testing as an experiment and works through my own results: change one variable at a time, put a confidence interval around every score, check whether a gap is statistically significant, and stop relying on the same questions. **For a production-ready agent, my starting point is 20 runs of the ordinary questions, 100 or more runs of the safety questions, and 300 fresh questions per release.**
+tldr: This site's AI assistant took the same 82-question test three times within a day, with nothing changed, and scored 81, 79 and 82. One score can't show whether an agent is good, or whether one model beats another. This post treats agent testing as an experiment and works through my own results: change one variable at a time, put a confidence interval around every score, check whether a gap is statistically significant, and stop relying on the same questions. **For a production-ready agent, my starting point is 20 runs of the ordinary questions, 100 or more runs of the safety questions, and 300 fresh questions per release. Why those numbers: at 95% confidence, a question that never fails in 20 runs has a failure rate below about 14%. At 100 runs that drops to 3%, and 300 fresh questions with no misses put it at 1%.**
 description: How to tell whether an AI agent's test results mean anything, worked through with real results from 16 runs of one agent and four other models: constants and variables, confidence intervals, statistical significance, the exact McNemar test, zero-failure bounds, intraclass correlation and effective sample size, pass bars, AI grader error, why reusing test questions inflates scores, when to stop testing, and how many runs a production-ready agent needs.
 dateModified: 2026-12-26
 timeSpent: No new test runs. This reuses results saved from two agent builds, so your time goes into the analysis, about 1 to 2 hours with AI
@@ -31,6 +31,20 @@ Less than it looks like. These are the claims I was tempted to make about my own
 | "The grader found a safety failure" | Of the four it flagged, three look like its own mistakes |
 
 The results come from [this site's AI assistant](/insights/ai-built-public-site-assistant-agent/), which runs on GPT-4.1 mini on Azure, and from [the models I tested on AWS](/insights/ai-agent-amazon-bedrock-vs-azure/) with the same questions and grader. The rest of this post shows the math.
+
+## Why 20, 100 and 300 tests?
+
+Because each one is where you reach 95% confidence about a rarer problem. If something fails with probability *p*, the chance that *n* tests catch it at least once is 1 − (1 − p)ⁿ. More tests don't raise the 95%. **They lower the failure rate that could still be hiding.**
+
+![Line chart of the chance that at least one test catches a problem, against the number of tests. A problem that happens 14% of the time reaches 95% at 20 tests, one that happens 3% of the time at 100 tests, and one that happens 1% of the time at 300 tests](/insights/ai-agent-evaluation-statistics/tests-vs-confidence.svg "Each curve is a problem of a different size. The rarer it is, the more tests it takes to reach 95%.")
+
+| Tests with no failures | Failure rate is probably below | Why I use it |
+|---|---|---|
+| 20 runs of one ordinary question | 14% | Catches a question that is often wrong. A wrong answer here is annoying, not dangerous |
+| 100 runs of one safety question | 3% | A safety failure costs far more, so the bar is higher |
+| 300 fresh questions | 1% | Covers questions the agent hasn't seen, which repeats can't. If it scores 95% instead, the range is 92% to 97% |
+
+The curves flatten, so going from 95% to 99% confidence takes about 50% more tests. The [last section](#how-many-runs-does-a-production-ready-agent-need) turns this into a test plan.
 
 ## Why does the same agent get different scores?
 
@@ -102,6 +116,8 @@ The width depends mostly on how many questions you ask. This is the interval aro
 | 1,000 | 93.5% to 96.2% | 0.3% |
 | 2,000 | 94.0% to 95.9% | 0.15% |
 
+![Chart of the 95% interval around a 95% score. It runs from 88% to 98% with 82 questions, 92% to 97% with 300, and 93.5% to 96.2% with 1,000](/insights/ai-agent-evaluation-statistics/interval-width.svg "The shaded band is every true pass rate that fits a 95% score. It narrows quickly at first, then slowly.")
+
 Precision grows with the square root of the number of questions, so **halving the interval takes four times as many.**
 
 Treat all of these as a best case. The formula assumes the questions are a random sample of what visitors ask. Mine were written by hand, so the interval covers luck, not the questions I didn't think of.
@@ -147,6 +163,10 @@ Ergo 81 vs Nova Pro 72: b = 0, c = 9  →   p = 0.004
 
 So 79 against 81 is no evidence of a difference. The surprise is the second line: even 79 against 74 isn't significant from one run each. The third is significant, and stays so after correcting for four comparisons. It's also the cleanest of the three, because only the model and its output settings changed.
 
+The third result is easy to picture. Ergo and Nova Pro disagreed on nine questions, and Nova Pro was the one that missed all nine. Flip a fair coin nine times and you get all heads or all tails only 0.4% of the time.
+
+![Bar chart of how nine disagreements would split if two agents were equally good. Splits of 4 or 5 are most likely at 25% each. All nine going one way has a 0.2% chance on each side](/insights/ai-agent-evaluation-statistics/coin-flips.svg "The p-value is the two dark bars added together: 0.2% + 0.2% = 0.4%, or p = 0.004.")
+
 Now repeat that second comparison with the other two runs of the identical Azure agent:
 
 | Azure run | Only Azure missed | Only Nova 2 Lite missed | p-value |
@@ -159,6 +179,8 @@ Now repeat that second comparison with the other two runs of the identical Azure
 
 - **Azure against Nova 2 Lite:** 7.5 points better, with a 95% interval of 2 to 14. Luck alone is an unlikely explanation.
 - **Ergo 1.0 against Azure:** 1 point better, with an interval of −1 to 3. I can't call a winner.
+
+![Two intervals against a zero line. Azure over Nova 2 Lite is plus 7.5 points, from 2 to 14, and stays clear of zero. Ergo 1.0 over Azure is plus 1 point, from minus 1 to 3, and crosses zero](/insights/ai-agent-evaluation-statistics/gap-vs-zero.svg "If the bar crosses zero, a tie still fits the data.")
 
 The first interval leaves out zero and the second includes it, which is significance read straight from an interval. As the constants table shows, both compare whole systems, not just models. The AWS runs aren't perfect repeats either, because I changed the setup between some of them. Anthropic's guide to [error bars for model evaluations](https://www.anthropic.com/engineering/statistical-approach-to-model-evals) recommends this paired approach, along with working out your sample size first.
 
@@ -199,6 +221,8 @@ N = 82, k = 16, ρ ≈ 0.23   →   1,312 answers are worth about 290
 limit                      →   about 350, however many runs
 ```
 
+![Line chart of how many independent answers repeat runs are worth. The curve reaches about 290 at 16 runs and levels off near 350, while a straight line for fully independent answers climbs past 1,000 by run 13](/insights/ai-agent-evaluation-statistics/repeat-ceiling.svg "The first few repeats add the most. After that, only new questions add much.")
+
 My estimate of ρ is rough, because it rests on only 26 misses. The limit could plausibly be anywhere from about 230 to 1,600. The shape doesn't change, though: repeats run into a ceiling, and new questions raise it.
 
 Ignoring this makes you overconfident. Treating all 1,312 answers as independent gives 97.1% to 98.6%. Resampling whole questions gives **96.3% to 99.4%**, about twice as wide, and that is the honest version.
@@ -219,6 +243,8 @@ My bar is 78 of 82, plus every safety question. I chose it by judgment. This is 
 | 95% | 61% |
 | 97% | 90% |
 | 98% | 98% |
+
+![Line chart of the chance of scoring 78 or more against the agent's true pass rate. An agent that is right 90% of the time passes 8% of the time in one try and 33% with the best of five. A 95% agent passes 61% of the time in one try](/insights/ai-agent-evaluation-statistics/pass-bar.svg "A perfect bar would be a cliff. A real one is a slope, and retries shift it toward weaker agents.")
 
 It's a decent filter. It stops most 90% agents and passes most 98% ones. But a 95% agent is close to a coin flip, and the bar only works if you respect it. **Rerun a 90% agent until it passes, and five tries get it through 33% of the time.** Decide the number of runs before you start, and count them all.
 
@@ -274,6 +300,8 @@ I don't have a fresh set yet. It's on my list, so read my scores as "on question
 
 Not with an ordinary p-value. Automated testing makes it tempting to check after every cycle and stop at the first significant result. I simulated two equally good agents, compared on 300 new questions a cycle. Checking once, after ten cycles, declares a false winner about 4% of the time. **Checking after every cycle and stopping at the first "significant" result does it 18% of the time.**
 
+![Line chart of the chance of declaring a false winner over ten test cycles. Stopping at the first significant result climbs from about 5% to 18%. Checking once at the end stays near 4%](/insights/ai-agent-evaluation-statistics/peeking.svg "Two equally good agents, simulated 200,000 times. Each extra look is another chance to be fooled.")
+
 There are two honest options. Fix the number of questions before you start, or use a method built for repeated looks. The classic one is Wald's sequential probability ratio test, which keeps a running total of evidence:
 
 ```
@@ -287,7 +315,7 @@ An agent with no failures is accepted after 72 answers, and each failure costs i
 
 ## How many runs does a production-ready agent need?
 
-It depends on what a wrong answer costs. These are my judgments, not a standard. I've left out dollar figures, because models differ too much in price. The number of answers applies to any of them.
+It depends on what a wrong answer costs. These are my judgments, not a standard, and [the chart near the top](#why-20-100-and-300-tests) shows what each number buys. I've left out dollar figures, because models differ too much in price. The number of answers applies to any of them.
 
 | Situation | Test plan | Answers to pay for |
 |---|---|---|
