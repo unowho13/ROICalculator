@@ -25,7 +25,7 @@ Building financial agents has reinforced this for me: just because an AI agent c
 
 ## What is an AI agent skill?
 
-A skill is a self-contained set of instructions, and sometimes scripts and reference data, that an agent loads when a specific task comes up. Anthropic's [Agent Skills](https://docs.claude.com/en/docs/agents-and-tools/agent-skills/overview) are one implementation. The same idea works as a specialized sub-agent or a separate agent in [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) (formerly Azure AI Foundry), Copilot Studio or any other agent platform: one clearly defined capability, with its own instructions, that a larger agent calls when it needs that job done.
+A skill is a self-contained set of instructions, and sometimes scripts and reference data, that an agent loads when a specific task comes up. Anthropic's [Agent Skills](https://platform.claude.com/docs/en/agents-and-tools/agent-skills/overview) are one implementation. The same idea works as a specialized sub-agent or a separate agent in [Microsoft Foundry](https://azure.microsoft.com/en-us/products/ai-foundry) (formerly Azure AI Foundry), Copilot Studio or any other agent platform: one clearly defined capability, with its own instructions, that a larger agent calls when it needs that job done.
 
 I've started treating functions like depreciation as their own skills or agents rather than burying them inside the general instructions of a larger financial agent. The larger agent can still reason across forecasting, assets, projects, sites and financial health. When depreciation comes up, there is one clearly defined capability responsible for getting that part right.
 
