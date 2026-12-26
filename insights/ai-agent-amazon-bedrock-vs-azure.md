@@ -52,7 +52,7 @@ The failures were different in kind:
 - **gpt-oss-120b mostly failed on format.** In its first run, 20 of its 22 misses were blank or broken replies, and 60 of the 62 replies that could be read were right. Dropping the strict format setting didn't help.
 - **Ergo 1.0 followed the rules.** It reasons before it answers, so it's slower: typically 3.5 to 4 seconds, against about 2 for Nova 2 Lite and 2.3 for the Azure assistant.
 
-These scores describe this agent, these instructions and these questions. They aren't a ranking of the models.
+These scores describe this agent, these instructions and these questions. They aren't a ranking of the models. Nova 2 Lite also ran with 8 search passages per question and the other three with 12, so its scores aren't a strictly equal comparison.
 
 ## Why did AWS refuse three of the models?
 

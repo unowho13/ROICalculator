@@ -5,7 +5,7 @@ topic: Working with AI agents
 order: 1
 tldr: I get better results from AI when I treat models the way I treat engineers in a design review. One model drafts, a different model challenges its assumptions and gaps, and a third does a final pass. The biggest quality gain I've seen lately hasn't come from a better model. It has come from giving the first model someone to disagree with.
 description: Why using a second AI model to review and challenge the first one's output catches more mistakes than switching to a better model, and how to set it up with Claude Code sub-agents.
-dateModified: 2026-12-24
+dateModified: 2026-12-26
 timeSpent: About 30 minutes to set up a drafter, a reviewer and a final checker
 timeBasis: estimate
 platforms: Platform Agnostic, Claude Code
@@ -74,7 +74,7 @@ A simple rule: if you would ask a colleague to look it over before it ships, ask
 
 On this site. While building the ROI calculator, I had a separate AI agent critique the calculator math in several rounds, then had Claude check every finding against the live code and sort it into real bugs, items already handled and wording fixes. That process, and the Excel workbook and browser tests that backed it up, is described in [Building a website with Claude](/insights/building-a-website-with-claude/#how-was-the-calculator-math-verified).
 
-The same idea grades this site's AI assistant. A second model checks each answer in its test question set against what a correct answer must contain, and the judge is sometimes wrong too, so people still read real answers. How that test set and its pass bar are set up is in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/#how-will-you-know-the-agent-works). On the internal procurement agents, reading every answer [found false statements the automatic score had passed](/insights/permission-aware-ai-agent-copilot-studio-mcp/#what-did-the-first-automated-test-runs-show).
+The same idea grades this site's AI assistant. A second model checks each answer in its test question set against what a correct answer must contain, and the judge is sometimes wrong too, so people still read real answers. How that test set and its pass bar are set up is in [What to consider before building any AI agent](/insights/what-to-consider-before-building-an-ai-agent/#how-will-you-know-the-agent-works). On the internal procurement agents, reading every answer [found false statements the automatic score had passed](/insights/permission-aware-ai-agent-copilot-studio-mcp/#what-did-the-first-automated-test-runs-show). For how a company could split building, testing and grading between separate agents, see [the statistics behind a passing test](/insights/ai-agent-evaluation-statistics/#how-would-a-company-automate-this).
 
 ## Is AI architecture starting to look like a human team?
 
