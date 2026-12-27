@@ -35,7 +35,7 @@ QUESTIONS = [
 
 FACTS = [("0 leaks", "in permission tests of both procurement agents"),
          ("80+ questions", "rerun whenever this site's agent or its content changes"),
-         ("$0.25 a day", "hard spending cap in code, about $0.006 an answer")]
+         ("$0.25 a day", "hard spending cap in code, about $0.003 a new question")]
 
 # image, alt text, name, status, description, built with, links
 EXAMPLES = [
