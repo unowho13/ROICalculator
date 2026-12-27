@@ -21,7 +21,7 @@ A second version of [this site's AI assistant](/insights/ai-built-public-site-as
 
 The point was a fair comparison, so as little as possible changed. Both versions share the same instructions, the same 82 test questions, the same grading model and the same rules: text in and text out, no files, no tools, and hard spending caps in code. Claude wrote the code, and I made the decisions, ran the account setup and approved each merge and deploy.
 
-One thing changed on purpose. The Azure assistant sends the whole site with every question. The AWS version searches first and sends only what matches:
+One thing changed on purpose. When I ran this comparison, the Azure assistant sent the whole site with every question. The AWS version searches first and sends only what matches:
 
 1. **Check.** Cloudflare Turnstile confirms a person is asking, and an AWS Lambda function checks the request, the question limits and the spending caps.
 2. **Search.** A [Bedrock Knowledge Base](https://docs.aws.amazon.com/bedrock/latest/userguide/knowledge-base.html) compares the question's meaning with about 300 short passages cut from this site.
@@ -67,7 +67,7 @@ The lesson is cheap to apply: **before you design around a model, have your own 
 About the same, and it depends on caching. Both cost a few cents at most per answer, and next to nothing when nobody is asking.
 
 {.grid}
-| | Azure version | AWS version |
+| | Azure version, sending the whole site | AWS version |
 |---|---|---|
 | What each question sends | The whole site, over 60,000 tokens | The 12 closest passages, about 5,300 tokens in all |
 | Cost when the text is already cached | About $0.006 (measured) | About $0.002 (measured, repeated questions) |
@@ -75,7 +75,7 @@ About the same, and it depends on caching. Both cost a few cents at most per ans
 | Cost with no visitors | Cents a month | Under 1 cent a month |
 | Daily cap, in code | $0.25 | $0.25 |
 
-The Azure version sends the same text every time, so on a busy day nearly every question gets the cached price. After a quiet spell, the first one pays full price. The AWS version sends different passages for each question, so a new question rarely gets the cached price, but it sends about a tenth of the text. For a site with few visitors, that favors search. The other benefit is room to grow: the Azure version is close to its limit for how much content fits in one prompt, and the AWS version isn't.
+Sending the whole site means the same text every time, so on a busy day nearly every question gets the cached price. After a quiet spell, the first one pays full price. The AWS version sends different passages for each question, so a new question rarely gets the cached price, but it sends about a tenth of the text. For a site with few visitors, that favors search. The other benefit is room to grow. For both reasons the Azure assistant now searches too, and [Full LLM context vs RAG](/insights/full-llm-context-vs-rag/) compares its two versions with the same model.
 
 **Watch the search service.** This is where a small agent can quietly become expensive. AWS's [OpenSearch Serverless](https://aws.amazon.com/opensearch-service/pricing/) Classic collections bill for at least two capacity units around the clock, about $350 a month at the $0.24 an hour used in AWS's own examples, or half that in its dev-test setup. I used [S3 Vectors](https://aws.amazon.com/s3/pricing/) instead, which charges for storage and searches only. OpenSearch's newer NextGen collections can also scale to zero.
 
