@@ -1,10 +1,9 @@
-# Price check 2026-12-21
+# Price check 2026-12-28
 
-Applied: 0 · Unchanged: 7 · Confirmed by second source: 16 · Needs review: 0 · Could not check: 0 · New models found: 2
+Applied: 0 · Unchanged: 10 · Confirmed by second source: 17 · Needs review: 0 · Could not check: 0 · New models found: 1
 
 ## New models found (not added; add to site/pricing.json if wanted)
-- **gpt-live-1.2**: $null in / $null out per 1M (https://developers.openai.com/api/docs/pricing; "gpt-live-1.2 $0.05 / minute $0.07 / minute $0.02 / minute")
-- **gpt-6.3-astra-law**: $8 in / $40 out per 1M (https://developers.openai.com/api/docs/pricing; "gpt-6.3-astra-law Short $8.00 Long $16.00 Short $40.00 Long $60.00")
+- **gpt-6.2-cyber**: $40 in / $200 out per 1M (https://developers.openai.com/api/docs/pricing; "gpt-6.2-cyber Short $40.00 Long $80.00 Short $200.00 Long $300.00")
 
 ## Confirmed by second source (LiteLLM)
 - GPT-6 Astra (gpt-6-astra)
@@ -17,6 +16,7 @@ Applied: 0 · Unchanged: 7 · Confirmed by second source: 16 · Needs review: 0 
 - Gemini 4 Neon (gemini/gemini-4-neon)
 - Gemini 4 Hydrogen (gemini/gemini-4-hydrogen)
 - Gemini 4 Carbon (gemini/gemini-4-carbon)
+- Gemini Helium (gemini/gemini-helium)
 - GPT-6.2 Astra (gpt-6.2-astra)
 - Amazon Nova 2 Lite (amazon.nova-2-lite-v1:0)
 - Amazon Nova Pro (amazon.nova-pro-v1:0)
