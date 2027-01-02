@@ -1,7 +1,7 @@
 {
  "schema": 1,
- "lastChecked": "2026-12-28",
- "lastUpdated": "2026-12-28",
+ "lastChecked": "2027-01-02",
+ "lastUpdated": "2027-01-02",
  "aliases": {
   "llama4mav": [
    "Llama 4 Maverick 17B 128E Instruct"
@@ -37,7 +37,7 @@
    "unit": "Arena rating",
    "license": "CC BY 4.0",
    "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
-   "published": "2026-12-24"
+   "published": "2026-12-28"
   },
   "doc": {
    "name": "LMArena Document",
@@ -45,7 +45,7 @@
    "unit": "Arena rating",
    "license": "CC BY 4.0",
    "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
-   "published": "2026-12-23"
+   "published": "2026-12-28"
   },
   "agent": {
    "name": "LMArena Agent Arena",
@@ -53,7 +53,7 @@
    "unit": "Agent score",
    "license": "CC BY 4.0",
    "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
-   "published": "2026-12-23"
+   "published": "2026-12-28"
   },
   "vision": {
    "name": "LMArena Vision",
@@ -61,7 +61,7 @@
    "unit": "Arena rating",
    "license": "CC BY 4.0",
    "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
-   "published": "2026-12-23"
+   "published": "2026-12-28"
   },
   "webdev": {
    "name": "LMArena WebDev",
@@ -69,49 +69,49 @@
    "unit": "Arena rating",
    "license": "CC BY 4.0",
    "url": "https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset",
-   "published": "2026-12-23"
+   "published": "2026-12-29"
   }
  },
  "scores": {
   "eci": {
    "fable52": {
-    "s": 172.07,
+    "s": 172.61,
     "listed": "Claude Fable 5.2"
    },
    "claude-opus-5-6": {
-    "s": 175.79,
+    "s": 176.46,
     "listed": "Claude Opus 5.6"
    },
    "opus55": {
-    "s": 168.27,
+    "s": 168.58,
     "listed": "Claude Opus 5.5"
    },
    "claude-sonnet-5-6": {
-    "s": 169.04,
+    "s": 169.65,
     "listed": "Claude Sonnet 5.6"
    },
    "sonnet55": {
-    "s": 165.91,
+    "s": 166.08,
     "listed": "Claude Sonnet 5.5"
    },
    "haiku55": {
-    "s": 160.04,
+    "s": 160.03,
     "listed": "Claude Haiku 5.5"
    },
    "gpt-6-3-astra": {
-    "s": 174.77,
+    "s": 174.5,
     "listed": "GPT-6.3 Astra"
    },
    "gpt6-astra": {
-    "s": 169.43,
+    "s": 169.69,
     "listed": "GPT-6 Astra"
    },
    "gpt-56-sol": {
-    "s": 162.92,
+    "s": 163.09,
     "listed": "GPT-5.6 Sol"
    },
    "gpt-56-terra": {
-    "s": 160.56,
+    "s": 160.61,
     "listed": "GPT-5.6 Terra"
    },
    "gpt-54-mini": {
@@ -119,149 +119,177 @@
     "listed": "GPT-5.4 Mini"
    },
    "gpro31": {
-    "s": 155.76,
+    "s": 155.85,
     "listed": "Gemini 3.1 Pro"
    },
+   "gemini-3-8-flash": {
+    "s": 158.35,
+    "listed": "Gemini 3.8 Flash"
+   },
    "gflash35": {
-    "s": 154.98,
+    "s": 155.05,
     "listed": "Gemini 3.5 Flash"
    },
    "gflashlite31": {
-    "s": 144.2,
+    "s": 144.49,
     "listed": "Gemini 3.1 Flash-Lite"
    },
    "gneon4": {
-    "s": 170.86,
+    "s": 171.15,
     "listed": "Gemini 4 Neon"
    },
    "ghydrogen4": {
-    "s": 165.59,
+    "s": 165.76,
     "listed": "Gemini 4 Hydrogen"
    },
    "gcarbon4": {
-    "s": 169.59,
+    "s": 169.82,
     "listed": "Gemini 4 Carbon"
    },
    "gemini-helium": {
-    "s": 166.72,
+    "s": 167,
     "listed": "Gemini Helium"
    },
    "gpt62-astra": {
-    "s": 171.05,
+    "s": 171.47,
     "listed": "GPT-6.2 Astra"
    },
    "gpt62-sol": {
-    "s": 169.38,
+    "s": 169.64,
     "listed": "GPT-6.2 Sol"
    },
    "gpt61-terra": {
-    "s": 167.52,
+    "s": 167.61,
     "listed": "GPT-6.1 Terra"
    },
    "gpt6-luna": {
-    "s": 156.85,
+    "s": 156.89,
     "listed": "GPT-6 Luna"
    },
+   "gpt-5-4-nano": {
+    "s": 146.56,
+    "listed": "GPT-5.4 Nano"
+   },
+   "gpt-5-5-pro": {
+    "s": 163.14,
+    "listed": "GPT-5.5 Pro"
+   },
    "ergo1": {
-    "s": 157.22,
+    "s": 157.17,
     "listed": "Amazon Ergo"
    },
    "llama4mav": {
-    "s": 132.23,
+    "s": 132.24,
     "listed": "Llama 4 Maverick"
+   },
+   "muse-ember-1-1": {
+    "s": 159.89,
+    "listed": "Muse Ember 1.1"
+   },
+   "muse-spark-1-3": {
+    "s": 158.18,
+    "listed": "Muse Spark 1.3"
    }
   },
   "text": {
    "fable52": {
-    "s": 1505.29,
+    "s": 1503.79,
     "listed": "Claude Fable 5.2 (Max)"
    },
    "claude-opus-5-6": {
-    "s": 1493.82,
+    "s": 1494.6,
     "listed": "Claude Opus 5.6 (Medium)"
    },
    "opus55": {
-    "s": 1502.79,
+    "s": 1503.05,
     "listed": "Claude Opus 5.5 (High)"
    },
    "claude-sonnet-5-6": {
-    "s": 1492.45,
+    "s": 1493.45,
     "listed": "Claude Sonnet 5.6 (Medium)"
    },
    "sonnet55": {
-    "s": 1473.03,
+    "s": 1472.23,
     "listed": "Claude Sonnet 5.5 (xHigh)"
    },
    "haiku55": {
-    "s": 1423.6,
+    "s": 1423.45,
     "listed": "Claude Haiku 5.5 (High)"
    },
    "gpt-6-3-astra": {
-    "s": 1551.56,
+    "s": 1550.81,
     "listed": "GPT-6.3 Astra (Max)"
    },
    "gpt6-astra": {
-    "s": 1477.63,
+    "s": 1477.6,
     "listed": "GPT-6 Astra (Max)"
    },
    "gpt-56-sol": {
-    "s": 1485.39,
+    "s": 1485.22,
     "listed": "GPT-5.6 Sol (xHigh)"
    },
    "gpt-56-terra": {
-    "s": 1468.38,
+    "s": 1468.25,
     "listed": "GPT-5.6 Terra (xHigh)"
    },
    "gpt-54-mini": {
-    "s": 1447.41,
+    "s": 1447.31,
     "listed": "GPT-5.4 mini (High)"
    },
    "gpro31": {
     "s": 1486.93,
     "listed": "Gemini 3.1 Pro Preview"
    },
+   "gemini-3-8-flash": {
+    "s": 1498.07,
+    "listed": "Gemini 3.8 Flash (High)"
+   },
    "gflash35": {
-    "s": 1478.09,
+    "s": 1477.93,
     "listed": "Gemini 3.5 Flash (High)"
    },
    "gflashlite31": {
-    "s": 1432.87,
+    "s": 1432.94,
     "listed": "Gemini 3.1 Flash-Lite Preview"
    },
    "gneon4": {
-    "s": 1517.84,
+    "s": 1518.51,
     "listed": "Gemini 4 Neon (xHigh)"
    },
    "ghydrogen4": {
-    "s": 1495.45,
+    "s": 1498.3,
     "listed": "Gemini 4 Hydrogen (xHigh)"
    },
    "gcarbon4": {
-    "s": 1528.6,
+    "s": 1530.79,
     "listed": "Gemini 4 Carbon (High)"
    },
    "gemini-helium": {
-    "s": 1496.7,
+    "s": 1496.2,
     "listed": "Gemini Helium (xHigh)"
    },
    "gpt62-astra": {
-    "s": 1458.74,
+    "s": 1458.04,
     "listed": "GPT-6.2 Astra (Max)"
    },
    "gpt62-sol": {
-    "s": 1465.06,
+    "s": 1464.85,
     "listed": "GPT-6.2 Sol (Max)"
    },
    "gpt61-terra": {
-    "s": 1474.44,
+    "s": 1474.15,
     "listed": "GPT-6.1 Terra (Max)"
    },
    "gpt6-luna": {
-    "s": 1440.64,
+    "s": 1440.66,
     "listed": "GPT-6 Luna (Max)"
    },
+   "gpt-5-4-nano": {
+    "s": 1401.2,
+    "listed": "GPT-5.4 nano (High)"
+   },
    "nova2lite": {
-    "s": 1334.57,
+    "s": 1334.53,
     "listed": "Amazon Nova 2 Lite"
    },
    "novapro": {
@@ -273,280 +301,328 @@
     "listed": "Amazon Nova Micro 1.0"
    },
    "llama4mav": {
-    "s": 1327.1,
+    "s": 1327.21,
     "listed": "Llama 4 Maverick 17B 128E Instruct"
+   },
+   "muse-spark-1-3": {
+    "s": 1497.9,
+    "listed": "Muse Spark 1.3 (Max)"
    }
   },
   "doc": {
    "fable52": {
-    "s": 1463.07,
+    "s": 1463.87,
     "listed": "Claude Fable 5.2 (Max)"
    },
    "gpt-6-3-astra": {
-    "s": 1585.46,
+    "s": 1578.45,
     "listed": "GPT-6.3 Astra (Max)"
    },
    "gpt6-astra": {
-    "s": 1469.61,
+    "s": 1468.95,
     "listed": "GPT-6 Astra (Max)"
    },
    "gpt-56-sol": {
-    "s": 1477.78,
+    "s": 1477.98,
     "listed": "GPT-5.6 Sol (xHigh)"
    },
    "gpt-56-terra": {
-    "s": 1467.17,
+    "s": 1467.08,
     "listed": "GPT-5.6 Terra (xHigh)"
    },
    "gpro31": {
-    "s": 1442.81,
+    "s": 1442.94,
     "listed": "Gemini 3.1 Pro Preview"
    },
+   "gemini-3-8-flash": {
+    "s": 1482.44,
+    "listed": "Gemini 3.8 Flash (High)"
+   },
    "gflash35": {
-    "s": 1461.62,
+    "s": 1461.26,
     "listed": "Gemini 3.5 Flash (High)"
    },
    "gpt62-astra": {
-    "s": 1430.22,
+    "s": 1430.97,
     "listed": "GPT-6.2 Astra (Max)"
+   },
+   "muse-spark-1-3": {
+    "s": 1470.14,
+    "listed": "Muse Spark 1.3 (Max)"
    }
   },
   "agent": {
    "fable52": {
-    "s": 0.3493,
+    "s": 0.3416,
     "listed": "Claude Fable 5.2 (Max)"
    },
    "claude-opus-5-6": {
-    "s": 0.265,
+    "s": 0.2805,
     "listed": "Claude Opus 5.6 (High)"
    },
    "opus55": {
-    "s": 0.2879,
+    "s": 0.2841,
     "listed": "Claude Opus 5.5 (Max)"
    },
    "claude-sonnet-5-6": {
-    "s": 0.2412,
+    "s": 0.2501,
     "listed": "Claude Sonnet 5.6 (Max)"
    },
    "sonnet55": {
-    "s": 0.1904,
+    "s": 0.2086,
     "listed": "Claude Sonnet 5.5 (Max)"
    },
    "haiku55": {
-    "s": 0.011,
+    "s": 0.0125,
     "listed": "Claude Haiku 5.5 (High)"
    },
    "gpt-6-3-astra": {
-    "s": 0.2953,
+    "s": 0.2954,
     "listed": "GPT-6.3 Astra (Max)"
    },
    "gpt6-astra": {
-    "s": 0.1572,
+    "s": 0.1564,
     "listed": "GPT-6 Astra (Max)"
    },
    "gpt-56-sol": {
-    "s": 0.0477,
+    "s": 0.0417,
     "listed": "GPT-5.6 Sol (xHigh)"
    },
    "gpt-56-terra": {
-    "s": -0.0341,
+    "s": -0.0317,
     "listed": "GPT-5.6 Terra (xHigh)"
    },
    "gpro31": {
-    "s": -0.103,
+    "s": -0.1091,
     "listed": "Gemini 3.1 Pro Preview"
    },
+   "gemini-3-8-flash": {
+    "s": 0.0056,
+    "listed": "Gemini 3.8 Flash (High)"
+   },
    "gneon4": {
-    "s": 0.2363,
+    "s": 0.237,
     "listed": "Gemini 4 Neon (xHigh)"
    },
    "ghydrogen4": {
-    "s": 0.1651,
+    "s": 0.166,
     "listed": "Gemini 4 Hydrogen (xHigh)"
    },
    "gcarbon4": {
-    "s": 0.2145,
+    "s": 0.2139,
     "listed": "Gemini 4 Carbon (High)"
    },
    "gemini-helium": {
-    "s": 0.1834,
+    "s": 0.1844,
     "listed": "Gemini Helium (xHigh)"
    },
    "gpt62-astra": {
-    "s": 0.1472,
+    "s": 0.1477,
     "listed": "GPT-6.2 Astra (Max)"
    },
    "gpt62-sol": {
-    "s": 0.1223,
+    "s": 0.1199,
     "listed": "GPT-6.2 Sol (Max)"
    },
    "gpt61-terra": {
-    "s": 0.1358,
+    "s": 0.1375,
     "listed": "GPT-6.1 Terra (Max)"
    },
    "gpt6-luna": {
-    "s": -0.0077,
+    "s": -0.0072,
     "listed": "GPT-6 Luna (Max)"
    },
    "ergo1": {
-    "s": -0.0142,
+    "s": -0.0126,
     "listed": "Ergo"
+   },
+   "muse-ember-1-1": {
+    "s": -0.0083,
+    "listed": "Muse Ember 1.1 (Max)"
+   },
+   "muse-spark-1-3": {
+    "s": 0.0104,
+    "listed": "Muse Spark 1.3 (Max)"
    }
   },
   "vision": {
    "fable52": {
-    "s": 1307.02,
+    "s": 1311.15,
     "listed": "Claude Fable 5.2 (Max)"
    },
    "opus55": {
-    "s": 1320.33,
+    "s": 1320.84,
     "listed": "Claude Opus 5.5 (High)"
    },
    "sonnet55": {
-    "s": 1284.82,
+    "s": 1285.92,
     "listed": "Claude Sonnet 5.5 (xHigh)"
    },
    "gpt-6-3-astra": {
-    "s": 1379.82,
+    "s": 1377.14,
     "listed": "GPT-6.3 Astra (Max)"
    },
    "gpt6-astra": {
-    "s": 1280.94,
+    "s": 1281.35,
     "listed": "GPT-6 Astra (Max)"
    },
    "gpt-56-sol": {
-    "s": 1281.83,
+    "s": 1281.8,
     "listed": "GPT-5.6 Sol (xHigh)"
    },
    "gpt-56-terra": {
-    "s": 1270.37,
+    "s": 1270.19,
     "listed": "GPT-5.6 Terra (xHigh)"
    },
    "gpt-54-mini": {
-    "s": 1244.81,
+    "s": 1244.69,
     "listed": "GPT-5.4 mini (High)"
    },
    "gpro31": {
-    "s": 1296.85,
+    "s": 1296.95,
     "listed": "Gemini 3.1 Pro Preview"
    },
+   "gemini-3-8-flash": {
+    "s": 1318.51,
+    "listed": "Gemini 3.8 Flash (High)"
+   },
    "gflash35": {
-    "s": 1307.31,
+    "s": 1307.43,
     "listed": "Gemini 3.5 Flash (High)"
    },
    "gflashlite31": {
-    "s": 1239.7,
+    "s": 1239.85,
     "listed": "Gemini 3.1 Flash-Lite Preview"
    },
    "gpt62-astra": {
-    "s": 1248.94,
+    "s": 1248.87,
     "listed": "GPT-6.2 Astra (Max)"
    },
    "gpt61-terra": {
-    "s": 1255.39,
+    "s": 1255.91,
     "listed": "GPT-6.1 Terra (Max)"
    },
    "gpt6-luna": {
-    "s": 1213.7,
+    "s": 1213.88,
     "listed": "GPT-6 Luna (Max)"
    },
+   "gpt-5-4-nano": {
+    "s": 1194.98,
+    "listed": "GPT-5.4 nano (High)"
+   },
    "novapro": {
-    "s": 980.31,
+    "s": 980.32,
     "listed": "Amazon Nova Pro 1.0"
    },
    "llama4mav": {
-    "s": 1141.63,
+    "s": 1141.48,
     "listed": "Llama 4 Maverick 17B 128E Instruct"
+   },
+   "muse-spark-1-3": {
+    "s": 1308.82,
+    "listed": "Muse Spark 1.3 (Max)"
    }
   },
   "webdev": {
    "fable52": {
-    "s": 1815.09,
+    "s": 1815.71,
     "listed": "Claude Fable 5.2 (xHigh)"
    },
    "claude-opus-5-6": {
-    "s": 1852.91,
-    "listed": "Claude Opus 5.6 (High)"
+    "s": 1913.78,
+    "listed": "Claude Opus 5.6 (Max)"
    },
    "opus55": {
-    "s": 1819.51,
+    "s": 1820.81,
     "listed": "Claude Opus 5.5 (Max)"
    },
    "sonnet55": {
-    "s": 1770.91,
+    "s": 1769.35,
     "listed": "Claude Sonnet 5.5 (xHigh)"
    },
    "haiku55": {
-    "s": 1594.84,
+    "s": 1593.28,
     "listed": "Claude Haiku 5.5 (High)"
    },
    "gpt-6-3-astra": {
-    "s": 1938.4,
+    "s": 1932.92,
     "listed": "GPT-6.3 Astra (Max)"
    },
    "gpt6-astra": {
-    "s": 1765.93,
+    "s": 1765.82,
     "listed": "GPT-6 Astra (Max)"
    },
    "gpt-56-sol": {
-    "s": 1615.42,
+    "s": 1615.46,
     "listed": "GPT-5.6 Sol (xHigh, Codex Harness)"
    },
    "gpt-56-terra": {
-    "s": 1520.92,
+    "s": 1520.9,
     "listed": "GPT-5.6 Terra (xHigh, Codex Harness)"
    },
    "gpt-54-mini": {
-    "s": 1398.04,
+    "s": 1398.05,
     "listed": "GPT-5.4 mini (High)"
    },
    "gpro31": {
-    "s": 1446.61,
+    "s": 1446.67,
     "listed": "Gemini 3.1 Pro Preview"
    },
+   "gemini-3-8-flash": {
+    "s": 1585.25,
+    "listed": "Gemini 3.8 Flash (High)"
+   },
    "gflash35": {
-    "s": 1499.49,
+    "s": 1499.62,
     "listed": "Gemini 3.5 Flash (High)"
    },
    "gflashlite31": {
-    "s": 1256.35,
+    "s": 1256.24,
     "listed": "Gemini 3.1 Flash-Lite Preview"
    },
    "gneon4": {
-    "s": 1761.69,
+    "s": 1759.85,
     "listed": "Gemini 4 Neon (xHigh)"
    },
    "ghydrogen4": {
-    "s": 1696.67,
+    "s": 1698.01,
     "listed": "Gemini 4 Hydrogen (xHigh)"
    },
    "gcarbon4": {
-    "s": 1758.41,
+    "s": 1757.88,
     "listed": "Gemini 4 Carbon (High)"
    },
    "gemini-helium": {
-    "s": 1755.93,
+    "s": 1754.36,
     "listed": "Gemini Helium (xHigh)"
    },
    "gpt62-astra": {
-    "s": 1779.37,
+    "s": 1778.39,
     "listed": "GPT-6.2 Astra (Max)"
    },
    "gpt62-sol": {
-    "s": 1755.63,
+    "s": 1756.04,
     "listed": "GPT-6.2 Sol (Max)"
    },
    "gpt61-terra": {
-    "s": 1693.89,
+    "s": 1694.04,
     "listed": "GPT-6.1 Terra (Max)"
    },
    "gpt6-luna": {
-    "s": 1580.69,
+    "s": 1580.71,
     "listed": "GPT-6 Luna (Max)"
    },
    "ergo1": {
-    "s": 1614.08,
+    "s": 1612.98,
     "listed": "Ergo"
+   },
+   "muse-ember-1-1": {
+    "s": 1655.69,
+    "listed": "Muse Ember 1.1 (Max)"
+   },
+   "muse-spark-1-3": {
+    "s": 1651.66,
+    "listed": "Muse Spark 1.3 (Max)"
    }
   }
  }
