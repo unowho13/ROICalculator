@@ -5,7 +5,7 @@ topic: Working with AI agents
 order: 2
 tldr: Most of the cost and risk of an AI agent is decided before anyone builds it: what it is for, which data it may see, what it accepts and produces, what it can do, how much it may spend and how you will know it works. Settle those in writing first. The requirement teams skip most is the input and output boundary: if an agent doesn't need files, it should not accept them, analyze them or create them, because every file adds tokens to pay for and data to protect.
 description: A pre-build checklist for any AI agent: business goal and value, data sources, input and output boundaries (file uploads and file creation), tools and permissions, security, cost caps, evaluations, dev-to-prod releases, operations, a stage-by-stage agent checklist grid, with links to free ROI and project cost calculators.
-dateModified: 2026-12-26
+dateModified: 2027-01-02
 timeSpent: About 2 to 4 hours of planning for a small agent, before any build work
 timeBasis: estimate
 platforms: Platform Agnostic
@@ -87,7 +87,7 @@ Start with none and add only what the job requires. Each tool widens what the ag
 
 - **Read or write.** Reading a calendar is a different risk from sending an email or updating a record.
 - **Scope.** Which systems, which records, under whose identity. Give the agent its own identity with only the permissions it needs, not a person's account. The exception is data that differs by user: there the agent should read it as the signed-in person, so the database and SharePoint decide what each one sees, as in the [permission-aware Teams agent](/insights/permission-aware-internal-ai-agent-teams/).
-- **Approval.** Which actions need a person to confirm before they happen, such as payments, deletions or messages sent outside the company.
+- **Approval.** Which actions need a person to confirm before they happen, such as payments, deletions or messages sent outside the company. The stakes rise again when the tool [moves something physical](/insights/robotics-ai-101/#what-changes-about-safety-when-ai-can-move-things).
 
 The "Systems it connects to" factor in the [Project Cost Calculator](/tools/ai-project-cost-calculator/) reflects how much each integration adds to the build. If several agents will serve the same people, also decide [which layer routes questions between them](/insights/microsoft-agent-orchestration-copilot-studio-vs-azure/).
 
