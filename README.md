@@ -64,7 +64,7 @@ Rough, suggestive estimate of what building an agent takes. Pick the same 8 buil
 | OpenAI API | Tokens, image, realtime voice + hosting | Medium (read from page summary) |
 
 ## Actions (what the agent produces)
-Basic Q&A, answer from documents, multi-step tool use, file generation, document extraction (per page), image generation, real-time voice (per minute), coding agent task. Token profiles are editable assumptions, not vendor data.
+Basic Q&A, answer from documents, multi-step tool use, file generation, document extraction (per page), image generation, real-time voice (per minute), coding agent task, analyze an image, transcribe audio (per minute), use a computer or website (one call per step), deep research (tokens plus a fee per search), classify or route (decision models where the platform has one, otherwise the text model), video clip (per second). Prices for these live in `transcriptionModels`, `videoModels`, `decisionModels` and `searchPrices` in `site/pricing.json`; the cheapest on the platform is the default. Models that can't read images or use a computer carry `textOnly` and `noComputerUse`. Token profiles are editable assumptions, not vendor data.
 
 ## Templates
 Customer support agent, sales email writer, invoice processor, voice receptionist, code review agent, blank. Volumes, minutes saved and current cost per outcome are illustrative assumptions.

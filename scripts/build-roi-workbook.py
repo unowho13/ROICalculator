@@ -28,18 +28,28 @@ ACTIONS = [
   dict(id="image", name="Generate an image", on=False, vol=200, saved=20, images=1, calls=1, tin=600, tout=200),
   dict(id="voice", name="Real-time voice conversation", on=False, vol=1000, saved=6, minutes=5),
   dict(id="code", name="Coding agent task", on=False, vol=400, saved=60, calls=25, tin=40000, tout=1500),
+  dict(id="transcribe", name="Transcribe audio", on=False, vol=500, saved=20, minutes=30),
+  dict(id="computer", name="Use a computer or website", on=False, vol=500, saved=10, calls=20, tin=20000, tout=200),
+  dict(id="research", name="Deep research report", on=False, vol=100, saved=90, searches=80, calls=10, tin=25000, tout=6000),
+  dict(id="classify", name="Classify or route", on=False, vol=10000, saved=1, calls=1, tin=1000, tout=10),
+  dict(id="video", name="Generate a video clip", on=False, vol=50, saved=60, calls=3, seconds=8),
 ]
+MORE = ["transcribe", "computer", "research", "classify", "video"]  # their rows sit below step 7
+# (action, list in pricing.json, price field, label); the cheapest on the platform is the page's default
+EXTRAS = [("transcribe", "transcriptionModels", "perMinute", "Transcription ($ per minute)"), ("video", "videoModels", "perSecond", "Video ($ per second)"),
+  ("classify", "decisionModels", "pin", "Classification model ($ per 1M input tokens)"), ("research", "searchPrices", "perSearch", "Web search ($ per search)")]
 SUPPORT = {
-  "foundry": ["qa","rag","agent","doc","extract","vision","image","voice","code"],
-  "copilotstudio": ["qa","rag","agent","doc","extract","vision","voice"],
-  "github": ["qa","agent","doc","code"],
-  "anthropic": ["qa","rag","agent","doc","extract","vision","code"],
-  "google": ["qa","rag","agent","doc","extract","vision","image","voice","code"],
-  "bedrock": ["qa","rag","agent","doc","extract","vision","code"],
-  "openai": ["qa","rag","agent","doc","extract","vision","image","voice","code"],
+  "foundry": ["qa","rag","agent","doc","extract","vision","image","voice","code","transcribe","computer","research","classify"],
+  "copilotstudio": ["qa","rag","agent","doc","extract","vision","voice","computer","classify"],
+  "github": ["qa","agent","doc","code","classify"],
+  "anthropic": ["qa","rag","agent","doc","extract","vision","code","computer","research","classify"],
+  "google": ["qa","rag","agent","doc","extract","vision","image","voice","code","transcribe","computer","research","classify","video"],
+  "bedrock": ["qa","rag","agent","doc","extract","vision","code","computer","research","classify"],
+  "openai": ["qa","rag","agent","doc","extract","vision","image","voice","code","transcribe","computer","research","classify"],
 }
-NA_WHY = {"image":"No image model", "voice":"No real-time voice", "code":"Not a coding tool"}
-CS_WAIVE = {"qa","rag","agent","doc","vision"}
+NA_WHY = {"image":"No image model", "voice":"No real-time voice", "code":"Not a coding tool", "transcribe":"No transcription model", "video":"No video model"}
+UNVERIFIED = {"image":["bedrock"], "voice":["bedrock"], "transcribe":["bedrock"], "video":["bedrock","foundry"]}
+CS_WAIVE = {"qa","rag","agent","doc","vision","classify"}
 TEMPLATES = [
   ("support", "Customer support agent", dict(dur=4, rate=45, build=40000, outcome=("support ticket", 10000, 8, 45, 1.5),
     actions={"qa":dict(on=True, vol=6000, saved=4), "rag":dict(on=True, vol=4000, saved=8), "agent":dict(on=True, vol=1500, saved=12)})),
@@ -207,6 +217,17 @@ for m in P["voiceModels"]:
     crow += 1
 VM1 = crow - 1
 crow += 1
+put(f"{cc(0)}{crow}", "Other prices (transcription, video, classification, web search)", f_hdr); crow += 1
+hdr(crow, [cc(i) for i in range(2 + len(PIDS))], ["Item", "Price $"] + PIDS); crow += 1
+XROW = {}
+for aid, key, fld, lbl in EXTRAS:
+    for m in P[key]:
+        for i, v in enumerate([m["name"], m["prices"][fld]] + [1 if pid in m["platforms"] else 0 for pid in PIDS]): put(f"{cc(i)}{crow}", v, border=box)
+        crow += 1
+    put(f"{cc(0)}{crow}", f"Lowest on each platform: {lbl}", f_bold, border=box)
+    for j, pid in enumerate(PIDS): put(f"{cc(j+2)}{crow}", min([m["prices"][fld] for m in P[key] if pid in m["platforms"]], default=0), border=box)
+    XROW[aid] = crow; crow += 1
+crow += 1
 
 # --- Model lists per platform (for dropdowns)
 put(f"{cc(0)}{crow}", "Model lists per platform (dropdown sources)", f_hdr); crow += 1
@@ -255,9 +276,10 @@ for tid, tname, t in TEMPLATES:
     for a in ACTIONS:
         m = dict(a); m["on"] = False; m.update(t["actions"].get(a["id"], {}))
         if a["id"] == "extract": c1, c2, c3 = m["pages"], m["tinPage"], m["toutPage"]
-        elif a["id"] == "voice": c1, c2, c3 = 0, 0, 0
+        elif a["id"] in ("voice", "transcribe"): c1, c2, c3 = 0, 0, 0
+        elif a["id"] == "video": c1, c2, c3 = m["calls"], 0, 0
         else: c1, c2, c3 = m["calls"], m["tin"], m["tout"]
-        units = m.get("images") or m.get("toolActions") or m.get("minutes") or 0
+        units = m.get("images") or m.get("toolActions") or m.get("minutes") or m.get("searches") or m.get("seconds") or 0
         vals = [f"{tid}|{a['id']}", "Yes" if m["on"] else "No", m["vol"], m["saved"], c1, c2, c3, units]
         for i, v in enumerate(vals): put(f"{cc(i)}{crow}", v, border=box)
         crow += 1
@@ -270,7 +292,7 @@ NORM_ROW = crow
 
 # ================= LEFT: INPUTS (steps 1 to 7) =================
 put("B1", "AI Agent ROI Calculator: verification workbook", f_title)
-put("B2", f"Mirrors applied-ai-center.com (page version 1.11). Prices: pricing.json snapshot, last updated {P['lastUpdated']}. One sheet: inputs on the left, results and charts on the right, calculations from column Q.", f_note)
+put("B2", f"Mirrors applied-ai-center.com (page version 1.12). Prices: pricing.json snapshot, last updated {P['lastUpdated']}. One sheet: inputs on the left, results and charts on the right, calculations from column Q.", f_note)
 put("B3", "Yellow cells with blue text are inputs. Some start as formulas that fill in the template or platform default, as the page does; type over them to set your own (changing the template no longer resets a cell you typed over).", f_note)
 ws["B3"].alignment = Alignment(wrap_text=False)
 
@@ -281,6 +303,16 @@ ws.merge_cells("C6:E6"); inp("C6", OVR.get("template", "Customer support agent")
 hdr(8, list("BCDEFG"), ["Action", "On", "Per month", "Gross min saved", "Cost each", "Monthly cost"])
 AR = {a["id"]: 9 + i for i, a in enumerate(ACTIONS)}       # action rows
 PR = {a["id"]: 20 + i for i, a in enumerate(ACTIONS)}      # token profile rows
+for i, aid in enumerate(MORE): AR[aid], PR[aid] = 115 + i, 122 + i
+XP = {aid: f"C{128 + i}" for i, (aid, *_rest) in enumerate(EXTRAS)}  # price cells
+put("B7", "Five more actions (transcribe, computer use, deep research, classify, video) are in rows 113 to 131.", f_note)
+step(113, "1b", "More actions (the page's All view)", "Business owner")
+hdr(114, list("BCDEFG"), ["Action", "On", "Per month", "Gross min saved", "Cost each", "Monthly cost"])
+sub("B120", "Token profile per action")
+hdr(121, list("BCDEFG"), ["Action", "Model calls", "Input tokens / call", "Output tokens / call", "Units", ""])
+sub("B127", "Prices for these actions (default: the lowest on the chosen platform; 0 = none there)")
+for aid, key, fld, lbl in EXTRAS:
+    rr = int(XP[aid][1:]); put(f"B{rr}", lbl); inp(XP[aid], f"=INDEX(${cc(2)}${XROW[aid]}:${cc(1+len(PIDS))}${XROW[aid]},p_platidx)", '$0.0000')
 def tmpl_lookup(col_i, aid):
     return f'=INDEX({tacol(col_i)},MATCH(p_tmpl&"|{aid}",{tacol(0)},0))'
 for a in ACTIONS:
@@ -291,15 +323,18 @@ for a in ACTIONS:
     inp(f"E{r}", tmpl_lookup(3, a["id"]), NUM0)
 sub("B18", "Token profile per action")
 hdr(19, list("BCDEFG"), ["Action", "Model calls", "Input tokens / call", "Output tokens / call", "Units", ""])
-UNIT_LBL = {"agent": "tool actions", "image": "images", "voice": "min / call", "extract": "per page"}
+UNIT_LBL = {"agent": "tool actions", "image": "images", "voice": "min / call", "extract": "per page", "transcribe": "min / recording", "research": "web searches", "video": "sec / clip (calls = tries)", "computer": "calls = steps"}
 for a in ACTIONS:
     r = PR[a["id"]]; aid = a["id"]
     put(f"B{r}", a["name"], border=box)
-    if aid == "voice":
+    if aid in ("voice", "transcribe"):
         for c in "CDE": out(f"{c}{r}", "—")
+    elif aid == "video":
+        inp(f"C{r}", tmpl_lookup(4, aid), NUM0)
+        for c in "DE": out(f"{c}{r}", "—")
     else:
         inp(f"C{r}", tmpl_lookup(4, aid), NUM0); inp(f"D{r}", tmpl_lookup(5, aid), NUM0); inp(f"E{r}", tmpl_lookup(6, aid), NUM0)
-    if aid in ("agent", "image", "voice"): inp(f"F{r}", tmpl_lookup(7, aid), NUM0)
+    if aid in ("agent", "image", "voice", "transcribe", "research", "video"): inp(f"F{r}", tmpl_lookup(7, aid), NUM0)
     else: out(f"F{r}", "per page" if aid == "extract" else "—")
     put(f"G{r}", ("pages" if aid == "extract" else UNIT_LBL.get(aid, "")) if aid != "extract" else "pages (calls column)", f_note)
 put("G24", "pages in Model calls; per page", f_note)
@@ -321,8 +356,8 @@ put("B38", "Text and reasoning model"); ws.merge_cells("C38:E38"); inp("C38", OV
 dv("C38", '=INDIRECT("TM_"&p_platid)')
 put("B39", "Image model"); ws.merge_cells("C39:E39"); inp("C39", OVR.get("imgmodel", "GPT Image 2.6")); ws["C39"].alignment = Alignment(horizontal="left"); dv("C39", '=INDIRECT("IM_"&p_platid)')
 put("B40", "Voice model"); ws.merge_cells("C40:E40"); inp("C40", OVR.get("voicemodel", "GPT Realtime 2.1 mini")); ws["C40"].alignment = Alignment(horizontal="left"); dv("C40", '=INDIRECT("VM_"&p_platid)')
-put("B41", "Cached input %"); inp("C41", OVR.get("cache", f'=IF(OR(C{AR["rag"]}="Yes",C{AR["agent"]}="Yes",C{AR["extract"]}="Yes"),40,20)'), NUM0,
-    "Page default: 40% when Answer from documents, Multi-step task or Read and extract is on, otherwise 20%, until you type your own.")
+put("B41", "Cached input %"); inp("C41", OVR.get("cache", f'=IF(OR(C{AR["rag"]}="Yes",C{AR["agent"]}="Yes",C{AR["extract"]}="Yes",C{AR["computer"]}="Yes",C{AR["research"]}="Yes"),40,20)'), NUM0,
+    "Page default: 40% when Answer from documents, Multi-step task, Read and extract, Use a computer or Deep research is on, otherwise 20%, until you type your own.")
 put("B42", "Models used in results"); ws.merge_cells("C42:G42"); out("C42", None); ws["C42"].alignment = Alignment(horizontal="left")
 
 # ---- Step 4
@@ -413,6 +448,7 @@ for k_, r_ in CASE_R.items(): BOUNDS[f"C{r_}"] = (-90, 300); BOUNDS[f"D{r_}"] = 
 for a_ in ACTIONS:
     for c_ in ("D", "E"): BOUNDS[f"{c_}{AR[a_['id']]}"] = (0, None)
     for c_ in ("C", "D", "E", "F"): BOUNDS[f"{c_}{PR[a_['id']]}"] = (0, None)
+for c_ in XP.values(): BOUNDS[c_] = (0, None)
 def BD(cell):
     lo, hi = BOUNDS[cell]; x = f"N({cell})"
     if lo is not None: x = f"MAX({lo},{x})"
@@ -470,7 +506,7 @@ r += 1
 
 # ================= per-action calc =================
 put(f"{cc(0)}{r}", "Per action (unitCost in page code; base case)", f_hdr); r += 1
-ach = ["Action", "id", "On (1/0)", "Per month", "Gross min", "Calls/pages", "Input tok", "Output tok", "Units", "Supported", "Token $ each", "Credits each", "Cost each (u)", "Vol (on & supported)", "Missing", "Text flag", "Monthly AI", "Not-available reason"]
+ach = ["Action", "id", "On (1/0)", "Per month", "Gross min", "Calls/pages", "Input tok", "Output tok", "Units", "Supported", "Token $ each", "Credits each", "Cost each (u)", "Vol (on & supported)", "Missing", "Text flag", "Monthly AI", "Not-available reason", "Non-text $ each"]
 hdr(r, [cc(i) for i in range(len(ach))], ach); r += 1
 AC0 = r
 ACR = {}
@@ -479,26 +515,31 @@ for i, a in enumerate(ACTIONS):
     q = lambda j: f"{cc(j)}{r}"
     put(q(0), a["name"]); put(q(1), aid)
     put(q(2), f'=IF(C{ar}="Yes",1,0)'); put(q(3), "=" + BD(f"D{ar}")); put(q(4), "=" + BD(f"E{ar}"))
-    if aid == "voice":
+    if aid in ("voice", "transcribe"):
         for j in (5, 6, 7): put(q(j), 0)
+    elif aid == "video":
+        put(q(5), "=" + BD(f"C{pr}")); put(q(6), 0); put(q(7), 0)
     else:
         put(q(5), "=" + BD(f"C{pr}")); put(q(6), "=" + BD(f"D{pr}")); put(q(7), "=" + BD(f"E{pr}"))
-    put(q(8), "=" + BD(f"F{pr}") if aid in ("agent", "image", "voice") else 0)
+    put(q(8), "=" + BD(f"F{pr}") if aid in ("agent", "image", "voice", "transcribe", "research", "video") else 0)
     put(q(9), f"=INDEX({SU_RNG},{i+1},p_platidx)")
     text = f"{q(5)}*({q(6)}*((1-p_cache)*p_pin+p_cache*p_pin*p_cf)+{q(7)}*p_pout)/1000000"
-    tok = {"image": f"={q(8)}*p_imprice+{text}", "voice": f"={q(8)}*(0.5*p_vmin+0.5*p_vmout)"}.get(aid, "=" + text)
+    tok = {"image": f"={q(8)}*p_imprice+{text}", "voice": f"={q(8)}*(0.5*p_vmin+0.5*p_vmout)",
+           "transcribe": f"={q(18)}", "video": f"={q(18)}", "research": f"={q(18)}+{text}", "classify": f"=IF({q(15)}=0,{q(18)},{text})"}.get(aid, "=" + text)
     put(q(10), tok)
     cr = {"qa": "cs_gen", "rag": "cs_gen", "agent": f"cs_gen+cs_action*{q(8)}", "doc": f"cs_gen+cs_aitool*{q(5)}*({q(6)}+{q(7)})/1000",
           "vision": f"cs_gen+cs_aitool*{q(5)}*({q(6)}+{q(7)})/1000",
-          "extract": f"cs_page*{q(5)}", "voice": f"cs_voice*{q(8)}"}.get(aid, "0")
+          "extract": f"cs_page*{q(5)}", "voice": f"cs_voice*{q(8)}", "computer": f"cs_action*{q(5)}", "classify": f"cs_gen+cs_aitool*{q(5)}*({q(6)}+{q(7)})/1000"}.get(aid, "0")
     put(q(11), f"=IF(p_m365*{1 if aid in CS_WAIVE else 0}=1,0,{cr})*p_credit")
     put(q(12), f'=IF({q(9)}=1,IF(p_billing="credits",{q(11)},{q(10)})*(1+p_overhead)*(1-p_discount),0)', fmt=USD4)
     put(q(13), f"=IF(AND({q(2)}=1,{q(9)}=1),{q(3)},0)")
     put(q(14), f"=IF(AND({q(2)}=1,{q(9)}=0),1,0)")
-    put(q(15), 0 if aid == "voice" else 1)
+    put(q(15), f"=IF({BD(XP['classify'])}>0,0,1)" if aid == "classify" else 0 if aid in ("voice", "transcribe", "video") else 1)
+    xp = BD(XP[aid]) if aid in XP else "0"   # part of the cost that doesn't come from the text model
+    put(q(18), {"transcribe": f"={q(8)}*{xp}", "video": f"={q(5)}*{q(8)}*{xp}", "research": f"={q(8)}*{xp}", "classify": f"={q(5)}*{q(6)}*{xp}/1000000"}.get(aid, 0))
     put(q(16), f"={q(12)}*{q(13)}", fmt=USD2)
     why = NA_WHY.get(aid, "Not offered here")
-    put(q(17), f'=IF(AND(p_platid="bedrock",OR({q(1)}="image",{q(1)}="voice")),"Price not verified yet","{why}")' if aid in ("image", "voice") else why)
+    put(q(17), "=IF(OR(" + ",".join(f'p_platid="{x}"' for x in UNVERIFIED[aid]) + f'),"Price not verified yet","{why}")' if aid in UNVERIFIED else why)
     r += 1
 AC1 = r - 1
 def acol(j): return f"${cc(j)}${AC0}:${cc(j)}${AC1}"
@@ -656,7 +697,7 @@ for i in range(NTM):
     put(f"{cc(1)}{r}", f"=INDEX({cc(4)}{tr}:{cc(3+len(PIDS))}{tr},1,p_platidx)")
     tokA = (f"(SUMPRODUCT({acol(13)},{acol(15)},{acol(9)},{acol(5)},{acol(6)})*((1-p_cache)*{pin}+p_cache*{pin}*{cf})"
             f"+SUMPRODUCT({acol(13)},{acol(15)},{acol(9)},{acol(5)},{acol(7)})*{pout})/1000000"
-            f"+{cc(13)}{ACR['image']}*{cc(8)}{ACR['image']}*p_imprice+{cc(13)}{ACR['voice']}*{cc(8)}{ACR['voice']}*(0.5*p_vmin+0.5*p_vmout)")
+            f"+{cc(13)}{ACR['image']}*{cc(8)}{ACR['image']}*p_imprice+{cc(13)}{ACR['voice']}*{cc(8)}{ACR['voice']}*(0.5*p_vmin+0.5*p_vmout)+SUMPRODUCT({acol(13)},{acol(18)})")
     put(f"{cc(2)}{r}", f'=IF(p_billing="credits",{B("ai")},({tokA})*(1+p_overhead)*(1-p_discount))', fmt=USD2)
     put(f"{cc(3)}{r}", f"=IF({cc(1)}{r}=1,{cc(2)}{r}+ROW()*1E-9,1E+99)")
     put(f"{cc(4)}{r}", f"=IF({cc(1)}{r}=1,RANK({cc(3)}{r},{cc(3)}${MM0}:{cc(3)}${MM0+NTM-1},1),\"\")")

@@ -73,7 +73,7 @@
   {
    "id": "transcribe",
    "name": "Transcribe audio",
-   "status": "proposed",
+   "status": "live",
    "on": "2027-01-02",
    "issue": 117,
    "modes": [
@@ -106,9 +106,9 @@
    }
   },
   {
-   "id": "computer-use",
+   "id": "computer",
    "name": "Use a computer or website",
-   "status": "proposed",
+   "status": "live",
    "on": "2027-01-02",
    "draft": {
     "what": "Clicks and types through a system that has no API",
@@ -137,9 +137,9 @@
    }
   },
   {
-   "id": "deep-research",
+   "id": "research",
    "name": "Deep research report",
-   "status": "proposed",
+   "status": "live",
    "on": "2027-01-02",
    "draft": {
     "what": "Searches many sources and writes a cited report",
@@ -171,7 +171,7 @@
   {
    "id": "video",
    "name": "Generate a video clip",
-   "status": "proposed",
+   "status": "live",
    "on": "2027-01-02",
    "modes": [
     "video_generation"
@@ -203,8 +203,8 @@
   },
   {
    "id": "classify",
-   "name": "Classify, route or score",
-   "status": "proposed",
+   "name": "Classify or route",
+   "status": "live",
    "on": "2027-01-02",
    "issue": 114,
    "modes": [

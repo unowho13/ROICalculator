@@ -23,6 +23,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { section as specializedSection } from "./specialized.mjs";
 import { record as recordCost, report as reportCost } from "./api-cost.mjs";
+import { pricedItems } from "./priced-items.mjs";
 
 const args = process.argv.slice(2);
 const flag = f => args.includes(f);
@@ -166,7 +167,7 @@ export const prettyName = key => key.split("/").pop().replace(/^(global|us)\.(am
 // Price changes on the calculator's models since last week, plus first-party list price changes.
 export function priceChanges(pricing, state, idx) {
   const out = [];
-  for (const m of [...pricing.models, ...pricing.imageModels, ...pricing.voiceModels]) {
+  for (const m of pricedItems(pricing)) {
     const was = state.models?.[m.id]?.prices;
     if (!was) continue;
     const ch = Object.keys(m.prices).filter(k => was[k] !== undefined && was[k] !== m.prices[k]);
@@ -345,7 +346,7 @@ export function addStatus(text, pricing, decisions) {
     const { kind, area } = kindOf(base);
     if (TOO_NARROW.has(area)) return `No: too specialized (${area})`;
     if (area === "robotics") return "No: robotics needs hardware, maintenance and safety costs this calculator doesn't cover";
-    if (kind === "capability") return ["image generation", "voice and audio"].includes(area) ? "No: the calculator prices this kind of work through its own actions" : `Not yet: the calculator has no ${area} option`;
+    if (kind === "capability") return ["image generation", "voice and audio", "transcription", "video", "computer use"].includes(area) ? "No: the calculator prices this kind of work through its own actions" : `Not yet: the calculator has no ${area} option`;
     return "Not yet: held until it has an independent benchmark score";
   };
   let inTable = false;
@@ -397,7 +398,7 @@ async function compose() {
 function snapshot(pricing, bench, idx) {
   return {
     asOf: today,
-    models: Object.fromEntries([...pricing.models, ...pricing.imageModels, ...pricing.voiceModels].map(m => [m.id, { name: m.name, prices: m.prices, platforms: m.platforms }])),
+    models: Object.fromEntries(pricedItems(pricing).map(m => [m.id, { name: m.name, prices: m.prices, platforms: m.platforms }])),
     eci: Object.fromEntries(Object.entries(bench.scores?.eci || {}).map(([id, v]) => [id, v.s])),
     firstParty: Object.fromEntries(Object.entries(idx.firstParty).sort().map(([k, v]) => [k, { pin: v.pin, pout: v.pout }])),
     specialtyTracked: true,
