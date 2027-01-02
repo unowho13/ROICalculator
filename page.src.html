@@ -194,6 +194,7 @@ summary{cursor:pointer;font:600 14px var(--f-display)}
 .seg{display:grid;grid-template-columns:1fr 1fr;border:1px solid var(--line);border-radius:8px;overflow:hidden}
 .seg button{font:600 13px var(--f-body);padding:9px 6px;border:0;background:transparent;color:var(--ink-2);cursor:pointer}
 .seg button[aria-pressed="true"]{background:var(--accent);color:var(--panel)}
+.act-view{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;margin:10px 0 4px}.act-view .seg{min-width:200px}.act-view .seg button{min-height:36px}.act-view p{margin:0;font-size:12.5px;color:var(--ink-2)}
 input[type=text]{width:100%;font:500 14px var(--f-body);color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:6px;padding:7px 8px}
 .guide{font-size:13px;color:var(--ink-2);display:flex;flex-direction:column;gap:6px;margin:8px 0 4px}
 .guide ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:3px}
@@ -319,6 +320,13 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
           <select id="template"></select>
         </div>
         <p class="hint">Turn on each kind of output the agent handles and how often it happens each month. <span class="time-only">Gross min saved is the human time each successful result replaces, before validating and fixing (step 4 subtracts those).</span> The defaults are typical; open "Token profile per action" below once you know more.</p>
+        <div class="act-view">
+          <div class="seg" role="group" aria-label="Which capabilities to show">
+            <button type="button" id="view-common" aria-pressed="true">Common</button>
+            <button type="button" id="view-all" aria-pressed="false">All</button>
+          </div>
+          <p id="view-note" role="status"></p>
+        </div>
         <div class="tablewrap">
           <table class="acts">
             <thead><tr><th>Action</th><th>Per month</th><th class="col-saved">Gross min saved</th><th>Cost each</th><th>Monthly cost</th></tr></thead>
@@ -681,6 +689,7 @@ cases          = the same model with volume, savings per result (before validati
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
+        <li><b>1.10 · January 2027.</b> Step 1 shows the common capabilities first, with an All view for the rest. Anything switched on stays visible in both views. The math is unchanged.</li>
         <li><b>1.9 · December 2026.</b> Contingency is its own build cost line, and the project cost calculator sends its contingency there instead of spreading it across the other categories. A new "Include contingency" switch leaves it out for a best-case view. The conservative case now lowers value per result by 15% instead of 25%, because the chance of reaching production already discounts for failure.</li>
         <li><b>1.8 · December 2026.</b> A matching Excel workbook to check the math, downloadable at the bottom of the page. ROI is shown as ">1,000%" past that point (it only gets there when total cost is close to zero), and the verdict uses the risk-adjusted NPV when the chance of reaching production is under 100%. Input checks: every number is held to its allowed range (no negative costs, volumes or rates; percentages within 0 to 100 where that applies), so out-of-range typing can no longer produce impossible results. With no actions turned on, value, ROI, NPV and payback show as not calculable. Outcome labels read naturally in the plural, negative hours show a minus sign, and the verdict explains a zero value correctly.</li>
         <li><b>1.7 · December 2026.</b> Frequently asked questions on both calculator pages, below the results, with links between the two calculators. The template build split now matches the project cost calculator: development and integration 20%, project management 5% (add contingency yourself).</li>
@@ -701,7 +710,7 @@ cases          = the same model with volume, savings per result (before validati
     <a class="btn primary" href="/ai-roi-calculator.xlsx" download="AI-Agent-ROI-Calculator.xlsx" data-umami-event="Download ROI workbook">Download the Excel workbook (.xlsx)</a>
   </section>
   </main>
-  <footer>AI Agent ROI Calculator 1.9 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
+  <footer>AI Agent ROI Calculator 1.10 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
 </div>
 <div id="report" aria-hidden="true"></div>
 
@@ -728,21 +737,23 @@ const fmtDate = iso => { const d = new Date(iso + "T12:00:00Z"); return isNaN(d)
 const daysSince = iso => Math.floor((Date.now() - new Date(iso + "T00:00:00Z")) / 864e5);
 
 // What the agent produces. Token profiles are typical starting points (assumptions, not vendor data).
+// common: shown in the Common view; the rest need the All view unless they're switched on. Display only, no effect on the math.
+// Joel approves every new capability before it's added here (data/capabilities.json, README "Adding new capabilities").
 const ACTIONS = [
-  {id:"qa", name:"Basic Q&A", desc:"Short answer to a question", on:true, vol:6000, saved:4, calls:1, tin:2000, tout:400,
+  {id:"qa", common:true, name:"Basic Q&A", desc:"Short answer to a question", on:true, vol:6000, saved:4, calls:1, tin:2000, tout:400,
     cs: c => c.generativeAnswer, csWaive:true},
-  {id:"rag", name:"Answer from company documents", desc:"Searches your files, cites sources", on:true, vol:4000, saved:8, calls:1, tin:10000, tout:600,
+  {id:"rag", common:true, name:"Answer from company documents", desc:"Searches your files, cites sources", on:true, vol:4000, saved:8, calls:1, tin:10000, tout:600,
     cs: c => c.generativeAnswer, csWaive:true},
-  {id:"agent", name:"Multi-step task with tools", desc:"Looks up and updates other systems, e.g. a ticket or CRM", on:true, vol:1500, saved:12, calls:6, tin:8000, tout:500, toolActions:3,
+  {id:"agent", common:true, name:"Multi-step task with tools", desc:"Looks up and updates other systems, e.g. a ticket or CRM", on:true, vol:1500, saved:12, calls:6, tin:8000, tout:500, toolActions:3,
     cs: (c,a) => c.generativeAnswer + c.agentAction * a.toolActions, csWaive:true},
-  {id:"doc", name:"Generate a file", desc:"Report, proposal or slide outline", on:false, vol:300, saved:45, calls:2, tin:8000, tout:4000,
+  {id:"doc", common:true, name:"Generate a file", desc:"Report, proposal or slide outline", on:false, vol:300, saved:45, calls:2, tin:8000, tout:4000,
     cs: (c,a) => c.generativeAnswer + c.aiToolStandardPer1kTokens * a.calls * (a.tin + a.tout) / 1000, csWaive:true},
-  {id:"extract", name:"Read and extract from documents", desc:"Invoices, forms, contracts, per page", on:false, vol:2000, saved:6, pages:5, tinPage:2500, toutPage:300,
+  {id:"extract", common:true, name:"Read and extract from documents", desc:"Invoices, forms, contracts, per page", on:false, vol:2000, saved:6, pages:5, tinPage:2500, toutPage:300,
     cs: (c,a) => c.contentProcessingPerPage * a.pages},
   {id:"image", name:"Generate an image", desc:"Marketing or product visual", on:false, vol:200, saved:20, images:1, calls:1, tin:600, tout:200, cs:null},
   {id:"voice", name:"Real-time voice conversation", desc:"Phone or voice assistant, per call", on:false, vol:1000, saved:6, minutes:5,
     cs: (c,a) => c.voicePerMinute * a.minutes},
-  {id:"code", name:"Coding agent task", desc:"Reviews, fixes or writes code in a repository", on:false, vol:400, saved:60, calls:25, tin:40000, tout:1500, cs:null}
+  {id:"code", common:true, name:"Coding agent task", desc:"Reviews, fixes or writes code in a repository", on:false, vol:400, saved:60, calls:25, tin:40000, tout:1500, cs:null}
 ];
 const SUPPORT = {
   foundry: ["qa","rag","agent","doc","extract","image","voice","code"],
@@ -754,7 +765,9 @@ const SUPPORT = {
   openai: ["qa","rag","agent","doc","extract","image","voice","code"]
 };
 const NA_WHY = {image:"No image model", voice:"No real-time voice", code:"Not a coding tool", rag:"Not offered here", extract:"Not offered here", doc:"Not offered here", agent:"Not offered here", qa:"Not offered here"};
-const state = {platform:"foundry", model:{}, img:{}, voice:{}, hosting:{}, mode:"time", template:"support", cacheTouched:false};
+const state = {platform:"foundry", model:{}, img:{}, voice:{}, hosting:{}, mode:"time", template:"support", cacheTouched:false, allActs:false, shownActs:new Set()};
+// A capability that is switched on is always shown. One switched off again stays in view until the template or view changes.
+const shownAction = a => state.allActs || a.common || a.on || state.shownActs.has(a.id);
 // Model tier each action needs, and why (our judgment, not vendor guidance)
 const TIERS = ["Fast", "Balanced", "Frontier"];
 const NEED = {
@@ -787,7 +800,7 @@ const TEMPLATES = {
   custom: {name:"Blank (build your own)", bestOn:"", actions:{}}
 };
 function applyTemplate(id){
-  const t = TEMPLATES[id]; state.template = id;
+  const t = TEMPLATES[id]; state.template = id; state.shownActs.clear();
   ACTIONS.forEach(a => { const keep = a.base; Object.assign(a, keep, {base: keep, on:false}, t.actions[a.id] || {}); });
   if (t.rate) $("rate").value = t.rate;
   if (t.build) splitBuild(t.build); else if (id === "custom") splitBuild(num("build"));
@@ -1112,7 +1125,11 @@ function render(){
 
   const S = scenario(pid, p, pk);
   // actions table
-  $("actions").innerHTML = S.rows.map(({a, u}) => {
+  ACTIONS.forEach(a => { if (a.on) state.shownActs.add(a.id); });
+  const hiddenActs = ACTIONS.filter(a => !shownAction(a));
+  $("view-common").setAttribute("aria-pressed", !state.allActs); $("view-all").setAttribute("aria-pressed", state.allActs);
+  $("view-note").textContent = hiddenActs.length ? `${hiddenActs.length} more in All: ${hiddenActs.map(a => a.name.charAt(0).toLowerCase() + a.name.slice(1)).join(", ")}.` : `Showing all ${ACTIONS.length}.`;
+  $("actions").innerHTML = S.rows.filter(r => shownAction(r.a)).map(({a, u}) => {
     const na = u === null;
     const why = pid === "bedrock" && (a.id === "image" || a.id === "voice") ? "Price not verified yet" : !SUPPORT[pid].includes(a.id) ? (NA_WHY[a.id] || "Not available") : "Not available";
     return `<tr class="${na ? "na" : a.on ? "" : "off"}">
@@ -1122,7 +1139,8 @@ function render(){
       <td data-l="Cost each">${na ? `<span class="na-tag">${why}</span>` : fmtUnit(u)}</td>
       <td data-l="Monthly cost">${na || !a.on ? "—" : fmt$(u * a.vol)}</td></tr>`; }).join("");
   const PROF_LABEL = {calls: "model calls per action", tin: "input tokens per call", tout: "output tokens per call", images: "images per action", toolActions: "tool actions per run", minutes: "minutes per call", pages: "pages per document", tinPage: "input tokens per page", toutPage: "output tokens per page"};
-  $("profiles").innerHTML = ACTIONS.map(a => {
+  const profActs = ACTIONS.filter(shownAction);
+  $("profiles").innerHTML = profActs.map(a => {
     const f = (k, step) => `<input type="number" name="prof-${a.id}-${k}" min="0" step="${step}" data-a="${a.id}" data-k="${k}" value="${a[k]}" aria-label="${esc(a.name)}: ${PROF_LABEL[k] || k}" autocomplete="off">`;
     if (a.id === "voice") return `<tr><td>${esc(a.name)}</td><td>—</td><td>—</td><td>—</td><td>${f("minutes",1)} min / call</td></tr>`;
     if (a.id === "extract") return `<tr><td>${esc(a.name)}</td><td>${f("pages",1)} pages</td><td>${f("tinPage",100)}</td><td>${f("toutPage",50)}</td><td>per page</td></tr>`;
@@ -1130,7 +1148,7 @@ function render(){
   // Which token-profile fields drive cost on this platform
   const CS_USES = {agent:["toolActions"], doc:["calls","tin","tout"], extract:["pages"], voice:["minutes"]};
   $("profiles").querySelectorAll("tr").forEach((tr, i) => {
-    const a = ACTIONS[i], used = credits ? (CS_USES[a.id] || []) : null;
+    const a = profActs[i], used = credits ? (CS_USES[a.id] || []) : null;
     tr.classList.toggle("unused-row", credits && !used.length);
     tr.querySelectorAll("input").forEach(inp => { const on = !credits || used.includes(inp.dataset.k); inp.classList.toggle("unused", !on); inp.title = on ? "" : "Not used for pricing on Copilot Studio"; });
   });
@@ -1142,6 +1160,7 @@ function render(){
       : `<b>On ${esc(pl.name)}</b>, you pay per token, so every field here changes the cost.`;
   document.querySelectorAll("[data-a]").forEach(el => el.addEventListener(el.type === "checkbox" ? "change" : "input", () => {
     const a = ACTIONS.find(x => x.id === el.dataset.a);
+    if (el.type === "checkbox") state.shownActs.add(a.id);
     a[el.dataset.k] = el.type === "checkbox" ? el.checked : (isFinite(parseFloat(el.value)) ? clampTo(el, parseFloat(el.value)) : 0);
     renderResults();
   }));
@@ -1195,10 +1214,10 @@ function renderResults(){
   const S = scenario(pid, p, pk);
   if (pl.billing !== "credits") renderModels(pid, pk);
   // update per-row cost cells without rebuilding inputs (keeps focus)
-  const trs = $("actions").querySelectorAll("tr");
-  S.rows.forEach(({a, u}, i) => {
-    const tds = trs[i].querySelectorAll("td"); const na = u === null;
-    trs[i].className = na ? "na" : a.on ? "" : "off";
+  S.rows.forEach(({a, u}) => {
+    const tr = document.querySelector(`#actions input[data-a="${a.id}"]`)?.closest("tr"); if (!tr) return; // hidden in the Common view
+    const tds = tr.querySelectorAll("td"); const na = u === null;
+    tr.className = na ? "na" : a.on ? "" : "off";
     if (!na) { tds[3].textContent = fmtUnit(u); tds[4].textContent = a.on ? fmt$(u * a.vol) : "—"; }
   });
   $("r-title").textContent = `${pl.name}${pl.billing === "credits" ? "" : " · " + (pk.m ? pk.m.name : "")}`;
@@ -1797,6 +1816,8 @@ $("btn-pdf").onclick = async () => {
   setTimeout(() => toast("If no print window opened, your browser or this preview blocked it. Try the published site."), 800);
 };
 
+const setView = all => { state.allActs = all; state.shownActs.clear(); render(); };
+$("view-common").onclick = () => setView(false); $("view-all").onclick = () => setView(true);
 $("mode-time").onclick = () => setMode("time"); $("mode-outcome").onclick = () => setMode("outcome");
 $("template").innerHTML = Object.entries(TEMPLATES).map(([k, t]) => `<option value="${k}">${esc(t.name)}</option>`).join("");
 $("template").onchange = e => { applyTemplate(e.target.value); render(); };

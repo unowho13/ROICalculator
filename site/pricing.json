@@ -676,27 +676,6 @@
       "specialty": "healthcare"
     },
     {
-      "id": "gpt-6-rosalind",
-      "name": "GPT-6 Rosalind",
-      "vendor": "OpenAI",
-      "tier": "Balanced",
-      "platforms": [
-        "openai"
-      ],
-      "prices": {
-        "pin": 10,
-        "pout": 50
-      },
-      "cacheFactor": 0.1,
-      "conf": "Medium",
-      "verifiedOn": "2027-01-02",
-      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Specialty model (life sciences): listed as an option, never the recommended model. Access may need the vendor's approval.",
-      "altKey": "gpt-6-rosalind",
-      "method": "second-source",
-      "specialty": "life sciences"
-    },
-    {
       "id": "gpt-6-1-terra-healthcare",
       "name": "GPT-6.1 Terra Healthcare",
       "vendor": "OpenAI",

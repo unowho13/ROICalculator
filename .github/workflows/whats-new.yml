@@ -18,6 +18,9 @@ on:
       - scripts/whats-new.mjs
       - scripts/model-candidates.mjs
       - test/model-candidates.test.mjs
+      - scripts/capabilities.mjs
+      - test/capabilities.test.mjs
+      - data/capabilities.json
       - data/whats-new/**
       - .github/workflows/whats-new.yml
 
@@ -69,6 +72,8 @@ jobs:
           node scripts/whats-new.mjs --compose-only --dry-run
           node test/model-candidates.test.mjs
           node scripts/model-candidates.mjs
+          node test/capabilities.test.mjs
+          node scripts/capabilities.mjs
           python3 build_insights.py
       - run: npm install --no-audit --no-fund
         if: github.event_name != 'pull_request'
@@ -96,6 +101,27 @@ jobs:
           if [ -s "$RUNNER_TEMP/candidates.md" ]; then
             if [ -n "$n" ]; then gh api -X PATCH "repos/$REPO/issues/$n" -F body=@"$RUNNER_TEMP/candidates.md" --silent
             else gh api "repos/$REPO/issues" -f title="New models: added and held this week" -f "labels[]=new-models" -F body=@"$RUNNER_TEMP/candidates.md" --silent; fi
+          elif [ -n "$n" ]; then gh api -X PATCH "repos/$REPO/issues/$n" -f state=closed --silent; fi
+      # New kinds of AI work (Joel, 2027-01-02): spotted and drafted here, added to the calculator only after Joel approves.
+      # Never blocks the edition. One open issue, assigned to Joel, holds the drafts.
+      - name: Draft new capabilities for approval
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+        run: |
+          node scripts/capabilities.mjs --spot --out "$RUNNER_TEMP/capabilities.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          n=$(gh api -X GET "repos/$REPO/issues" -f state=open -f labels=new-capabilities --jq '[.[] | select(.pull_request == null)][0].number // empty')
+          if [ -s "$RUNNER_TEMP/capabilities.md" ]; then
+            if [ -n "$n" ]; then
+              gh api "repos/$REPO/issues/$n" --jq .body > "$RUNNER_TEMP/old.md"
+              gh api -X PATCH "repos/$REPO/issues/$n" -F body=@"$RUNNER_TEMP/capabilities.md" --silent
+              # Editing an issue sends no notification, so comment when a new draft appears.
+              fresh=$(grep '^### ' "$RUNNER_TEMP/capabilities.md" | grep -vxFf <(tr -d '\r' < "$RUNNER_TEMP/old.md" | grep '^### ') || true)
+              if [ -n "$fresh" ]; then gh api "repos/$REPO/issues/$n/comments" -f body="New this week, waiting for approval:"$'\n\n'"$(sed 's/^### /- /' <<<"$fresh")" --silent; fi
+            else gh api "repos/$REPO/issues" -f title="New calculator capabilities: waiting for approval" -f "labels[]=new-capabilities" -f "assignees[]=${{ github.repository_owner }}" -F body=@"$RUNNER_TEMP/capabilities.md" --silent; fi
           elif [ -n "$n" ]; then gh api -X PATCH "repos/$REPO/issues/$n" -f state=closed --silent; fi
       - name: Preview or publish?
         id: mode

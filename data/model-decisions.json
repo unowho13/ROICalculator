@@ -49,8 +49,9 @@
   "on": "2027-01-02"
  },
  "gpt-6-rosalind": {
-  "decision": "add",
-  "on": "2027-01-02"
+  "decision": "skip",
+  "on": "2027-01-02",
+  "why": "too specialized (life sciences research)"
  },
  "gpt-6-1-terra-healthcare": {
   "decision": "add",
