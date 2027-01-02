@@ -379,6 +379,7 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
             <div class="row"><label for="model">Text and reasoning model</label><select id="model"></select></div>
             <div class="row"><label for="imgmodel">Image model</label><select id="imgmodel"></select></div>
             <div class="row"><label for="voicemodel">Voice model</label><select id="voicemodel"></select></div>
+            <div id="xmodels" style="display:contents"></div>
             <div class="row" data-help="cache"><label for="cache">Cached input %<small>Repeated instructions and documents</small></label><input type="number" id="cache" min="0" max="95" value="30" autocomplete="off"></div>
           </div>
           <p class="hint" id="model-note" style="margin-top:8px"></p>
@@ -599,6 +600,11 @@ footer{font-size:12.5px;color:var(--ink-2);max-width:90ch}
       <div class="formula" style="margin-top:10px">text cost      = calls × (in × [(1−cache) × $in + cache × $in × cacheRate] + out × $out) / 1M
 image cost     = images × $ per image  (+ the text call that writes the prompt)
 voice cost     = minutes × (½ × $ audio in/min + ½ × $ audio out/min)
+transcription  = minutes × $ per minute
+computer use   = text cost, with one call per step
+deep research  = text cost + searches × $ per search
+classify       = text cost at the classification model's price, no caching (the text model's price if the platform has none)
+video cost     = tries × seconds × $ per second
 Copilot Studio = credits per action × $ per credit
 action cost    = (above) × (1 + overhead) × (1 − your discount)
 GitHub Copilot = seats × seat price + max(0, usage − credits included with seats)
@@ -689,6 +695,7 @@ cases          = the same model with volume, savings per result (before validati
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
+        <li><b>1.12 · January 2027.</b> Five new capabilities under All: transcribe audio, use a computer or website, deep research report, classify or route, and generate a video clip. Each has its own price source and is listed under All prices used. The existing math is unchanged.</li>
         <li><b>1.11 · January 2027.</b> New capability under All: Analyze an image (a photo or scan in, findings out). It uses the same token formula, and models that can't read images aren't recommended for it.</li>
         <li><b>1.10 · January 2027.</b> Step 1 shows the common capabilities first, with an All view for the rest. Anything switched on stays visible in both views. The math is unchanged.</li>
         <li><b>1.9 · December 2026.</b> Contingency is its own build cost line, and the project cost calculator sends its contingency there instead of spreading it across the other categories. A new "Include contingency" switch leaves it out for a best-case view. The conservative case now lowers value per result by 15% instead of 25%, because the chance of reaching production already discounts for failure.</li>
@@ -711,7 +718,7 @@ cases          = the same model with volume, savings per result (before validati
     <a class="btn primary" href="/ai-roi-calculator.xlsx" download="AI-Agent-ROI-Calculator.xlsx" data-umami-event="Download ROI workbook">Download the Excel workbook (.xlsx)</a>
   </section>
   </main>
-  <footer>AI Agent ROI Calculator 1.11 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
+  <footer>AI Agent ROI Calculator 1.12 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
 </div>
 <div id="report" aria-hidden="true"></div>
 
@@ -756,19 +763,34 @@ const ACTIONS = [
   {id:"image", name:"Generate an image", desc:"Marketing or product visual", on:false, vol:200, saved:20, images:1, calls:1, tin:600, tout:200, cs:null},
   {id:"voice", name:"Real-time voice conversation", desc:"Phone or voice assistant, per call", on:false, vol:1000, saved:6, minutes:5,
     cs: (c,a) => c.voicePerMinute * a.minutes},
+  {id:"transcribe", name:"Transcribe audio", desc:"Recorded calls or meetings into text, per recording", on:false, vol:500, saved:20, minutes:30, cs:null},
+  {id:"computer", name:"Use a computer or website", desc:"Clicks and types through a system that has no API", on:false, vol:500, saved:10, calls:20, tin:20000, tout:200,
+    cs: (c,a) => c.agentAction * a.calls},
+  {id:"research", name:"Deep research report", desc:"Searches many sources and writes a cited report", on:false, vol:100, saved:90, searches:80, calls:10, tin:25000, tout:6000, cs:null},
+  {id:"classify", name:"Classify or route", desc:"Sorts tickets, emails or invoices into fixed choices", on:false, vol:10000, saved:1, calls:1, tin:1000, tout:10,
+    cs: (c,a) => c.generativeAnswer + c.aiToolStandardPer1kTokens * a.calls * (a.tin + a.tout) / 1000, csWaive:true},
+  {id:"video", name:"Generate a video clip", desc:"Short training, marketing or product clip", on:false, vol:50, saved:60, calls:3, seconds:8, cs:null},
   {id:"code", common:true, name:"Coding agent task", desc:"Reviews, fixes or writes code in a repository", on:false, vol:400, saved:60, calls:25, tin:40000, tout:1500, cs:null}
 ];
 const SUPPORT = {
-  foundry: ["qa","rag","agent","doc","extract","vision","image","voice","code"],
-  copilotstudio: ["qa","rag","agent","doc","extract","vision","voice"],
-  github: ["qa","agent","doc","code"],
-  anthropic: ["qa","rag","agent","doc","extract","vision","code"],
-  google: ["qa","rag","agent","doc","extract","vision","image","voice","code"],
-  bedrock: ["qa","rag","agent","doc","extract","vision","code"],
-  openai: ["qa","rag","agent","doc","extract","vision","image","voice","code"]
+  foundry: ["qa","rag","agent","doc","extract","vision","image","voice","code","transcribe","computer","research","classify"],
+  copilotstudio: ["qa","rag","agent","doc","extract","vision","voice","computer","classify"],
+  github: ["qa","agent","doc","code","classify"],
+  anthropic: ["qa","rag","agent","doc","extract","vision","code","computer","research","classify"],
+  google: ["qa","rag","agent","doc","extract","vision","image","voice","code","transcribe","computer","research","classify","video"],
+  bedrock: ["qa","rag","agent","doc","extract","vision","code","computer","research","classify"],
+  openai: ["qa","rag","agent","doc","extract","vision","image","voice","code","transcribe","computer","research","classify"]
 };
-const NA_WHY = {image:"No image model", voice:"No real-time voice", code:"Not a coding tool", rag:"Not offered here", extract:"Not offered here", vision:"Not offered here", doc:"Not offered here", agent:"Not offered here", qa:"Not offered here"};
-const state = {platform:"foundry", model:{}, img:{}, voice:{}, hosting:{}, mode:"time", template:"support", cacheTouched:false, allActs:false, shownActs:new Set()};
+// Actions priced from their own list instead of (or on top of) the text model. Cheapest on the platform is the default.
+const EXTRAS = {
+  transcribe: {list:"transcriptionModels", label:"Transcription model", price: m => m.prices.perMinute, unit:"per minute"},
+  classify: {list:"decisionModels", label:"Classification model", price: m => m.prices.pin, unit:"per 1M input tokens"},
+  video: {list:"videoModels", label:"Video model", price: m => m.prices.perSecond, unit:"per second"},
+  research: {list:"searchPrices", price: m => m.prices.perSearch, unit:"per search"}
+};
+const UNVERIFIED = {bedrock:["image","voice","transcribe","video"], foundry:["video"]}; // may exist there, but no price confirmed
+const NA_WHY = {transcribe:"No transcription model", video:"No video model", computer:"Not offered here", research:"Not offered here", classify:"Not offered here", image:"No image model", voice:"No real-time voice", code:"Not a coding tool", rag:"Not offered here", extract:"Not offered here", vision:"Not offered here", doc:"Not offered here", agent:"Not offered here", qa:"Not offered here"};
+const state = {platform:"foundry", model:{}, img:{}, voice:{}, extra:{}, hosting:{}, mode:"time", template:"support", cacheTouched:false, allActs:false, shownActs:new Set()};
 // A capability that is switched on is always shown. One switched off again stays in view until the template or view changes.
 const shownAction = a => state.allActs || a.common || a.on || state.shownActs.has(a.id);
 // Model tier each action needs, and why (our judgment, not vendor guidance)
@@ -779,6 +801,8 @@ const NEED = {
   extract: ["Fast", "Pulling fields from invoices or forms is pattern-matching: a fast model is accurate enough and keeps the cost per page low."],
   vision: ["Fast", "Reading a photo or scan for known things (damage, a label, a meter) suits a fast model that accepts images. Test it on your own photos, because accuracy varies with image quality."],
   agent: ["Balanced", "Multi-step tasks with tools need reliable planning and tool calls: a balanced model fails less often, and every failure costs a retry."],
+  computer: ["Balanced", "Working through screens takes many steps, and one wrong click can spoil the task: a balanced model that supports computer use. Keep a person's approval on anything that can't be undone."],
+  research: ["Balanced", "Research reports need planning and careful use of sources: a balanced model. Have someone check the citations."],
   doc: ["Balanced", "Long, structured files need stronger writing and consistency: a balanced model."],
   code: ["Balanced", "Coding tasks need strong reasoning over large amounts of code: a balanced model at minimum, frontier for complex repositories."]
 };
@@ -809,7 +833,7 @@ function applyTemplate(id){
   if (t.rate) $("rate").value = t.rate;
   if (t.build) splitBuild(t.build); else if (id === "custom") splitBuild(num("build"));
   if (t.dur) $("duration").value = t.dur;
-  state.model = {}; state.img = {}; state.voice = {}; state.cacheTouched = false; $("complex").checked = false;
+  state.model = {}; state.img = {}; state.voice = {}; state.extra = {}; state.cacheTouched = false; $("complex").checked = false;
   if (t.outcome) { $("outLabel").value = t.outcome.label; $("outCount").value = t.outcome.count; $("outCost").value = t.outcome.cost; $("outResolved").value = t.outcome.resolved; $("outResidual").value = t.outcome.residual; }
   $("template").value = id;
   $("tmpl-hint").textContent = t.bestOn ? "Works well on: " + t.bestOn : "All actions off. Turn on what your agent does.";
@@ -939,6 +963,11 @@ function inputs(){
     growVol:num("growVol")/100, growRate:num("growRate")/100, growCost:num("growCost")/100};
 }
 
+// The model or fee an EXTRAS action uses on a platform: the user's pick, else the cheapest; null if the platform has none
+const extrasFor = (id, pid) => modelsFor(P[EXTRAS[id].list] || [], pid).sort((a, b) => EXTRAS[id].price(a) - EXTRAS[id].price(b));
+const pickExtra = (id, pid) => { const l = extrasFor(id, pid); return l.find(x => x.id === state.extra[id]?.[pid]) || l[0] || null; };
+const extrasOn = pid => plat(pid).billing === "credits" ? [] : Object.keys(EXTRAS).filter(id => ACTIONS.some(a => a.on && a.id === id) && SUPPORT[pid].includes(id) && pickExtra(id, pid));
+
 // Cost of one interaction of action a on platform pid with model m (text), im (image), vm (voice)
 function unitCost(a, pid, m, im, vm, p){
   if (!SUPPORT[pid].includes(a.id)) return null;
@@ -950,12 +979,17 @@ function unitCost(a, pid, m, im, vm, p){
     if (p.m365 && a.csWaive) return 0;
     c = a.cs(cr, a) * pl.creditPrice;
   } else {
-    const text = (calls, tin, tout) => {
-      const pin = m.prices.pin, cf = m.cacheFactor ?? 0.1;
-      return calls * (tin * ((1 - p.cache) * pin + p.cache * pin * cf) + tout * m.prices.pout) / 1e6;
+    const text = (calls, tin, tout, tm = m) => {
+      const pin = tm.prices.pin, cf = tm.cacheFactor ?? 0.1;
+      return calls * (tin * ((1 - p.cache) * pin + p.cache * pin * cf) + tout * tm.prices.pout) / 1e6;
     };
+    const x = EXTRAS[a.id] ? pickExtra(a.id, pid) : null;
     if (a.id === "image") { if (!im) return null; c = a.images * im.prices.perImage + text(a.calls, a.tin, a.tout); }
     else if (a.id === "voice") { if (!vm) return null; c = a.minutes * (0.5 * vm.prices.inPerMin + 0.5 * vm.prices.outPerMin); }
+    else if (a.id === "transcribe") { if (!x) return null; c = a.minutes * x.prices.perMinute; }
+    else if (a.id === "video") { if (!x) return null; c = a.calls * a.seconds * x.prices.perSecond; }
+    else if (a.id === "research") { if (!x) return null; c = text(a.calls, a.tin, a.tout) + a.searches * x.prices.perSearch; }
+    else if (a.id === "classify") c = text(a.calls, a.tin, a.tout, x ? {...x, cacheFactor: 1} : m); // no caching discount on decision models; without one, the text model does it
     else if (a.id === "extract") c = text(a.pages, a.tinPage, a.toutPage);
     else c = text(a.calls, a.tin, a.tout);
   }
@@ -974,8 +1008,9 @@ function tierOf(m){
 // Recommend the cheapest model, for this workload, in the lowest tier that every enabled action needs.
 // Specialty models (cybersecurity, healthcare, legal and so on) can be picked by hand but are never recommended.
 function recommend(pid, p = inputs()){
-  const needsVision = ACTIONS.some(a => a.on && a.id === "vision"); // text-only models can't do Analyze an image
-  const tmAll = modelsFor(P.models, pid).filter(x => !needsVision || !x.textOnly), tm = tmAll.filter(x => !x.specialty).length ? tmAll.filter(x => !x.specialty) : tmAll, ims = modelsFor(P.imageModels, pid), vms = modelsFor(P.voiceModels, pid);
+  const needs = id => ACTIONS.some(a => a.on && a.id === id); // text-only models can't do Analyze an image; some can't drive a computer
+  const needsVision = needs("vision"), needsComputer = needs("computer");
+  const tmAll = modelsFor(P.models, pid).filter(x => (!needsVision || !x.textOnly) && (!needsComputer || !x.noComputerUse)), tm = tmAll.filter(x => !x.specialty).length ? tmAll.filter(x => !x.specialty) : tmAll, ims = modelsFor(P.imageModels, pid), vms = modelsFor(P.voiceModels, pid);
   const on = ACTIONS.filter(a => a.on && SUPPORT[pid].includes(a.id));
   let need = 0; const why = [];
   on.forEach(a => { if (NEED[a.id]) { need = Math.max(need, TIERS.indexOf(NEED[a.id][0])); why.push([a.name, NEED[a.id][0], NEED[a.id][1]]); } });
@@ -1003,25 +1038,33 @@ function pickModels(pid){
   const vm = vms.find(x => x.id === state.voice[pid]) || rec.vm;
   return {m, im, vm, tm, ims, vms, rec};
 }
-const recCache = () => ACTIONS.some(a => a.on && ["rag", "agent", "extract"].includes(a.id)) ? 40 : 20;
+const recCache = () => ACTIONS.some(a => a.on && ["rag", "agent", "extract", "computer", "research"].includes(a.id)) ? 40 : 20;
 function renderModels(pid, pk){
-  const visionOn = ACTIONS.some(a => a.on && a.id === "vision" && SUPPORT[pid].includes("vision"));
-  const r = pk.rec, tag = (x, recd) => x === recd ? " (recommended)" : x.textOnly && visionOn ? " (can't read images)" : x.specialty ? ` (specialty: ${x.specialty})` : "";
+  const visionOn = ACTIONS.some(a => a.on && a.id === "vision" && SUPPORT[pid].includes("vision")), computerOn = ACTIONS.some(a => a.on && a.id === "computer" && SUPPORT[pid].includes("computer"));
+  const r = pk.rec, tag = (x, recd) => x === recd ? " (recommended)" : x.textOnly && visionOn ? " (can't read images)" : x.noComputerUse && computerOn ? " (no computer use)" : x.specialty ? ` (specialty: ${x.specialty})` : "";
   const opt = (list, sel, recd) => list.length ? list.map(x => `<option value="${x.id}" ${x===sel?"selected":""}>${esc(x.name + tag(x, recd))}</option>`).join("") : `<option value="">Not available</option>`;
   $("model").innerHTML = opt(pk.tm, pk.m, r.m); $("imgmodel").innerHTML = opt(pk.ims, pk.im, r.im); $("voicemodel").innerHTML = opt(pk.vms, pk.vm, r.vm);
   $("imgmodel").disabled = !pk.ims.length; $("voicemodel").disabled = !pk.vms.length;
+  const xs = extrasOn(pid), sel = xs.filter(id => EXTRAS[id].label);
+  $("xmodels").innerHTML = sel.map(id => { const l = extrasFor(id, pid); return `<div class="row"><label for="x-${id}">${EXTRAS[id].label}</label><select id="x-${id}" data-x="${id}">${opt(l, pickExtra(id, pid), l[0])}</select></div>`; }).join("");
+  $("xmodels").querySelectorAll("select").forEach(el => el.onchange = () => { const id = el.dataset.x; (state.extra[id] = state.extra[id] || {})[pid] = el.value; render(); });
   if (pk.m) $("model-note").innerHTML = `${esc(pk.m.name)}: $${pk.m.prices.pin} in / $${pk.m.prices.pout} out per 1M tokens <span class="chip c-${pk.m.conf}">${pk.m.conf}</span>${pk.m.note ? " " + esc(pk.m.note) : ""}`;
   const imgOn = ACTIONS.some(a => a.on && a.id === "image" && SUPPORT[pid].includes("image")), voiceOn = ACTIONS.some(a => a.on && a.id === "voice" && SUPPORT[pid].includes("voice"));
-  const items = r.why.map(([n, t, w]) => `<li><b>${esc(n)}</b> (needs ${t} or above): ${esc(w)}</li>`);
+  const xChanged = [], items = r.why.map(([n, t, w]) => `<li><b>${esc(n)}</b> (needs ${t} or above): ${esc(w)}</li>`);
   if (TIERS.indexOf(r.tier) < TIERS.indexOf(r.needTier)) items.push(`<li>No ${r.needTier.toLowerCase()} model is listed on this platform, so the most capable tier here (${r.tier}) is used.</li>`);
   else if (r.tier !== r.needTier) items.push(`<li>${esc(r.m.name)} is rated above what's needed (${r.tier}), and it still costs the least.</li>`);
   if (B && B.scores && B.scores.eci) items.push(`<li><b>Tiers</b> come from each model's overall benchmark score (see How models compare below), so they follow measured capability, not the vendor's product names.${r.m && !B.scores.eci[r.m.id] ? ` ${esc(r.m.name)} has no score yet, so its vendor positioning is used.` : ""}</li>`);
   if (r.m && r.poolSize > 1) items.push(`<li><b>Lowest cost:</b> ${esc(r.m.name)} has the lowest monthly cost of the ${r.poolSize} models on this platform rated ${r.needTier.toLowerCase()} or higher, for this mix of actions.</li>`);
   if (imgOn && r.im) items.push(`<li><b>Images:</b> ${esc(r.im.name)} is the lowest price per image here. Compare sample quality before you commit for brand visuals.</li>`);
   if (voiceOn && r.vm) items.push(`<li><b>Voice:</b> ${esc(r.vm.name)} is the lowest price per minute here. Test latency and voice quality with real callers.</li>`);
+  xs.forEach(id => { const x = pickExtra(id, pid), low = extrasFor(id, pid)[0], a = ACTIONS.find(z => z.id === id);
+    items.push(id === "research" ? `<li><b>${esc(a.name)}</b> adds $${x.prices.perSearch} per web search on this platform, on top of the text model's tokens.</li>`
+      : `<li><b>${esc(a.name)}:</b> ${esc(low.name)} is the lowest price here ($${EXTRAS[id].price(low)} ${EXTRAS[id].unit}).${id === "video" ? " Compare sample clips before you commit." : id === "classify" ? " The text model isn't used for this action." : ""}</li>`);
+    if (x !== low) xChanged.push(`${EXTRAS[id].label.toLowerCase()} ${x.name}`); });
+  if (computerOn && pk.m?.noComputerUse) items.unshift(`<li><b>Check:</b> ${esc(pk.m.name)} isn't listed as supporting computer use. Pick another model or turn Use a computer or website off.</li>`);
   if (visionOn && pk.m?.textOnly) items.unshift(`<li><b>Check:</b> ${esc(pk.m.name)} can't read images, so it can't do Analyze an image. Pick another model or turn that action off.</li>`);
-  items.push(`<li><b>Cached input ${recCache()}%:</b> ${recCache() === 40 ? "document, extraction and tool tasks resend the same instructions and reference text, so more of the input can be cached." : "short interactions repeat mainly the fixed instructions."}${state.cacheTouched ? " You've set your own value." : ""}</li>`);
-  const changed = [];
+  items.push(`<li><b>Cached input ${recCache()}%:</b> ${recCache() === 40 ? "document, extraction, research and tool tasks resend the same instructions and reference text, so more of the input can be cached." : "short interactions repeat mainly the fixed instructions."}${state.cacheTouched ? " You've set your own value." : ""}</li>`);
+  const changed = [...xChanged];
   if (pk.m && r.m && pk.m !== r.m) changed.push(`text model ${pk.m.name}`);
   if (imgOn && pk.im !== r.im) changed.push(`image model ${pk.im.name}`);
   if (voiceOn && pk.vm !== r.vm) changed.push(`voice model ${pk.vm.name}`);
@@ -1029,7 +1072,7 @@ function renderModels(pid, pk){
   $("model-rec").innerHTML = `<span><b>Cost-optimized candidate: ${esc(r.m ? r.m.name : "none")}</b> (${r.tier} tier). Of the models whose public benchmark scores put them in the tier this agent's work needs, this one costs the least. Benchmarks are directional: they can't show that a model will reach your success rate on your work. Validate accuracy, tool reliability, latency, safety, regional availability and total cost with a pilot on representative tasks. You can change any choice below.</span>
     <ul>${items.join("")}</ul>
     ${changed.length ? `<span class="override">You've chosen ${esc(changed.join(", "))} instead.<button type="button" id="use-rec">Use recommended</button></span>` : ""}`;
-  if ($("use-rec")) $("use-rec").onclick = () => { delete state.model[pid]; delete state.img[pid]; delete state.voice[pid]; state.cacheTouched = false; render(); };
+  if ($("use-rec")) $("use-rec").onclick = () => { delete state.model[pid]; delete state.img[pid]; delete state.voice[pid]; Object.values(state.extra).forEach(o => delete o[pid]); state.cacheTouched = false; render(); };
 }
 
 // Monthly hosting for a platform: the user's own value for that platform if they set one, else the platform's illustrative default
@@ -1138,22 +1181,24 @@ function render(){
   $("view-note").textContent = hiddenActs.length ? `${hiddenActs.length} more in All: ${hiddenActs.map(a => a.name.charAt(0).toLowerCase() + a.name.slice(1)).join(", ")}.` : `Showing all ${ACTIONS.length}.`;
   $("actions").innerHTML = S.rows.filter(r => shownAction(r.a)).map(({a, u}) => {
     const na = u === null;
-    const why = pid === "bedrock" && (a.id === "image" || a.id === "voice") ? "Price not verified yet" : !SUPPORT[pid].includes(a.id) ? (NA_WHY[a.id] || "Not available") : "Not available";
+    const why = UNVERIFIED[pid]?.includes(a.id) ? "Price not verified yet" : !SUPPORT[pid].includes(a.id) ? (NA_WHY[a.id] || "Not available") : "Not available";
     return `<tr class="${na ? "na" : a.on ? "" : "off"}">
       <td class="act-name"><label style="display:flex;gap:8px;align-items:flex-start"><input type="checkbox" role="switch" name="act-${a.id}-on" data-a="${a.id}" data-k="on" ${a.on?"checked":""}><span><b>${esc(a.name)}</b><small>${esc(a.desc)}</small></span></label></td>
       <td data-l="Per month"><input type="number" name="act-${a.id}-vol" min="0" step="100" data-a="${a.id}" data-k="vol" value="${a.vol}" aria-label="${esc(a.name)} per month" autocomplete="off"></td>
       <td class="col-saved" data-l="Gross min saved"><input type="number" name="act-${a.id}-saved" min="0" step="1" data-a="${a.id}" data-k="saved" value="${a.saved}" aria-label="${esc(a.name)} minutes saved" autocomplete="off"></td>
       <td data-l="Cost each">${na ? `<span class="na-tag">${why}</span>` : fmtUnit(u)}</td>
       <td data-l="Monthly cost">${na || !a.on ? "—" : fmt$(u * a.vol)}</td></tr>`; }).join("");
-  const PROF_LABEL = {calls: "model calls per action", tin: "input tokens per call", tout: "output tokens per call", images: "images per action", toolActions: "tool actions per run", minutes: "minutes per call", pages: "pages per document", tinPage: "input tokens per page", toutPage: "output tokens per page"};
+  const PROF_LABEL = {calls: "model calls per action", tin: "input tokens per call", tout: "output tokens per call", images: "images per action", toolActions: "tool actions per run", minutes: "minutes per call", pages: "pages per document", tinPage: "input tokens per page", toutPage: "output tokens per page", searches: "web searches per report", seconds: "seconds per clip"};
   const profActs = ACTIONS.filter(shownAction);
   $("profiles").innerHTML = profActs.map(a => {
-    const f = (k, step) => `<input type="number" name="prof-${a.id}-${k}" min="0" step="${step}" data-a="${a.id}" data-k="${k}" value="${a[k]}" aria-label="${esc(a.name)}: ${PROF_LABEL[k] || k}" autocomplete="off">`;
+    const f = (k, step) => `<input type="number" name="prof-${a.id}-${k}" min="0" step="${step}" data-a="${a.id}" data-k="${k}" value="${a[k]}" aria-label="${esc(a.name)}: ${a.id === "computer" && k === "calls" ? "steps per task" : a.id === "video" && k === "calls" ? "tries per usable clip" : PROF_LABEL[k] || k}" autocomplete="off">`;
     if (a.id === "voice") return `<tr><td>${esc(a.name)}</td><td>—</td><td>—</td><td>—</td><td>${f("minutes",1)} min / call</td></tr>`;
+    if (a.id === "transcribe") return `<tr><td>${esc(a.name)}</td><td>—</td><td>—</td><td>—</td><td>${f("minutes",1)} min / recording</td></tr>`;
+    if (a.id === "video") return `<tr><td>${esc(a.name)}</td><td>${f("calls",1)} tries</td><td>—</td><td>—</td><td>${f("seconds",1)} sec / clip</td></tr>`;
     if (a.id === "extract") return `<tr><td>${esc(a.name)}</td><td>${f("pages",1)} pages</td><td>${f("tinPage",100)}</td><td>${f("toutPage",50)}</td><td>per page</td></tr>`;
-    return `<tr><td>${esc(a.name)}</td><td>${f("calls",1)}</td><td>${f("tin",500)}</td><td>${f("tout",100)}</td><td>${a.id==="image" ? f("images",1)+" images" : a.id==="agent" ? f("toolActions",1)+" tool actions" : "—"}</td></tr>`; }).join("");
+    return `<tr><td>${esc(a.name)}</td><td>${f("calls",1)}${a.id === "computer" ? " steps" : ""}</td><td>${f("tin",500)}</td><td>${f("tout",100)}</td><td>${a.id==="image" ? f("images",1)+" images" : a.id==="agent" ? f("toolActions",1)+" tool actions" : a.id==="research" ? f("searches",5)+" searches" : "—"}</td></tr>`; }).join("");
   // Which token-profile fields drive cost on this platform
-  const CS_USES = {agent:["toolActions"], doc:["calls","tin","tout"], vision:["calls","tin","tout"], extract:["pages"], voice:["minutes"]};
+  const CS_USES = {agent:["toolActions"], doc:["calls","tin","tout"], vision:["calls","tin","tout"], extract:["pages"], voice:["minutes"], computer:["calls"], classify:["calls","tin","tout"]};
   $("profiles").querySelectorAll("tr").forEach((tr, i) => {
     const a = profActs[i], used = credits ? (CS_USES[a.id] || []) : null;
     tr.classList.toggle("unused-row", credits && !used.length);
@@ -1161,7 +1206,7 @@ function render(){
   });
   $("profile-summary").textContent = credits ? "Token profile per action (mostly not used on Copilot Studio)" : "Token profile per action";
   $("profile-platform").innerHTML = credits
-    ? "<b>On Copilot Studio</b>, you pay Copilot Credits per action, not per token, so most of this table doesn't change the cost. Only the bright fields count: tool actions per multi-step task, model calls and tokens for file generation and image analysis (billed as AI tool usage), pages per document, and minutes per voice call."
+    ? "<b>On Copilot Studio</b>, you pay Copilot Credits per action, not per token, so most of this table doesn't change the cost. Only the bright fields count: tool actions per multi-step task, model calls and tokens for file generation, image analysis and classifying (billed as AI tool usage), steps per computer task, pages per document, and minutes per voice call."
     : pl.billing === "tokens+seat"
       ? "<b>On GitHub Copilot</b>, usage is billed on tokens at the model's API rate, so every field here counts. Usage is first covered by the AI credits included with your seats."
       : `<b>On ${esc(pl.name)}</b>, you pay per token, so every field here changes the cost.`;
@@ -1627,6 +1672,7 @@ function renderMeta(){
     P.models.map(m => row(m.name, `$${m.prices.pin} / $${m.prices.pout} per 1M`, m)).join("") +
     P.imageModels.map(m => row(m.name, `$${m.prices.perImage} / image`, m)).join("") +
     P.voiceModels.map(m => row(m.name, `$${m.prices.inPerMin} in / $${m.prices.outPerMin} out per min`, m)).join("") +
+    Object.values(EXTRAS).flatMap(x => (P[x.list] || []).map(m => row(m.name, `$${x.price(m)} ${x.unit}`, m))).join("") +
     row("Copilot Studio credit", `$${csp.creditPrice} / credit`, {...csp, verifiedOn: cs.verifiedOn}) +
     row("Copilot Studio credit rates", `answer ${cs.generativeAnswer}, action ${cs.agentAction}, voice ${cs.voicePerMinute}/min, page ${cs.contentProcessingPerPage}`, cs) +
     row("GitHub Copilot seats", `Business $${plat("github").seatPrices.Business}, Enterprise $${plat("github").seatPrices.Enterprise}`, {...plat("github"), verifiedOn: P.lastChecked});
@@ -1648,11 +1694,11 @@ $("platformMonthly").addEventListener("input", () => { state.hosting[state.platf
 $("hosting-sub").addEventListener("click", e => { if (e.target.id === "host-reset") { delete state.hosting[state.platform]; render(); } });
 // ---- Share link: every input packed into the URL hash (never sent to a server) ----
 const INPUT_IDS = ["cache","rate","success","capture","ramp","build",...BUILD_IDS,"platformMonthly","maint","licenses","retest","phone","prodChance","overhead","discount","horizon","disc","ghseats","ghplan","outLabel","outCount","outCost","outResolved","outResidual","outFail","duration","review","remediate","ops","extFixed","extVar","buildPhase","growVol","growRate","growCost",...CASE_IDS];
-const ACT_KEYS = ["on","vol","saved","calls","tin","tout","pages","tinPage","toutPage","images","minutes","toolActions"];
+const ACT_KEYS = ["on","vol","saved","calls","tin","tout","pages","tinPage","toutPage","images","minutes","toolActions","searches","seconds"];
 function snapshot(){
   const acts = {};
   ACTIONS.forEach(a => { const d = {}; ACT_KEYS.forEach(k => { if (a[k] !== undefined && a[k] !== a.base[k]) d[k] = a[k]; }); if (Object.keys(d).length) acts[a.id] = d; });
-  return {v:1, t:state.template, p:state.platform, m:state.model, i:state.img, vo:state.voice, h:state.hosting, mo:state.mode, l:$("m365lic").checked ? 1 : 0, x:$("complex").checked ? 1 : 0, nc:$("contOn").checked ? 0 : 1, ct:state.cacheTouched ? 1 : 0,
+  return {v:1, t:state.template, p:state.platform, m:state.model, i:state.img, vo:state.voice, xm:state.extra, h:state.hosting, mo:state.mode, l:$("m365lic").checked ? 1 : 0, x:$("complex").checked ? 1 : 0, nc:$("contOn").checked ? 0 : 1, ct:state.cacheTouched ? 1 : 0,
     f:Object.fromEntries(INPUT_IDS.map(id => [id, $(id).value])), a:acts};
 }
 const b64u = bytes => btoa(String.fromCharCode(...bytes)).replace(/\+/g, "-").replace(/\//g, "_").replace(/=+$/, "");
@@ -1674,6 +1720,7 @@ function restore(snap){
   if (TEMPLATES[snap.t]) { $("template").value = snap.t; applyTemplate(snap.t); }
   if (P.platforms.some(x => x.id === snap.p)) state.platform = snap.p;
   Object.assign(state.model, snap.m || {}); Object.assign(state.img, snap.i || {}); Object.assign(state.voice, snap.vo || {});
+  Object.entries(snap.xm || {}).forEach(([id, o]) => { if (Object.hasOwn(EXTRAS, id) && o && typeof o === "object") state.extra[id] = {...o}; });
   Object.entries(snap.h || {}).forEach(([k, v]) => { if (P.platforms.some(x => x.id === k) && isFinite(+v)) state.hosting[k] = Math.max(0, +v); });
   // Links from before per-platform hosting carry one hosting value: keep it for the platform they were made on
   if (!snap.h && snap.f && snap.f.platformMonthly !== undefined && isFinite(+snap.f.platformMonthly)) state.hosting[state.platform] = Math.max(0, +snap.f.platformMonthly);
@@ -1753,7 +1800,8 @@ function leadData(d){
   const modelTxt = pl.billing === "credits" ? "Billed in Copilot Credits" : (pk.m?.name || "—") + (pk.m && pk.rec.m && pk.m !== pk.rec.m ? " (changed)" : " (recommended)");
   const techBig = big("Platform", pl.name), tech = dl([
     ["Model", modelTxt], ...(on("image") && pk.im ? [["Image model", pk.im.name]] : []), ...(on("voice") && pk.vm ? [["Voice model", pk.vm.name]] : []),
-    ["Actions", d.acts.length ? d.acts.length + " (" + d.acts.map(r => ({qa:"Q&A", rag:"Document answers", agent:"Multi-step tasks", doc:"Files", extract:"Extraction", vision:"Image analysis", image:"Images", voice:"Voice", code:"Coding"})[r.a.id] || r.a.name).join(", ") + ")" : "None"],
+    ...extrasOn(state.platform).filter(id => EXTRAS[id].label).map(id => [EXTRAS[id].label, pickExtra(id, state.platform).name]),
+    ["Actions", d.acts.length ? d.acts.length + " (" + d.acts.map(r => ({qa:"Q&A", rag:"Document answers", agent:"Multi-step tasks", doc:"Files", extract:"Extraction", vision:"Image analysis", image:"Images", voice:"Voice", code:"Coding", transcribe:"Transcription", computer:"Computer use", research:"Deep research", classify:"Classifying", video:"Video"})[r.a.id] || r.a.name).join(", ") + ")" : "None"],
     ["AI run cost / month", fmt$(S.aiBilled)], [perK, perV], ["Cached input", Math.round(p.cache * 100) + "%"]]);
   return [{h: "Business results", big: bizBig, rows: biz}, {h: "Financial results", big: finBig, rows: fin}, {h: "Technical setup", big: techBig, rows: tech}];
 }
@@ -1786,7 +1834,7 @@ function buildReport(){
   $("report").innerHTML = `
     <p class="by">AI Agent ROI Calculator · built and maintained by Joel Hill · independent, not affiliated with any vendor</p>
     <h1>AI Agent ROI Estimate: ${esc(d.tmpl)}</h1>
-    <p class="meta">${esc(pl.name)}${pl.billing === "credits" ? " · billed in Copilot Credits" : " · " + esc(pk.m?.name || "")}${pk.im && S.rows.some(r => r.a.id === "image" && r.a.on) ? " · images: " + esc(pk.im.name) : ""}${pk.vm && S.rows.some(r => r.a.id === "voice" && r.a.on) ? " · voice: " + esc(pk.vm.name) : ""} · Value measured as ${state.mode === "outcome" ? "cost per outcome" : "time saved"} · Created ${fmtDate(new Date().toISOString().slice(0, 10))} · Prices as of ${fmtDate(P.lastUpdated)}</p>
+    <p class="meta">${esc(pl.name)}${pl.billing === "credits" ? " · billed in Copilot Credits" : " · " + esc(pk.m?.name || "")}${pk.im && S.rows.some(r => r.a.id === "image" && r.a.on) ? " · images: " + esc(pk.im.name) : ""}${pk.vm && S.rows.some(r => r.a.id === "voice" && r.a.on) ? " · voice: " + esc(pk.vm.name) : ""}${extrasOn(state.platform).filter(id => EXTRAS[id].label).map(id => ` · ${EXTRAS[id].label.toLowerCase()}: ${esc(pickExtra(id, state.platform).name)}`).join("")} · Value measured as ${state.mode === "outcome" ? "cost per outcome" : "time saved"} · Created ${fmtDate(new Date().toISOString().slice(0, 10))} · Prices as of ${fmtDate(P.lastUpdated)}</p>
     ${leadHTML(d)}
     <div class="verdict">${$("verdict").innerText.replace(/\n/g, ": ")}</div>
     ${reportCharts(d)}
@@ -1856,7 +1904,7 @@ document.querySelector('a[href="#how-calculated"]').addEventListener("click", ()
 // alternatives, all computed here by the calculator. Numbers and fixed ids only, never free text; the assistant
 // explains them and never calculates new ones.
 window.aacContext = function(){
-  if (ACTIONS.some(x => x.on && x.id === "vision")) return null; // until the live assistant accepts this action, it would refuse the whole question
+  if (ACTIONS.some(x => x.on && ["vision", "transcribe", "computer", "research", "classify", "video"].includes(x.id))) return null; // until the live assistant accepts these actions, it would refuse the whole question
   if (!P) return null;
   const r2 = v => Math.round(v * 100) / 100;
   const p = inputs(), pid = state.platform, pl = plat(pid), pk = pickModels(pid), S = scenario(pid, p, pk);

@@ -7,6 +7,7 @@
 import fs from "node:fs/promises";
 import path from "node:path";
 import { record as recordCost, report as reportCost } from "./api-cost.mjs";
+import { pricedItems } from "./priced-items.mjs";
 
 const args = process.argv.slice(2);
 const DRY = args.includes("--dry-run");
@@ -140,7 +141,7 @@ function apply(opt, found, pageText, method) {
 
 // ---------- run ----------
 const byUrl = new Map();
-for (const o of [...pricing.models, ...pricing.imageModels, ...pricing.voiceModels]) {
+for (const o of pricedItems(pricing)) {
   if (o.check === "manual") { report.manual.push({ id: o.id, name: o.name, why: o.checkWhy || "checked by hand" }); continue; }
   if (o.azureMeter) {
     try { const r = pickAzure(await azurePrices(o), o.azureMeter); r ? apply(o, r, "", "api") : report.failed.push({ id: o.id, why: "no matching Azure meter" }); }
@@ -157,7 +158,7 @@ for (const [url, opts] of byUrl) {
   let found;
   try { found = await extract(text, url, opts); } catch (e) { opts.forEach(o => report.failed.push({ id: o.id, why: `extraction failed: ${e.message}` })); continue; }
   // Models already in the calculator, or already reported once (seenModels), aren't reported again.
-  const known = new Set([...pricing.models, ...pricing.imageModels, ...pricing.voiceModels].map(m => norm(m.name)).concat((pricing.seenModels || []).map(norm)));
+  const known = new Set(pricedItems(pricing).map(m => norm(m.name)).concat((pricing.seenModels || []).map(norm)));
   for (const n of found.newModels || []) if (!known.has(norm(n.name)) && norm(text).includes(norm(n.evidence))) report.newModels.push({ ...n, url });
   for (const o of opts) {
     const f = found.prices.find(x => x.id === o.id);
@@ -178,12 +179,14 @@ if (SECOND) {
   if (alt) {
     const drop = (list, id) => { const i = list.findIndex(x => x.id === id); if (i >= 0) list.splice(i, 1); };
     const softReview = id => report.review.find(r => r.id === id && !/^change over|^new /.test(r.why));
-    for (const o of [...pricing.models, ...pricing.imageModels, ...pricing.voiceModels]) {
+    for (const o of pricedItems(pricing)) {
       const open = report.failed.some(f => f.id === o.id) || softReview(o.id) || report.manual.some(m => m.id === o.id);
       const e = o.altKey && alt[o.altKey];
       if (!open || !e) continue;
       const per1M = v => typeof v === "number" ? +(v * 1e6).toFixed(4) : null;
-      const s = { pin: per1M(e.input_cost_per_token), pout: per1M(e.output_cost_per_token), perImage: typeof e.output_cost_per_image === "number" ? e.output_cost_per_image : null };
+      const s = { pin: per1M(e.input_cost_per_token), pout: per1M(e.output_cost_per_token), perImage: typeof e.output_cost_per_image === "number" ? e.output_cost_per_image : null,
+        perMinute: typeof e.input_cost_per_second === "number" ? +(e.input_cost_per_second * 60).toFixed(6) : null, perSecond: e.output_cost_per_second ?? null,
+        perSearch: e.search_context_cost_per_query?.search_context_size_medium ?? null };
       const keys = Object.keys(o.prices).filter(k => s[k] !== null && s[k] !== undefined);
       if (!keys.length) continue;
       drop(report.failed, o.id); drop(report.review, o.id); drop(report.manual, o.id);

@@ -227,6 +227,32 @@ check("T29", "hours saved", r.time, r.hrs);
 check("T29", "text-only models not recommended for images", true, r.rec);
 check("T29", "text-only models still recommended for other work", true, r.back);
 
+// T30 Transcription, computer use, deep research, classifying and video: each cost worked out by hand, no caching, overhead or discount
+r = await pg.evaluate(() => { applyTemplate("custom"); const p = {...inputs(), cache: 0, overhead: 0, discount: 0, m365: false}, m = {...P.models[0], prices: {pin: 1, pout: 5}}, A = id => ACTIONS.find(a => a.id === id), u = (id, pid, q = p) => unitCost(A(id), pid, m, null, null, q);
+  const lists = {transcriptionModels: [{id: "tr", name: "tr", platforms: ["openai"], prices: {perMinute: 0.01}}], videoModels: [{id: "v2", name: "v2", platforms: ["google"], prices: {perSecond: 0.4}}, {id: "v1", name: "v1", platforms: ["google"], prices: {perSecond: 0.1}}],
+    decisionModels: [{id: "d", name: "d", platforms: ["openai"], prices: {pin: 0.1, pout: 0}}], searchPrices: [{id: "s", name: "s", platforms: ["openai"], prices: {perSearch: 0.014}}]};
+  const keep = Object.fromEntries(Object.keys(lists).map(k => [k, P[k]])); Object.assign(P, lists);
+  const cr = P.copilotStudioCredits, cp = plat("copilotstudio").creditPrice;
+  const o = {tr: u("transcribe", "openai"), comp: u("computer", "openai"), res: u("research", "openai"), cls: u("classify", "openai"), clsCache: u("classify", "openai", {...p, cache: 0.5}), clsText: u("classify", "anthropic"), vid: u("video", "google"),
+    csComp: u("computer", "copilotstudio"), csWant: 20 * cr.agentAction * cp, csM365: u("computer", "copilotstudio", {...p, m365: true}) > 0, csCls: u("classify", "copilotstudio"), csClsWant: (cr.generativeAnswer + cr.aiToolStandardPer1kTokens * 1.01) * cp, na: [u("video", "openai"), u("transcribe", "anthropic"), u("research", "github")].every(x => x === null)};
+  state.extra = {video: {google: "v2"}}; o.pick = u("video", "google"); Object.assign(P, keep);
+  // Share link keeps the pick; recommendation skips models without computer use
+  state.platform = "google"; A("video").on = A("computer").on = true; state.extra = {video: {google: "veo31"}}; render(); const before = scenario("google", inputs(), pickModels("google")).ai, snap = JSON.parse(JSON.stringify(snapshot())); applyTemplate("support"); restore(snap); render();
+  o.link = state.extra.video.google === "veo31" && scenario("google", inputs(), pickModels("google")).ai === before; o.sel = $("x-video").value === "veo31";
+  $("use-rec").click(); o.reset = $("x-video").value === "veo31lite"; o.cu = P.platforms.filter(x => x.billing !== "credits" && SUPPORT[x.id].includes("computer")).every(x => !recommend(x.id).m.noComputerUse);
+  state.platform = "foundry"; applyTemplate("support"); render(); o.hidden = !$("xmodels").children.length; return o; });
+check("T30", "transcription 30 min × $0.01", 0.3, r.tr, 1e-9);
+check("T30", "computer use 20 steps × (20,000 × $1 + 200 × $5) / 1M", 0.42, r.comp, 1e-9);
+check("T30", "deep research 250K × $1 + 60K × $5 + 80 searches × $0.014", 1.67, r.res, 1e-9);
+check("T30", "classify 1,000 tokens × $0.10 per 1M", 0.0001, r.cls, 1e-12);
+check("T30", "classify: no caching discount on decision models", r.cls, r.clsCache, 1e-12);
+check("T30", "classify falls back to the text model", 0.00105, r.clsText, 1e-12);
+check("T30", "video 3 tries × 8 s × $0.10, cheapest by default", 2.4, r.vid, 1e-9);
+check("T30", "video with a picked model", 9.6, r.pick, 1e-9);
+check("T30", "computer use on Copilot Studio", r.csWant, r.csComp, 1e-9);
+check("T30", "classify on Copilot Studio", r.csClsWant, r.csCls, 1e-9);
+for (const [k, label] of Object.entries({csM365: "Microsoft 365 license doesn't waive computer use", na: "not offered where there's no price", link: "share link keeps the video model", sel: "selector shows the pick", reset: "Use recommended resets it", cu: "models without computer use not recommended for it", hidden: "extra selectors hidden when not needed"})) check("T30", label, true, r[k]);
+
 check("—", "page errors", 0, errors.filter(e => !/fetch|Failed to load/i.test(e)).length);
 await browser.close();
 console.log(fails ? `\n${fails} check(s) failed` : "\nAll checks passed");
