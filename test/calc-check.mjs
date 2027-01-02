@@ -1,4 +1,4 @@
-// Calculation checks for the ROI calculator page (T01–T12 from the v1.4 review, T13–T19 from the v1.5 corrections, T20–T26 input bounds and display caps in 1.8, T27 specialty models).
+// Calculation checks for the ROI calculator page (T01–T12 from the v1.4 review, T13–T19 from the v1.5 corrections, T20–T26 input bounds and display caps in 1.8, T27 specialty models, T28 Common and All view).
 // Runs the real page in a headless browser and checks its own scenario() results.
 // Needs Playwright with Chromium installed (not a project dependency):  npm run test-calc
 import { createRequire } from "module";
@@ -190,6 +190,25 @@ r = await pg.evaluate(() => {
   P.models = saved; render(); return [a !== "t27", b].join("|");
 });
 check("T27", "specialty models never recommended (falls back only if nothing else)", "true|fallback", r);
+
+// T28 Common and All view: display only. Anything switched on is always visible, and results don't depend on the view.
+r = await pg.evaluate(() => {
+  const rows = () => [...document.querySelectorAll("#actions input[data-k=on]")].map(x => x.dataset.a), prof = () => document.querySelectorAll("#profiles tr").length;
+  const out = {}, tiles = () => ["t-run", "t-value", "t-roi", "t-npv"].map(id => $(id).textContent).join("|");
+  const extra = ACTIONS.filter(a => !a.common).map(a => a.id), common = ACTIONS.filter(a => a.common).map(a => a.id);
+  applyTemplate("support"); state.platform = "foundry"; $("view-common").click();
+  out.common = rows().join() === common.join() && prof() === common.length; const t = tiles();
+  $("view-all").click(); out.all = rows().length === ACTIONS.length && prof() === ACTIONS.length; out.same = t === tiles();
+  out.extras = extra.every(id => { const box = document.querySelector(`#actions input[data-a="${id}"][data-k=on]`); $("view-all").click(); document.querySelector(`#actions input[data-a="${id}"][data-k=on]`).click(); $("view-common").click();
+    const shown = rows().includes(id), before = tiles(); $("view-all").click(); const ok = shown && before === tiles(); ACTIONS.find(a => a.id === id).on = false; return ok; });
+  applyTemplate("voice"); $("view-common").click(); out.template = rows().includes("voice") && !rows().includes("image");
+  const box = document.querySelector('#actions input[data-a="voice"][data-k=vol]'); box.value = 1234; box.dispatchEvent(new Event("input"));
+  const vr = scenario("foundry", inputs(), pickModels("foundry")).rows.find(x => x.a.id === "voice"); out.cost = box.closest("tr").cells[4].textContent === fmt$(vr.u * 1234);
+  // Edits in the token table reach the right action when rows are hidden
+  state.platform = "copilotstudio"; render(); const m = document.querySelector('#profiles input[data-a="voice"][data-k=minutes]'); out.used = !m.classList.contains("unused"); m.value = 9; m.dispatchEvent(new Event("input")); out.edit = ACTIONS.find(a => a.id === "voice").minutes === 9;
+  state.platform = "foundry"; applyTemplate("support"); render(); return out;
+});
+for (const [k, label] of Object.entries({common: "Common shows only common actions, in both tables", all: "All shows every action", same: "results identical in both views", extras: "a switched-on extra stays visible in Common, same results", template: "a template's extra action shows in Common", cost: "cost cell belongs to the right row when rows are hidden", used: "token table marks the right fields", edit: "token table edits the right action"})) check("T28", label, true, r[k]);
 
 check("—", "page errors", 0, errors.filter(e => !/fetch|Failed to load/i.test(e)).length);
 await browser.close();

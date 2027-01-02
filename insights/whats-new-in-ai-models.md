@@ -42,7 +42,6 @@ Models that were already on the market and went into the calculator after this e
 | GPT-5.5 Pro | OpenAI | $30 / $180 | January 2, 2027 |
 | MAI Cyber 1 Flash | Microsoft | $0.60 / $3.50 | January 2, 2027 (specialty: cybersecurity) |
 | GPT-6 Luna Healthcare | OpenAI | $0.10 / $0.50 | January 2, 2027 (specialty: healthcare) |
-| GPT-6 Rosalind | OpenAI | $10 / $50 | January 2, 2027 (specialty: life sciences) |
 | GPT-6.1 Terra Healthcare | OpenAI | $1 / $5 | January 2, 2027 (specialty: healthcare) |
 | GPT-6.2 Sol Healthcare | OpenAI | $2 / $10 | January 2, 2027 (specialty: healthcare) |
 | GPT-6.3 Astra Healthcare | OpenAI | $8 / $40 | January 2, 2027 (specialty: healthcare) |

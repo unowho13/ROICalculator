@@ -70,7 +70,11 @@ const SKIP = /(latest|preview|embed|search|moderation|contributor|permissive|cus
 // capability models do something other than general text (voice, images, transcription), which the calculator
 // covers only through its own actions, so they are pointed out for a decision instead of added.
 const DOMAINS = [[/cyber/i, "cybersecurity"], [/healthcare|medical/i, "healthcare"], [/law|legal/i, "legal"], [/rosalind|bio|life-?sci/i, "life sciences"], [/financ/i, "finance"], [/safeguard/i, "safety classification"]];
-const CAPABILITIES = [[/tts/i, "text to speech"], [/transcribe/i, "transcription"], [/image/i, "image generation"], [/video/i, "video"], [/live|realtime|audio/i, "voice and audio"], [/computer-use/i, "computer use"]];
+const CAPABILITIES = [[/tts/i, "text to speech"], [/transcribe/i, "transcription"], [/image/i, "image generation"], [/video/i, "video"], [/live|realtime|audio/i, "voice and audio"], [/computer-use/i, "computer use"], [/robotic/i, "robotics"]];
+// Areas Joel ruled out as too specialized (2027-01-02, example: cell research). Reported in What's New, never added to the calculator.
+export const TOO_NARROW = new Set(["life sciences"]);
+// Robotics models have only been sold as previews so far, so the preview filter doesn't apply to them (Joel, 2027-01-02: report robotics).
+const skipped = key => SKIP.test(/robotic/i.test(key) && !/streaming/i.test(key) ? key.replace(/-preview$/, "") : key);
 export function kindOf(key) {
   const k = key.split("/").pop();
   for (const [re, area] of CAPABILITIES) if (re.test(k)) return { kind: "capability", area };
@@ -104,7 +108,7 @@ export function indexLiteLLM(lite) {
       if (!slot[c.platform] || rank(cand) < rank(slot[c.platform])) slot[c.platform] = cand;
     }
     const fp = FIRST_PARTY.find(f => f.re.test(key));
-    if (fp && !SKIP.test(key) && !passed(e.deprecation_date))
+    if (fp && !skipped(key) && !passed(e.deprecation_date))
       firstParty[key] = { vendor: fp.vendor, base: normBase(key), pin: per1M(e.input_cost_per_token), pout: per1M(e.output_cost_per_token), ...kindOf(key) };
   }
   return { byBase, firstParty };
@@ -150,7 +154,7 @@ export function newModels(idx, state, pricing) {
     const where = Object.keys(slots).filter(p => ORDER.includes(p) && !passed(slots[p].deprecation)); // skip platforms that already retired it
     const kind = f.kind || "general";
     // Specialty and capability models were filtered out before 2027-01-02, so the first run lists those already on sale once, marked as such.
-    found.set(f.base, { key, vendor: f.vendor, name: prettyName(key), pin: f.pin, pout: f.pout, platforms: ORDER.filter(p => where.includes(p)), kind, area: f.area || null, backlog: kind !== "general" && !state.specialtyTracked });
+    found.set(f.base, { key, vendor: f.vendor, name: prettyName(key), pin: f.pin, pout: f.pout, platforms: ORDER.filter(p => where.includes(p)), kind, area: f.area || null, backlog: kind !== "general" && (!state.specialtyTracked || (f.area === "robotics" && !state.roboticsTracked)) });
   }
   return [...found.values()];
 }
@@ -259,7 +263,7 @@ function edition({ news: all, notes, prices, scores, pc, cs }) {
   const specTable = rows => ["| Model | Vendor | Specialty | Price per 1M tokens (in / out) | Where you can use it |", "|---|---|---|---|---|",
     ...rows.map(n => `| ${n.name} | ${n.vendor} | ${n.area}${n.kind === "capability" ? " (capability)" : ""} | ${money(n.pin)} / ${money(n.pout)} | ${platList(n.platforms)} |`), ""];
   if (special.length) L.push("### New specialty models", "", "Models tuned for one field, or for something other than general text such as voice or images.", "", ...specTable(special));
-  if (backlog.length) L.push("### Specialty models already on the market", "", "Earlier editions left specialty models out. These were already available when this site started tracking them.", "", ...specTable(backlog));
+  if (backlog.length) L.push("### Specialty models already on the market", "", "Earlier editions left these out. They were already available when this site started tracking them.", "", ...specTable(backlog));
   if (all.length) L.push("How models get into the calculator: general-purpose models are added once they have an independent benchmark score, or straight away when they follow a model the calculator already lists. Specialty text models are added as options but never picked as the recommended model. Voice, image and other capability models are noted here; the calculator prices those through its own actions.", "");
   L.push("### Price changes", "");
   if (!prices.length) L.push("No list price changes on the models the calculator uses.", "");
@@ -337,7 +341,10 @@ export function addStatus(text, pricing, decisions) {
     const base = normBase(name.replace(/ /g, "-")), d = decisions[base];
     if (listed.has(base)) return d?.on ? `Yes, added ${longDate(d.on)}` : "Yes";
     if (d) return `${d.decision === "skip" ? "No" : "Not yet"}${d.why ? `: ${d.why}` : ""}`;
-    if (kindOf(base).kind === "capability") return "No: the calculator prices this kind of work through its own actions";
+    const { kind, area } = kindOf(base);
+    if (TOO_NARROW.has(area)) return `No: too specialized (${area})`;
+    if (area === "robotics") return "No: robotics needs hardware, maintenance and safety costs this calculator doesn't cover";
+    if (kind === "capability") return ["image generation", "voice and audio"].includes(area) ? "No: the calculator prices this kind of work through its own actions" : `Not yet: the calculator has no ${area} option`;
     return "Not yet: held until it has an independent benchmark score";
   };
   let inTable = false;
@@ -393,6 +400,7 @@ function snapshot(pricing, bench, idx) {
     eci: Object.fromEntries(Object.entries(bench.scores?.eci || {}).map(([id, v]) => [id, v.s])),
     firstParty: Object.fromEntries(Object.entries(idx.firstParty).sort().map(([k, v]) => [k, { pin: v.pin, pout: v.pout }])),
     specialtyTracked: true,
+    roboticsTracked: true,
   };
 }
 

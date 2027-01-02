@@ -66,4 +66,18 @@ assert.equal(r3["gpt-6-3-astra-law"].area, "legal");
 const p3 = structuredClone(pricing); addModel(p3, r3["gpt-6-2-cyber"], today);
 assert.equal(p3.models.find(m => m.id === "gpt-6-2-cyber").specialty, "cybersecurity", "specialty flag keeps it out of recommendations");
 assert.match(toMarkdown(Object.values(r3)), /pointed out, not added/);
+// Too specialized (Joel, 2027-01-02): life sciences research models are never added, including later versions.
+const lite4 = { ...lite, "gpt-6-rosalind": e(10, 50), "gpt-7-rosalind": e(10, 50), "gemini/gemini-robotics-er-2-preview": e(2, 10), "gemini/gemini-robotics-er-2-streaming-preview": e(2, 10) };
+const r4 = Object.fromEntries(candidates({ pricing, lite: lite4, scores, today }).map(c => [c.base, c]));
+assert.equal(r4["gpt-7-rosalind"].pick, "Skip");
+assert.match(r4["gpt-7-rosalind"].why, /too specialized/);
+// Robotics is reported in What's New (previews included) and never added.
+assert.equal(r4["gemini-robotics-er-2"].pick, "Note");
+const robo = s => newModels(indexLiteLLM(lite4), s, pricing).filter(n => n.area === "robotics");
+assert.equal(robo({}).length, 1, "the streaming variant isn't listed separately");
+assert.equal(robo({ specialtyTracked: true })[0].backlog, true, "already on sale when robotics tracking started");
+assert.equal(robo({ specialtyTracked: true, roboticsTracked: true })[0].backlog, false);
+const st = addStatus(["| Model | Vendor | Specialty | Price per 1M tokens (in / out) | Where you can use it |", "|---|---|---|---|---|", "| GPT-7 Rosalind | O | life sciences | $1 | x |", "| Gemini Robotics Er 2 Preview | G | robotics | $1 | x |"].join("\n"), pricing, {}).split("\n");
+assert.match(st[2], /too specialized/);
+assert.match(st[3], /hardware/);
 console.log("model-candidates: all tests passed");

@@ -13,7 +13,7 @@
 // The reason is public: What's New shows it next to the model.
 import fs from "node:fs/promises";
 import path from "node:path";
-import { indexLiteLLM, normBase, prettyName, passed, PLATFORM_NAMES } from "./whats-new.mjs";
+import { indexLiteLLM, normBase, prettyName, passed, PLATFORM_NAMES, TOO_NARROW } from "./whats-new.mjs";
 import { SOURCES, fetchSource, index, norm } from "./update-benchmarks.mjs";
 
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname), "..");
@@ -58,9 +58,10 @@ export function candidates({ pricing, lite, decisions = {}, scores = null, first
     const me = family(c.base);
     const next = [...listed, ...all.values()].find(o => { const f = family(o.base); return f.family === me.family && newer(f.version, me.version); });
     let pick, why;
-    if (slots.every(([, e]) => soon(e.deprecation, today))) { pick = "Skip"; why = `retires within ${RETIRING_DAYS} days everywhere it's offered`; }
+    if (TOO_NARROW.has(c.area)) { pick = "Skip"; why = `too specialized (${c.area})`; }
+    else if (slots.every(([, e]) => soon(e.deprecation, today))) { pick = "Skip"; why = `retires within ${RETIRING_DAYS} days everywhere it's offered`; }
     else if (next) { pick = "Skip"; why = `a newer version exists (${next.name})`; }
-    else if (c.kind === "capability") { pick = "Note"; why = `${c.area} model; the calculator prices this kind of work through its own actions, so it's pointed out, not added`; }
+    else if (c.kind === "capability") { pick = "Note"; why = `${c.area} model; not a text model the calculator can offer as a choice, so it's pointed out, not added`; }
     else if (!platforms.length) { pick = "Hold"; why = "platform prices differ from the vendor's list price"; }
     else if (c.kind === "specialty") { pick = "Add"; why = `specialty model (${c.area}), newest of its line; offered as an option, never the recommended model`; }
     else if (score == null) {
