@@ -39,5 +39,37 @@
  "gpt-5-5-pro": {
   "decision": "add",
   "on": "2027-01-02"
+ },
+ "mai-cyber-1-flash": {
+  "decision": "add",
+  "on": "2027-01-02"
+ },
+ "gpt-6-luna-healthcare": {
+  "decision": "add",
+  "on": "2027-01-02"
+ },
+ "gpt-6-rosalind": {
+  "decision": "add",
+  "on": "2027-01-02"
+ },
+ "gpt-6-1-terra-healthcare": {
+  "decision": "add",
+  "on": "2027-01-02"
+ },
+ "gpt-6-2-cyber": {
+  "decision": "add",
+  "on": "2027-01-02"
+ },
+ "gpt-6-2-sol-healthcare": {
+  "decision": "add",
+  "on": "2027-01-02"
+ },
+ "gpt-6-3-astra-healthcare": {
+  "decision": "add",
+  "on": "2027-01-02"
+ },
+ "gpt-6-3-astra-law": {
+  "decision": "add",
+  "on": "2027-01-02"
  }
 }

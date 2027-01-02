@@ -951,12 +951,13 @@ const TIER_GAP = {Frontier: 6, Balanced: 18};
 function tierOf(m){
   const sc = B && B.scores && B.scores.eci, s = sc && sc[m.id] && sc[m.id].s;
   if (s == null) return m.tier;
-  const top = Math.max(...P.models.map(x => sc[x.id] ? sc[x.id].s : -Infinity));
+  const top = Math.max(...P.models.filter(x => !x.specialty).map(x => sc[x.id] ? sc[x.id].s : -Infinity)); // specialty models don't move the bands
   return s >= top - TIER_GAP.Frontier ? "Frontier" : s >= top - TIER_GAP.Balanced ? "Balanced" : "Fast";
 }
 // Recommend the cheapest model, for this workload, in the lowest tier that every enabled action needs.
+// Specialty models (cybersecurity, healthcare, legal and so on) can be picked by hand but are never recommended.
 function recommend(pid, p = inputs()){
-  const tm = modelsFor(P.models, pid), ims = modelsFor(P.imageModels, pid), vms = modelsFor(P.voiceModels, pid);
+  const tmAll = modelsFor(P.models, pid), tm = tmAll.filter(x => !x.specialty).length ? tmAll.filter(x => !x.specialty) : tmAll, ims = modelsFor(P.imageModels, pid), vms = modelsFor(P.voiceModels, pid);
   const on = ACTIONS.filter(a => a.on && SUPPORT[pid].includes(a.id));
   let need = 0; const why = [];
   on.forEach(a => { if (NEED[a.id]) { need = Math.max(need, TIERS.indexOf(NEED[a.id][0])); why.push([a.name, NEED[a.id][0], NEED[a.id][1]]); } });
@@ -986,7 +987,7 @@ function pickModels(pid){
 }
 const recCache = () => ACTIONS.some(a => a.on && ["rag", "agent", "extract"].includes(a.id)) ? 40 : 20;
 function renderModels(pid, pk){
-  const r = pk.rec, tag = (x, recd) => x === recd ? " (recommended)" : "";
+  const r = pk.rec, tag = (x, recd) => x === recd ? " (recommended)" : x.specialty ? ` (specialty: ${x.specialty})` : "";
   const opt = (list, sel, recd) => list.length ? list.map(x => `<option value="${x.id}" ${x===sel?"selected":""}>${esc(x.name + tag(x, recd))}</option>`).join("") : `<option value="">Not available</option>`;
   $("model").innerHTML = opt(pk.tm, pk.m, r.m); $("imgmodel").innerHTML = opt(pk.ims, pk.im, r.im); $("voicemodel").innerHTML = opt(pk.vms, pk.vm, r.vm);
   $("imgmodel").disabled = !pk.ims.length; $("voicemodel").disabled = !pk.vms.length;

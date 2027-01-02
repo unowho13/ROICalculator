@@ -55,4 +55,15 @@ assert.equal(candidates({ pricing, lite: lite2, scores, today, firstSeen: { "cla
 assert.equal(candidates({ pricing, lite: lite2, scores: null, today }).find(c => c.base === "claude-opus-5-7").pick, "Hold", "nothing added when scores can't be read");
 assert.match(candidates({ pricing, lite: lite2, scores, today }).find(c => c.base === "claude-mythos-5-2").why, /new model line/, "a new line with no listed predecessor waits for a score");
 assert.match(toMarkdown([], [b2["claude-opus-5-7"]]), /Added automatically this week/);
+// Specialty models (Joel, 2027-01-02): domain models are added as options (never recommended); capability models are pointed out.
+const lite3 = { ...lite, "gpt-6-cyber": e(30, 150), "gpt-6-2-cyber": e(40, 200), "gpt-live-1-2": e(1, 4), "gpt-6-3-astra-law": e(8, 40) };
+const r3 = Object.fromEntries(candidates({ pricing, lite: lite3, scores: null, today }).map(c => [c.base, c]));
+assert.equal(r3["gpt-6-2-cyber"].pick, "Add", "newest specialty model is added even without scores");
+assert.equal(r3["gpt-6-2-cyber"].kind, "specialty");
+assert.equal(r3["gpt-6-cyber"].pick, "Skip", "older specialty version is skipped");
+assert.equal(r3["gpt-live-1-2"].pick, "Note", "capability model is pointed out, not added");
+assert.equal(r3["gpt-6-3-astra-law"].area, "legal");
+const p3 = structuredClone(pricing); addModel(p3, r3["gpt-6-2-cyber"], today);
+assert.equal(p3.models.find(m => m.id === "gpt-6-2-cyber").specialty, "cybersecurity", "specialty flag keeps it out of recommendations");
+assert.match(toMarkdown(Object.values(r3)), /pointed out, not added/);
 console.log("model-candidates: all tests passed");
