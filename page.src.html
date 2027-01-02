@@ -689,6 +689,7 @@ cases          = the same model with volume, savings per result (before validati
     <details>
       <summary>Version history</summary>
       <ul class="caveats" style="margin-top:8px">
+        <li><b>1.11 · January 2027.</b> New capability under All: Analyze an image (a photo or scan in, findings out). It uses the same token formula, and models that can't read images aren't recommended for it.</li>
         <li><b>1.10 · January 2027.</b> Step 1 shows the common capabilities first, with an All view for the rest. Anything switched on stays visible in both views. The math is unchanged.</li>
         <li><b>1.9 · December 2026.</b> Contingency is its own build cost line, and the project cost calculator sends its contingency there instead of spreading it across the other categories. A new "Include contingency" switch leaves it out for a best-case view. The conservative case now lowers value per result by 15% instead of 25%, because the chance of reaching production already discounts for failure.</li>
         <li><b>1.8 · December 2026.</b> A matching Excel workbook to check the math, downloadable at the bottom of the page. ROI is shown as ">1,000%" past that point (it only gets there when total cost is close to zero), and the verdict uses the risk-adjusted NPV when the chance of reaching production is under 100%. Input checks: every number is held to its allowed range (no negative costs, volumes or rates; percentages within 0 to 100 where that applies), so out-of-range typing can no longer produce impossible results. With no actions turned on, value, ROI, NPV and payback show as not calculable. Outcome labels read naturally in the plural, negative hours show a minus sign, and the verdict explains a zero value correctly.</li>
@@ -710,7 +711,7 @@ cases          = the same model with volume, savings per result (before validati
     <a class="btn primary" href="/ai-roi-calculator.xlsx" download="AI-Agent-ROI-Calculator.xlsx" data-umami-event="Download ROI workbook">Download the Excel workbook (.xlsx)</a>
   </section>
   </main>
-  <footer>AI Agent ROI Calculator 1.10 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
+  <footer>AI Agent ROI Calculator 1.11 · Built and maintained by Joel Hill · Independent and vendor-neutral; see the notice at the top of the page · <a href="#about">About and privacy</a></footer>
 </div>
 <div id="report" aria-hidden="true"></div>
 
@@ -750,21 +751,23 @@ const ACTIONS = [
     cs: (c,a) => c.generativeAnswer + c.aiToolStandardPer1kTokens * a.calls * (a.tin + a.tout) / 1000, csWaive:true},
   {id:"extract", common:true, name:"Read and extract from documents", desc:"Invoices, forms, contracts, per page", on:false, vol:2000, saved:6, pages:5, tinPage:2500, toutPage:300,
     cs: (c,a) => c.contentProcessingPerPage * a.pages},
+  {id:"vision", name:"Analyze an image", desc:"Photo or scan in, findings out, e.g. damaged goods or meter readings", on:false, vol:1000, saved:5, calls:1, tin:2000, tout:300,
+    cs: (c,a) => c.generativeAnswer + c.aiToolStandardPer1kTokens * a.calls * (a.tin + a.tout) / 1000, csWaive:true},
   {id:"image", name:"Generate an image", desc:"Marketing or product visual", on:false, vol:200, saved:20, images:1, calls:1, tin:600, tout:200, cs:null},
   {id:"voice", name:"Real-time voice conversation", desc:"Phone or voice assistant, per call", on:false, vol:1000, saved:6, minutes:5,
     cs: (c,a) => c.voicePerMinute * a.minutes},
   {id:"code", common:true, name:"Coding agent task", desc:"Reviews, fixes or writes code in a repository", on:false, vol:400, saved:60, calls:25, tin:40000, tout:1500, cs:null}
 ];
 const SUPPORT = {
-  foundry: ["qa","rag","agent","doc","extract","image","voice","code"],
-  copilotstudio: ["qa","rag","agent","doc","extract","voice"],
+  foundry: ["qa","rag","agent","doc","extract","vision","image","voice","code"],
+  copilotstudio: ["qa","rag","agent","doc","extract","vision","voice"],
   github: ["qa","agent","doc","code"],
-  anthropic: ["qa","rag","agent","doc","extract","code"],
-  google: ["qa","rag","agent","doc","extract","image","voice","code"],
-  bedrock: ["qa","rag","agent","doc","extract","code"],
-  openai: ["qa","rag","agent","doc","extract","image","voice","code"]
+  anthropic: ["qa","rag","agent","doc","extract","vision","code"],
+  google: ["qa","rag","agent","doc","extract","vision","image","voice","code"],
+  bedrock: ["qa","rag","agent","doc","extract","vision","code"],
+  openai: ["qa","rag","agent","doc","extract","vision","image","voice","code"]
 };
-const NA_WHY = {image:"No image model", voice:"No real-time voice", code:"Not a coding tool", rag:"Not offered here", extract:"Not offered here", doc:"Not offered here", agent:"Not offered here", qa:"Not offered here"};
+const NA_WHY = {image:"No image model", voice:"No real-time voice", code:"Not a coding tool", rag:"Not offered here", extract:"Not offered here", vision:"Not offered here", doc:"Not offered here", agent:"Not offered here", qa:"Not offered here"};
 const state = {platform:"foundry", model:{}, img:{}, voice:{}, hosting:{}, mode:"time", template:"support", cacheTouched:false, allActs:false, shownActs:new Set()};
 // A capability that is switched on is always shown. One switched off again stays in view until the template or view changes.
 const shownAction = a => state.allActs || a.common || a.on || state.shownActs.has(a.id);
@@ -774,6 +777,7 @@ const NEED = {
   qa: ["Fast", "Short answers to common questions: a fast, low-cost model handles these well, and paying for a bigger model adds cost without much benefit."],
   rag: ["Fast", "Answers from documents: the retrieved text does most of the work, so a fast model is usually enough. Inputs are large, so input price matters most."],
   extract: ["Fast", "Pulling fields from invoices or forms is pattern-matching: a fast model is accurate enough and keeps the cost per page low."],
+  vision: ["Fast", "Reading a photo or scan for known things (damage, a label, a meter) suits a fast model that accepts images. Test it on your own photos, because accuracy varies with image quality."],
   agent: ["Balanced", "Multi-step tasks with tools need reliable planning and tool calls: a balanced model fails less often, and every failure costs a retry."],
   doc: ["Balanced", "Long, structured files need stronger writing and consistency: a balanced model."],
   code: ["Balanced", "Coding tasks need strong reasoning over large amounts of code: a balanced model at minimum, frontier for complex repositories."]
@@ -970,7 +974,8 @@ function tierOf(m){
 // Recommend the cheapest model, for this workload, in the lowest tier that every enabled action needs.
 // Specialty models (cybersecurity, healthcare, legal and so on) can be picked by hand but are never recommended.
 function recommend(pid, p = inputs()){
-  const tmAll = modelsFor(P.models, pid), tm = tmAll.filter(x => !x.specialty).length ? tmAll.filter(x => !x.specialty) : tmAll, ims = modelsFor(P.imageModels, pid), vms = modelsFor(P.voiceModels, pid);
+  const needsVision = ACTIONS.some(a => a.on && a.id === "vision"); // text-only models can't do Analyze an image
+  const tmAll = modelsFor(P.models, pid).filter(x => !needsVision || !x.textOnly), tm = tmAll.filter(x => !x.specialty).length ? tmAll.filter(x => !x.specialty) : tmAll, ims = modelsFor(P.imageModels, pid), vms = modelsFor(P.voiceModels, pid);
   const on = ACTIONS.filter(a => a.on && SUPPORT[pid].includes(a.id));
   let need = 0; const why = [];
   on.forEach(a => { if (NEED[a.id]) { need = Math.max(need, TIERS.indexOf(NEED[a.id][0])); why.push([a.name, NEED[a.id][0], NEED[a.id][1]]); } });
@@ -1000,7 +1005,8 @@ function pickModels(pid){
 }
 const recCache = () => ACTIONS.some(a => a.on && ["rag", "agent", "extract"].includes(a.id)) ? 40 : 20;
 function renderModels(pid, pk){
-  const r = pk.rec, tag = (x, recd) => x === recd ? " (recommended)" : x.specialty ? ` (specialty: ${x.specialty})` : "";
+  const visionOn = ACTIONS.some(a => a.on && a.id === "vision" && SUPPORT[pid].includes("vision"));
+  const r = pk.rec, tag = (x, recd) => x === recd ? " (recommended)" : x.textOnly && visionOn ? " (can't read images)" : x.specialty ? ` (specialty: ${x.specialty})` : "";
   const opt = (list, sel, recd) => list.length ? list.map(x => `<option value="${x.id}" ${x===sel?"selected":""}>${esc(x.name + tag(x, recd))}</option>`).join("") : `<option value="">Not available</option>`;
   $("model").innerHTML = opt(pk.tm, pk.m, r.m); $("imgmodel").innerHTML = opt(pk.ims, pk.im, r.im); $("voicemodel").innerHTML = opt(pk.vms, pk.vm, r.vm);
   $("imgmodel").disabled = !pk.ims.length; $("voicemodel").disabled = !pk.vms.length;
@@ -1013,6 +1019,7 @@ function renderModels(pid, pk){
   if (r.m && r.poolSize > 1) items.push(`<li><b>Lowest cost:</b> ${esc(r.m.name)} has the lowest monthly cost of the ${r.poolSize} models on this platform rated ${r.needTier.toLowerCase()} or higher, for this mix of actions.</li>`);
   if (imgOn && r.im) items.push(`<li><b>Images:</b> ${esc(r.im.name)} is the lowest price per image here. Compare sample quality before you commit for brand visuals.</li>`);
   if (voiceOn && r.vm) items.push(`<li><b>Voice:</b> ${esc(r.vm.name)} is the lowest price per minute here. Test latency and voice quality with real callers.</li>`);
+  if (visionOn && pk.m?.textOnly) items.unshift(`<li><b>Check:</b> ${esc(pk.m.name)} can't read images, so it can't do Analyze an image. Pick another model or turn that action off.</li>`);
   items.push(`<li><b>Cached input ${recCache()}%:</b> ${recCache() === 40 ? "document, extraction and tool tasks resend the same instructions and reference text, so more of the input can be cached." : "short interactions repeat mainly the fixed instructions."}${state.cacheTouched ? " You've set your own value." : ""}</li>`);
   const changed = [];
   if (pk.m && r.m && pk.m !== r.m) changed.push(`text model ${pk.m.name}`);
@@ -1146,7 +1153,7 @@ function render(){
     if (a.id === "extract") return `<tr><td>${esc(a.name)}</td><td>${f("pages",1)} pages</td><td>${f("tinPage",100)}</td><td>${f("toutPage",50)}</td><td>per page</td></tr>`;
     return `<tr><td>${esc(a.name)}</td><td>${f("calls",1)}</td><td>${f("tin",500)}</td><td>${f("tout",100)}</td><td>${a.id==="image" ? f("images",1)+" images" : a.id==="agent" ? f("toolActions",1)+" tool actions" : "—"}</td></tr>`; }).join("");
   // Which token-profile fields drive cost on this platform
-  const CS_USES = {agent:["toolActions"], doc:["calls","tin","tout"], extract:["pages"], voice:["minutes"]};
+  const CS_USES = {agent:["toolActions"], doc:["calls","tin","tout"], vision:["calls","tin","tout"], extract:["pages"], voice:["minutes"]};
   $("profiles").querySelectorAll("tr").forEach((tr, i) => {
     const a = profActs[i], used = credits ? (CS_USES[a.id] || []) : null;
     tr.classList.toggle("unused-row", credits && !used.length);
@@ -1154,7 +1161,7 @@ function render(){
   });
   $("profile-summary").textContent = credits ? "Token profile per action (mostly not used on Copilot Studio)" : "Token profile per action";
   $("profile-platform").innerHTML = credits
-    ? "<b>On Copilot Studio</b>, you pay Copilot Credits per action, not per token, so most of this table doesn't change the cost. Only the bright fields count: tool actions per multi-step task, model calls and tokens for file generation (billed as AI tool usage), pages per document, and minutes per voice call."
+    ? "<b>On Copilot Studio</b>, you pay Copilot Credits per action, not per token, so most of this table doesn't change the cost. Only the bright fields count: tool actions per multi-step task, model calls and tokens for file generation and image analysis (billed as AI tool usage), pages per document, and minutes per voice call."
     : pl.billing === "tokens+seat"
       ? "<b>On GitHub Copilot</b>, usage is billed on tokens at the model's API rate, so every field here counts. Usage is first covered by the AI credits included with your seats."
       : `<b>On ${esc(pl.name)}</b>, you pay per token, so every field here changes the cost.`;
@@ -1512,6 +1519,7 @@ const MC_TASKS = [
   {id:"agent", name:"Multi-step tools", src:"agent"},
   {id:"doc", name:"File generation", src:null, why:["No reliable public benchmark yet", "No independent group regularly scores models on making Word, Excel or PowerPoint files. Use All tasks as a rough guide."]},
   {id:"extract", name:"Document extraction", src:"vision", note:"Uses the vision arena (reading images and scans) as the closest public benchmark."},
+  {id:"vision", name:"Image analysis", src:"vision"},
   {id:"image", name:"Image generation", src:null, why:["Priced per image, not per token", "Image models are compared in the image model picker above."]},
   {id:"voice", name:"Real-time voice", src:null, why:["No free public benchmark yet", "Voice models are priced per minute, and the main voice benchmark can't be shown here without a paid licence."]},
   {id:"code", name:"Coding agent", src:"webdev"}
@@ -1745,7 +1753,7 @@ function leadData(d){
   const modelTxt = pl.billing === "credits" ? "Billed in Copilot Credits" : (pk.m?.name || "—") + (pk.m && pk.rec.m && pk.m !== pk.rec.m ? " (changed)" : " (recommended)");
   const techBig = big("Platform", pl.name), tech = dl([
     ["Model", modelTxt], ...(on("image") && pk.im ? [["Image model", pk.im.name]] : []), ...(on("voice") && pk.vm ? [["Voice model", pk.vm.name]] : []),
-    ["Actions", d.acts.length ? d.acts.length + " (" + d.acts.map(r => ({qa:"Q&A", rag:"Document answers", agent:"Multi-step tasks", doc:"Files", extract:"Extraction", image:"Images", voice:"Voice", code:"Coding"})[r.a.id] || r.a.name).join(", ") + ")" : "None"],
+    ["Actions", d.acts.length ? d.acts.length + " (" + d.acts.map(r => ({qa:"Q&A", rag:"Document answers", agent:"Multi-step tasks", doc:"Files", extract:"Extraction", vision:"Image analysis", image:"Images", voice:"Voice", code:"Coding"})[r.a.id] || r.a.name).join(", ") + ")" : "None"],
     ["AI run cost / month", fmt$(S.aiBilled)], [perK, perV], ["Cached input", Math.round(p.cache * 100) + "%"]]);
   return [{h: "Business results", big: bizBig, rows: biz}, {h: "Financial results", big: finBig, rows: fin}, {h: "Technical setup", big: techBig, rows: tech}];
 }
@@ -1848,6 +1856,7 @@ document.querySelector('a[href="#how-calculated"]').addEventListener("click", ()
 // alternatives, all computed here by the calculator. Numbers and fixed ids only, never free text; the assistant
 // explains them and never calculates new ones.
 window.aacContext = function(){
+  if (ACTIONS.some(x => x.on && x.id === "vision")) return null; // until the live assistant accepts this action, it would refuse the whole question
   if (!P) return null;
   const r2 = v => Math.round(v * 100) / 100;
   const p = inputs(), pid = state.platform, pl = plat(pid), pk = pickModels(pid), S = scenario(pid, p, pk);

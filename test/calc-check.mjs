@@ -1,4 +1,4 @@
-// Calculation checks for the ROI calculator page (T01–T12 from the v1.4 review, T13–T19 from the v1.5 corrections, T20–T26 input bounds and display caps in 1.8, T27 specialty models, T28 Common and All view).
+// Calculation checks for the ROI calculator page (T01–T12 from the v1.4 review, T13–T19 from the v1.5 corrections, T20–T26 input bounds and display caps in 1.8, T27 specialty models, T28 Common and All view, T29 Analyze an image).
 // Runs the real page in a headless browser and checks its own scenario() results.
 // Needs Playwright with Chromium installed (not a project dependency):  npm run test-calc
 import { createRequire } from "module";
@@ -209,6 +209,23 @@ r = await pg.evaluate(() => {
   state.platform = "foundry"; applyTemplate("support"); render(); return out;
 });
 for (const [k, label] of Object.entries({common: "Common shows only common actions, in both tables", all: "All shows every action", same: "results identical in both views", extras: "a switched-on extra stays visible in Common, same results", template: "a template's extra action shows in Common", cost: "cost cell belongs to the right row when rows are hidden", used: "token table marks the right fields", edit: "token table edits the right action"})) check("T28", label, true, r[k]);
+
+// T29 Analyze an image: 1,000 photos × (2,000 in × $3 + 300 out × $15) / 1M = $10.50 with no caching; Copilot Studio (2 + 1.5 × 2.3) credits
+r = await pg.evaluate(() => { const a = {vision: {on: true, vol: 1000, saved: 5}}, saved = P.models; applyTemplate("custom");
+  const m = {...saved[0], id: "t29", specialty: undefined, textOnly: false, prices: {pin: 3, pout: 15}};
+  T({}, a); const p = {...inputs(), cache: 0, overhead: 0, discount: 0}, act = ACTIONS.find(x => x.id === "vision"), cr = P.copilotStudioCredits;
+  const out = {cost: 1000 * unitCost(act, "foundry", m, null, null, p), cs: unitCost(act, "copilotstudio", m, null, null, {...p, m365: false}), want: (cr.generativeAnswer + cr.aiToolStandardPer1kTokens * 2.3) * plat("copilotstudio").creditPrice,
+    gh: unitCost(act, "github", m, null, null, p), hrs: T({}, a).hrs, time: 1000 * 5 / 60};
+  P.models = [...saved.map(x => x), {...m, id: "t29b", name: "T29 text only", platforms: ["openai", "bedrock"], tier: "Fast", textOnly: true, prices: {pin: 0.00001, pout: 0.00001}}];
+  out.rec = P.platforms.filter(x => SUPPORT[x.id].includes("vision") && x.billing !== "credits").every(x => !recommend(x.id).m.textOnly);
+  ACTIONS.forEach(x => x.on = x.id === "qa"); out.back = recommend("openai").m.id === "t29b";
+  P.models = saved; applyTemplate("support"); render(); return out; });
+check("T29", "image analysis tokens × price", 10.5, r.cost);
+check("T29", "image analysis on Copilot Studio", r.want, r.cs, 1e-9);
+check("T29", "not offered on GitHub Copilot", null, r.gh);
+check("T29", "hours saved", r.time, r.hrs);
+check("T29", "text-only models not recommended for images", true, r.rec);
+check("T29", "text-only models still recommended for other work", true, r.back);
 
 check("—", "page errors", 0, errors.filter(e => !/fetch|Failed to load/i.test(e)).length);
 await browser.close();
