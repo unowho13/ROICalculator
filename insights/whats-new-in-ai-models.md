@@ -3,7 +3,7 @@ title: What's New in AI Models as of December 28, 2026
 slug: whats-new-in-ai-models
 topic: AI model updates
 order: 1
-tldr: No new models, price changes or platform changes this week.
+tldr: No new general-purpose models, price changes or platform changes this week. One new specialty model: GPT-6.2 Cyber (cybersecurity).
 description: Weekly update on new AI models, price changes, capability scores and which agent platforms (Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Vertex AI, Claude and OpenAI APIs) can use each one. As of December 28, 2026.
 dateModified: 2026-12-28
 timeSpent: About 15 minutes of automated checks each week, plus a few minutes of human review
@@ -19,7 +19,34 @@ takeawayPrompt: Build me a weekly job that tells my team what changed in the AI 
 
 ### New models
 
-No new models from the tracked vendors this week.
+No new general-purpose models from the tracked vendors this week.
+
+### New specialty models
+
+Models tuned for one field, or for something other than general text such as voice or images.
+
+| Model | Vendor | Specialty | Price per 1M tokens (in / out) | Where you can use it | In the calculator? |
+|---|---|---|---|---|---|
+| GPT-6.2 Cyber | OpenAI | cybersecurity | $40 / $200 | AWS Bedrock, OpenAI API | Yes, added January 2, 2027 |
+
+### Also added to the calculator
+
+Models that were already on the market and went into the calculator after this edition, for example once an independent benchmark score appeared.
+
+| Model | Vendor | Price per 1M tokens (in / out) | Added |
+|---|---|---|---|
+| Muse Ember 1.1 | Meta | $0.07 / $0.35 | January 2, 2027 |
+| Gemini 3.8 Flash | Google | $1.50 / $7.50 | January 2, 2027 |
+| Muse Spark 1.3 | Meta | $1.25 / $4.25 | January 2, 2027 |
+| GPT-5.4 Nano | OpenAI | $0.20 / $1.25 | January 2, 2027 |
+| GPT-5.5 Pro | OpenAI | $30 / $180 | January 2, 2027 |
+| MAI Cyber 1 Flash | Microsoft | $0.60 / $3.50 | January 2, 2027 (specialty: cybersecurity) |
+| GPT-6 Luna Healthcare | OpenAI | $0.10 / $0.50 | January 2, 2027 (specialty: healthcare) |
+| GPT-6 Rosalind | OpenAI | $10 / $50 | January 2, 2027 (specialty: life sciences) |
+| GPT-6.1 Terra Healthcare | OpenAI | $1 / $5 | January 2, 2027 (specialty: healthcare) |
+| GPT-6.2 Sol Healthcare | OpenAI | $2 / $10 | January 2, 2027 (specialty: healthcare) |
+| GPT-6.3 Astra Healthcare | OpenAI | $8 / $40 | January 2, 2027 (specialty: healthcare) |
+| GPT-6.3 Astra Law | OpenAI | $8 / $40 | January 2, 2027 (specialty: legal) |
 
 ### Price changes
 
@@ -74,6 +101,14 @@ Every Monday, the site's automated checks read each vendor's public pricing page
 **Claude Sonnet 5.6.** Built for well-scoped coding, agent, and enterprise workloads. Released December 21, 2026. Early consensus (confidence: Low): There are almost no Sonnet-focused reviews. CodeRabbit recommends it at Low or Medium as the default for code generation.
 
 Claude Opus 5.6, Claude Sonnet 5.6 and Gemini Helium are now in the calculator, along with GPT-6.3 Astra from the previous edition.
+
+**Also added to the calculator**
+
+Models that were already on the market and went into the calculator after this edition, for example once an independent benchmark score appeared.
+
+| Model | Vendor | Price per 1M tokens (in / out) | Added |
+|---|---|---|---|
+| GPT-6.3 Astra | OpenAI | $8 / $40 | December 23, 2026 |
 
 **Price changes**
 

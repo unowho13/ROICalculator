@@ -60,7 +60,9 @@ export function candidates({ pricing, lite, decisions = {}, scores = null, first
     let pick, why;
     if (slots.every(([, e]) => soon(e.deprecation, today))) { pick = "Skip"; why = `retires within ${RETIRING_DAYS} days everywhere it's offered`; }
     else if (next) { pick = "Skip"; why = `a newer version exists (${next.name})`; }
+    else if (c.kind === "capability") { pick = "Note"; why = `${c.area} model; the calculator prices this kind of work through its own actions, so it's pointed out, not added`; }
     else if (!platforms.length) { pick = "Hold"; why = "platform prices differ from the vendor's list price"; }
+    else if (c.kind === "specialty") { pick = "Add"; why = `specialty model (${c.area}), newest of its line; offered as an option, never the recommended model`; }
     else if (score == null) {
       const isNew = (new Date(today) - new Date(firstSeen[c.base] || today)) / 864e5 <= NEW_DAYS;
       const prev = listed.find(o => { const f = family(o.base); return f.family === me.family && newer(me.version, f.version); });
@@ -71,9 +73,9 @@ export function candidates({ pricing, lite, decisions = {}, scores = null, first
     else { pick = "Add"; why = `newest of its line, with an independent score (${tier} tier)`; }
     const e = lite[c.key];
     const cacheFactor = typeof e.cache_read_input_token_cost === "number" ? +(e.cache_read_input_token_cost / e.input_cost_per_token).toFixed(3) : 1;
-    out.push({ base: c.base, key: c.key, name: c.name, vendor: c.vendor, pin: c.pin, pout: c.pout, cacheFactor, platforms, otherPrice, score, tier: tier || c.followTier || null, pick, why });
+    out.push({ base: c.base, key: c.key, name: c.name, vendor: c.vendor, pin: c.pin, pout: c.pout, cacheFactor, platforms, otherPrice, score, tier: tier || c.followTier || null, pick, why, kind: c.kind || "general", area: c.area || null });
   }
-  const rank = { Add: 0, Hold: 1, Skip: 2 };
+  const rank = { Add: 0, Hold: 1, Note: 2, Skip: 3 };
   return out.sort((a, b) => rank[a.pick] - rank[b.pick] || a.vendor.localeCompare(b.vendor) || a.name.localeCompare(b.name));
 }
 
@@ -84,7 +86,7 @@ export function toMarkdown(list, added = []) {
     ...rows.map(c => `| ${c.name} | ${c.vendor} | $${c.pin} / $${c.pout} | ${c.score == null ? "none" : c.score.toFixed(1)} | ${names(c.platforms) || "none at list price"}${c.otherPrice.length ? ` (other price on ${names(c.otherPrice)})` : ""} | ${c.why} | \`${c.base}\` |`)];
   const L = ["These models are on a platform the calculator covers but aren't in it. The weekly job adds scored models and newsworthy new releases by itself and holds the rest until they have an independent score (README, Adding new models). The list is rewritten every Monday; nothing here needs an answer unless you want to override a pick.", ""];
   if (added.length) L.push("## Added automatically this week", "", ...table(added), "");
-  for (const [pick, title] of [["Add", "Suggested: add"], ["Hold", "Held automatically"]]) {
+  for (const [pick, title] of [["Add", "Suggested: add"], ["Hold", "Held automatically"], ["Note", "Capabilities the calculator doesn't offer as a model choice (pointed out, not added)"]]) {
     const rows = list.filter(c => c.pick === pick);
     if (rows.length) L.push(`## ${title}`, "", ...table(rows), "");
   }
@@ -98,6 +100,10 @@ export function toMarkdown(list, added = []) {
 export function addModel(pricing, c, today) {
   const entry = { id: c.base, name: c.name, vendor: c.vendor, tier: c.tier || "Balanced", platforms: c.platforms, prices: { pin: c.pin, pout: c.pout },
     cacheFactor: c.cacheFactor, conf: "Medium", verifiedOn: today, sourceUrl: SOURCE_URL[c.vendor], note: "", altKey: c.key, method: "second-source" };
+  if (c.kind === "specialty") {
+    entry.specialty = c.area;
+    entry.note = `Specialty model (${c.area}): listed as an option, never the recommended model. Access may need the vendor's approval.`;
+  }
   const fam = family(c.base).family;
   let at = pricing.models.findIndex(m => family(normBase(m.altKey || m.id)).family === fam);
   if (at < 0) at = pricing.models.findLastIndex(m => m.vendor === c.vendor) + 1 || pricing.models.length;

@@ -61,8 +61,8 @@ CASE_DRIVERS = [("vol","Volume (interactions and outcomes)",-25,20), ("val","Val
   ("build","Build cost",25,0), ("fix","Hosting, maintenance and other running costs",20,0), ("dur","Project duration",50,-25)]
 # Model the page recommends on each platform (recommend() with default inputs; captured from the page with Playwright)
 SITE_REC = {"foundry":("Claude Haiku 5.5","GPT Image 2.6","GPT Realtime 2.1 mini"), "copilotstudio":("—","—","—"),
-  "github":("Gemini 3.5 Flash","—","—"), "anthropic":("Claude Haiku 5.5","—","—"), "bedrock":("Claude Haiku 5.5","—","—"),
-  "openai":("GPT-6 Luna","GPT Image 2.6","GPT Realtime 2.1 mini"), "google":("Gemini 3.5 Flash","Imagen 4 Standard","Gemini 3.1 Flash Live")}
+  "github":("Claude Haiku 5.5","—","—"), "anthropic":("Claude Haiku 5.5","—","—"), "bedrock":("Claude Haiku 5.5","—","—"),
+  "openai":("GPT-6.1 Terra","GPT Image 2.6","GPT Realtime 2.1 mini"), "google":("Muse Ember 1.1","Imagen 4 Standard","Gemini 3.1 Flash Live")}  # captured 2027-01-02
 PLATS = P["platforms"]
 PIDS = [p["id"] for p in PLATS]
 

@@ -64,13 +64,25 @@ export function classify(key) {
 export const normBase = s => String(s).toLowerCase().replace(/^(gemini|vertex_ai|github_copilot|azure_ai|meta)\//, "")
   .replace(/^(global|us|eu)\./, "").replace(/^(anthropic|openai|amazon|meta)\./, "").replace(/-preview$/, "").replace(/-v\d+:\d+$/, "").replace(/\./g, "-");
 const per1M = v => (typeof v === "number" ? +(v * 1e6).toFixed(4) : null);
-const SKIP = /(latest|preview|tts|transcribe|embed|image|live|realtime|audio|search|moderation|healthcare|law|cyber|rosalind|safeguard|contributor|permissive|customtools|-fast$|\d{8}|\d{4}-\d{2}-\d{2})/i;
+// Technical variants that are never reported: aliases, previews, dated snapshots, embeddings and the like.
+const SKIP = /(latest|preview|embed|search|moderation|contributor|permissive|customtools|-fast$|\d{8}|\d{4}-\d{2}-\d{2})/i;
+// Joel (2027-01-02): specialty models are reported, not filtered out. Domain models are text models tuned for one field;
+// capability models do something other than general text (voice, images, transcription), which the calculator
+// covers only through its own actions, so they are pointed out for a decision instead of added.
+const DOMAINS = [[/cyber/i, "cybersecurity"], [/healthcare|medical/i, "healthcare"], [/law|legal/i, "legal"], [/rosalind|bio|life-?sci/i, "life sciences"], [/financ/i, "finance"], [/safeguard/i, "safety classification"]];
+const CAPABILITIES = [[/tts/i, "text to speech"], [/transcribe/i, "transcription"], [/image/i, "image generation"], [/video/i, "video"], [/live|realtime|audio/i, "voice and audio"], [/computer-use/i, "computer use"]];
+export function kindOf(key) {
+  const k = key.split("/").pop();
+  for (const [re, area] of CAPABILITIES) if (re.test(k)) return { kind: "capability", area };
+  for (const [re, area] of DOMAINS) if (re.test(k)) return { kind: "specialty", area };
+  return { kind: "general", area: null };
+}
 const isChat = e => ["chat", "responses", undefined].includes(e.mode) && typeof e.input_cost_per_token === "number" && e.input_cost_per_token > 0;
 export const passed = d => d && d <= today;
 // First-party listings that reveal a vendor's new model (one per vendor, so a model shows up once).
 const FIRST_PARTY = [
   { vendor: "Anthropic", re: /^claude-[a-z]+-\d/ },
-  { vendor: "OpenAI", re: /^(gpt-\d|o\d)/ },
+  { vendor: "OpenAI", re: /^(gpt-\d|gpt-(live|realtime|audio|image)|o\d)/ },
   { vendor: "Google", re: /^gemini\/gemini-/ },
   { vendor: "Amazon", re: /^global\.amazon\./ },
   { vendor: "Meta", re: /^meta\// },
@@ -93,7 +105,7 @@ export function indexLiteLLM(lite) {
     }
     const fp = FIRST_PARTY.find(f => f.re.test(key));
     if (fp && !SKIP.test(key) && !passed(e.deprecation_date))
-      firstParty[key] = { vendor: fp.vendor, base: normBase(key), pin: per1M(e.input_cost_per_token), pout: per1M(e.output_cost_per_token) };
+      firstParty[key] = { vendor: fp.vendor, base: normBase(key), pin: per1M(e.input_cost_per_token), pout: per1M(e.output_cost_per_token), ...kindOf(key) };
   }
   return { byBase, firstParty };
 }
@@ -136,7 +148,9 @@ export function newModels(idx, state, pricing) {
     if (before[key] || known.has(f.base) || found.has(f.base)) continue;
     const slots = idx.byBase.get(f.base) || {};
     const where = Object.keys(slots).filter(p => ORDER.includes(p) && !passed(slots[p].deprecation)); // skip platforms that already retired it
-    found.set(f.base, { key, vendor: f.vendor, name: prettyName(key), pin: f.pin, pout: f.pout, platforms: ORDER.filter(p => where.includes(p)) });
+    const kind = f.kind || "general";
+    // Specialty and capability models were filtered out before 2027-01-02, so the first run lists those already on sale once, marked as such.
+    found.set(f.base, { key, vendor: f.vendor, name: prettyName(key), pin: f.pin, pout: f.pout, platforms: ORDER.filter(p => where.includes(p)), kind, area: f.area || null, backlog: kind !== "general" && !state.specialtyTracked });
   }
   return [...found.values()];
 }
@@ -218,29 +232,35 @@ async function research(models) {
 const priceTxt = c => c.map(x => `${x.field === "pin" ? "input" : x.field === "pout" ? "output" : x.field} ${money(x.from)} → ${money(x.to)}`).join(", ");
 const platList = ps => (ps.length ? ps.map(p => PLATFORM_NAMES[p] || p).join(", ") : "Vendor's own API only so far");
 
-function edition({ news, notes, prices, scores, pc, cs }) {
+function edition({ news: all, notes, prices, scores, pc, cs }) {
   const L = [];
   const summary = [];
-  if (news.length) summary.push(`${news.length} new model${news.length > 1 ? "s" : ""} from the vendors this site tracks: ${news.map(n => n.name).join(", ")}.`);
-  if (prices.length) summary.push(`${prices.length} price change${prices.length > 1 ? "s" : ""}.`);
+  const news = all.filter(n => n.kind === "general"), special = all.filter(n => n.kind !== "general" && !n.backlog), backlog = all.filter(n => n.backlog);
   const plural = (n, w) => `${n} ${w}${n === 1 ? "" : "s"}`;
+  if (news.length) summary.push(`${news.length} new general-purpose model${news.length > 1 ? "s" : ""} from the vendors this site tracks: ${news.map(n => n.name).join(", ")}.`);
+  if (special.length) summary.push(`${plural(special.length, "new specialty model")}: ${special.map(n => `${n.name} (${n.area})`).join(", ")}.`);
+  if (prices.length) summary.push(`${prices.length} price change${prices.length > 1 ? "s" : ""}.`);
   if (pc.added.length) summary.push(`${plural(pc.added.length, "model")} newly available on a tracked platform.`);
   if (pc.removed.length) summary.push(`${plural(pc.removed.length, "model")} retired from a platform.`);
-  if (!summary.length) summary.push("No new models, price changes or platform changes this week.");
+  if (!summary.length) summary.push("No new general-purpose or specialty models, price changes or platform changes this week.");
   L.push(`tldr: ${summary.join(" ")}`, "", "### New models", "");
-  if (!news.length) L.push("No new models from the tracked vendors this week.", "");
+  if (!news.length) L.push("No new general-purpose models from the tracked vendors this week.", "");
   else {
     L.push("| Model | Vendor | Price per 1M tokens (in / out) | Where you can use it |", "|---|---|---|---|");
     for (const n of news) L.push(`| ${n.name} | ${n.vendor} | ${money(n.pin)} / ${money(n.pout)} | ${platList(n.platforms)} |`);
     L.push("");
-    for (const n of news) {
-      const r = notes.models.find(x => normBase(x.name) === normBase(n.name)) || notes.models.find(x => x.name.toLowerCase().includes(n.name.toLowerCase()));
-      if (!r) continue;
-      const src = r.sources.map(s => `[${s.title}](${s.url})`).join(", ");
-      L.push(`**${n.name}.** ${r.purpose}${r.released ? ` Released ${r.released}.` : ""} Early consensus (confidence: ${r.confidence}): ${r.consensus}${src ? ` Sources: ${src}.` : ""}`, "");
-    }
-    L.push("New models are not added to the calculator automatically. A person decides each week which ones to add.", "");
   }
+  for (const n of [...news, ...special]) {
+    const r = notes.models.find(x => normBase(x.name) === normBase(n.name)) || notes.models.find(x => x.name.toLowerCase().includes(n.name.toLowerCase()));
+    if (!r) continue;
+    const src = r.sources.map(s => `[${s.title}](${s.url})`).join(", ");
+    L.push(`**${n.name}.** ${r.purpose}${r.released ? ` Released ${r.released}.` : ""} Early consensus (confidence: ${r.confidence}): ${r.consensus}${src ? ` Sources: ${src}.` : ""}`, "");
+  }
+  const specTable = rows => ["| Model | Vendor | Specialty | Price per 1M tokens (in / out) | Where you can use it |", "|---|---|---|---|---|",
+    ...rows.map(n => `| ${n.name} | ${n.vendor} | ${n.area}${n.kind === "capability" ? " (capability)" : ""} | ${money(n.pin)} / ${money(n.pout)} | ${platList(n.platforms)} |`), ""];
+  if (special.length) L.push("### New specialty models", "", "Models tuned for one field, or for something other than general text such as voice or images.", "", ...specTable(special));
+  if (backlog.length) L.push("### Specialty models already on the market", "", "Earlier editions left specialty models out. These were already available when this site started tracking them.", "", ...specTable(backlog));
+  if (all.length) L.push("How models get into the calculator: general-purpose models are added once they have an independent benchmark score, or straight away when they follow a model the calculator already lists. Specialty text models are added as options but never picked as the recommended model. Voice, image and other capability models are noted here; the calculator prices those through its own actions.", "");
   L.push("### Price changes", "");
   if (!prices.length) L.push("No list price changes on the models the calculator uses.", "");
   else prices.forEach(p => L.push(`- **${p.name}**: ${priceTxt(p.changes)} per 1M tokens${p.inCalc ? " (calculator updated)" : ""}.`)), L.push("");
@@ -317,15 +337,30 @@ export function addStatus(text, pricing, decisions) {
     const base = normBase(name.replace(/ /g, "-")), d = decisions[base];
     if (listed.has(base)) return d?.on ? `Yes, added ${longDate(d.on)}` : "Yes";
     if (d) return `${d.decision === "skip" ? "No" : "Not yet"}${d.why ? `: ${d.why}` : ""}`;
+    if (kindOf(base).kind === "capability") return "No: the calculator prices this kind of work through its own actions";
     return "Not yet: held until it has an independent benchmark score";
   };
   let inTable = false;
   return text.split("\n").map(l => {
-    if (/^\| Model \| Vendor \| Price per 1M tokens \(in \/ out\) \| Where you can use it \|$/.test(l)) { inTable = true; return `${l} In the calculator? |`; }
+    if (/^\| Model \| Vendor \|( Specialty \|)? Price per 1M tokens \(in \/ out\) \| Where you can use it \|$/.test(l)) { inTable = true; return `${l} In the calculator? |`; }
     if (!inTable) return l;
     if (!l.startsWith("|")) { inTable = false; return l; }
     return /^\|[-|]+\|$/.test(l) ? `${l}---|` : `${l} ${status(l.split("|")[1].trim())} |`;
   }).join("\n");
+}
+
+// Models added to the calculator from this edition's date up to the next edition that this edition doesn't already show,
+// such as older models added once they had a score. Rebuilt every run, so an edition stays accurate after later additions.
+export function alsoAdded(text, pricing, decisions, from, to) {
+  const rows = Object.entries(decisions).filter(([, d]) => d.decision === "add" && d.on >= from && (!to || d.on < to))
+    .map(([base]) => pricing.models.find(m => m.id === base || normBase(m.altKey || "") === base)).filter(Boolean)
+    .filter(m => !text.includes(`| ${m.name} |`));
+  if (!rows.length) return text;
+  const block = ["### Also added to the calculator", "", "Models that were already on the market and went into the calculator after this edition, for example once an independent benchmark score appeared.", "",
+    "| Model | Vendor | Price per 1M tokens (in / out) | Added |", "|---|---|---|---|",
+    ...rows.map(m => `| ${m.name} | ${m.vendor} | ${money(m.prices.pin)} / ${money(m.prices.pout)} | ${longDate(decisions[m.id]?.on || decisions[normBase(m.altKey || "")]?.on)}${m.specialty ? ` (specialty: ${m.specialty})` : ""} |`), "", ""].join("\n");
+  const at = text.indexOf("### Price changes");
+  return at < 0 ? text + "\n" + block : text.slice(0, at) + block + text.slice(at);
 }
 
 async function compose() {
@@ -334,8 +369,9 @@ async function compose() {
   const files = (await fs.readdir(EDITIONS).catch(() => [])).filter(f => /^\d{4}-\d{2}-\d{2}\.md$/.test(f)).sort().reverse();
   if (!files.length) throw new Error("no editions in data/whats-new");
   const eds = [];
-  for (const f of files.slice(0, KEEP_EDITIONS)) {
-    const text = addStatus(await fs.readFile(path.join(EDITIONS, f), "utf8"), pricing, decisions);
+  const shown = files.slice(0, KEEP_EDITIONS);
+  for (const [i, f] of shown.entries()) {
+    const text = alsoAdded(addStatus(await fs.readFile(path.join(EDITIONS, f), "utf8"), pricing, decisions), pricing, decisions, f.slice(0, 10), i ? shown[i - 1].slice(0, 10) : null);
     const m = text.match(/^tldr: (.*)\n/);
     eds.push({ date: f.slice(0, 10), tldr: m ? m[1].trim() : "", body: text.replace(/^tldr: .*\n/, "").trim() });
   }
@@ -356,6 +392,7 @@ function snapshot(pricing, bench, idx) {
     models: Object.fromEntries([...pricing.models, ...pricing.imageModels, ...pricing.voiceModels].map(m => [m.id, { name: m.name, prices: m.prices, platforms: m.platforms }])),
     eci: Object.fromEntries(Object.entries(bench.scores?.eci || {}).map(([id, v]) => [id, v.s])),
     firstParty: Object.fromEntries(Object.entries(idx.firstParty).sort().map(([k, v]) => [k, { pin: v.pin, pout: v.pout }])),
+    specialtyTracked: true,
   };
 }
 
@@ -378,7 +415,7 @@ async function main() {
   const news = newModels(idx, state, pricing);
   const prices = priceChanges(pricing, state, idx);
   const scores = scoreChanges(bench, state, pricing);
-  const notes = await research(news);
+  const notes = await research(news.filter(n => n.kind === "general" || (n.kind === "specialty" && !n.backlog)));
   const md = edition({ news, notes, prices, scores, pc, cs: notes.copilotStudio });
   const review = pc.review.map(r => `- ${r.name}: ${r.why}`);
   console.log(md + (review.length ? "\n## Needs a person (not in the post)\n" + review.join("\n") + "\n" : ""));
