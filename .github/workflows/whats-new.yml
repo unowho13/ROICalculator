@@ -101,7 +101,7 @@ jobs:
         id: mode
         if: github.event_name != 'pull_request'
         env:
-          AUTO_FROM: "2027-01-11"   # first Monday after four previewed editions (Dec 14, 21, 28, Jan 4)
+          AUTO_FROM: "2027-01-04"   # Joel 2027-01-02: auto-publish from the Jan 4 edition (previews Dec 14, 21, 28)
           OVERRIDE: ${{ vars.WHATS_NEW_AUTOPUBLISH }}
         run: |
           auto=false
