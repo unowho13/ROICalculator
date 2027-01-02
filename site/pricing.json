@@ -716,7 +716,8 @@
       "note": "Specialty model (cybersecurity): listed as an option, never the recommended model. Access may need the vendor's approval.",
       "altKey": "gpt-6.2-cyber",
       "method": "second-source",
-      "specialty": "cybersecurity"
+      "specialty": "cybersecurity",
+      "textOnly": true
     },
     {
       "id": "gpt-6-2-sol-healthcare",
@@ -845,7 +846,8 @@
       "check": "manual",
       "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it.",
       "altKey": "amazon.nova-micro-v1:0",
-      "method": "second-source"
+      "method": "second-source",
+      "textOnly": true
     },
     {
       "id": "ergo1",
@@ -867,7 +869,8 @@
       "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it.",
       "note": "Open-weight coding and agent model, released Dec 1, 2026. Always reasons, so it uses more output tokens per task than most models. Global cross-region price; US-only routing costs 10% more.",
       "altKey": "global.amazon.ergo-1.0",
-      "method": "second-source"
+      "method": "second-source",
+      "textOnly": true
     },
     {
       "id": "llama4mav",
@@ -950,7 +953,8 @@
       "note": "Specialty model (cybersecurity): listed as an option, never the recommended model. Access may need the vendor's approval.",
       "altKey": "azure_ai/MAI-Cyber-1-Flash",
       "method": "second-source",
-      "specialty": "cybersecurity"
+      "specialty": "cybersecurity",
+      "textOnly": true
     }
   ],
   "imageModels": [

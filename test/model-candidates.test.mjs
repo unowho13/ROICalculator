@@ -31,6 +31,8 @@ const p = structuredClone(pricing);
 addModel(p, by["claude-opus-5-6"], today);
 assert.deepEqual(p.models.map(m => m.id), ["claude-opus-5-6", "opus55"], "placed next to the model it follows");
 assert.equal(p.models[0].cacheFactor, 0.05);
+assert.equal(p.models[0].textOnly, true, "a model the price list doesn't mark as reading images is flagged");
+assert.equal(addModel(structuredClone(pricing), { ...by["claude-opus-5-6"], textOnly: false }, today).textOnly, undefined);
 const mai = newModels(indexLiteLLM(lite), {}, pricing).find(n => n.name === "MAI Code 1.1 Flash");
 assert.deepEqual(mai.platforms, ["foundry"], "What's New leaves out platforms that retired the model");
 assert.equal(candidates({ pricing, lite, scores, today, decisions: { "gemini-helium": { decision: "hold" } } }).some(c => c.base === "gemini-helium"), true, "held models stay on the list");

@@ -21,6 +21,7 @@
 //   --compose-only  rebuild the Insight from the edition files without checking anything
 import fs from "node:fs/promises";
 import path from "node:path";
+import { section as specializedSection } from "./specialized.mjs";
 import { record as recordCost, report as reportCost } from "./api-cost.mjs";
 
 const args = process.argv.slice(2);
@@ -322,7 +323,7 @@ Microsoft Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Google
 
 ### Why isn't every new model added to the calculator?
 
-Some models are previews, niche variants or not yet priced on the platforms the calculator covers. New models are listed here first. Each week a person gets a list of every model still missing from the calculator and decides which ones to add.
+Some models are previews, have no independent benchmark score yet, or aren't priced on the platforms the calculator covers. Others are too specialized for most companies; those are listed above with what they do and where to read more. If you'd like one added, [contact Joel](/contact.html).
 
 ### Where do the capability scores come from?
 
@@ -383,7 +384,7 @@ async function compose() {
     eds.push({ date: f.slice(0, 10), tldr: m ? m[1].trim() : "", body: text.replace(/^tldr: .*\n/, "").trim() });
   }
   const [cur, ...prev] = eds;
-  let md = FRONT(cur) + `\n## What's new as of ${longDate(cur.date)}?\n\n${cur.body}\n\n` + STATIC;
+  let md = FRONT(cur) + `\n## What's new as of ${longDate(cur.date)}?\n\n${cur.body}\n\n` + specializedSection(await readJSON(P("data/specialized.json"))) + STATIC;
   if (prev.length) {
     md += `\n## What changed in earlier weeks?\n\n`;
     for (const e of prev) md += `### As of ${longDate(e.date)}\n\n${e.tldr}\n\n${e.body.replace(/^### (.+)$/gm, "**$1**")}\n\n`;

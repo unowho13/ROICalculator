@@ -1,0 +1,17 @@
+[
+ {
+  "name": "GPT-6 Rosalind",
+  "vendor": "OpenAI",
+  "area": "life sciences research",
+  "covers": ["gpt-6-rosalind", "life-sciences"],
+  "released": "October 30, 2026",
+  "what": "A reasoning model for biology, drug discovery and translational medicine (turning lab findings into treatments). OpenAI says it uses the same underlying model as GPT-6 Astra, but it refuses fewer legitimate biology questions.",
+  "uses": "Synthesizing evidence from papers and biology data, analyzing DNA sequencing data, choosing drug targets, comparing candidate molecules, and planning lab experiments.",
+  "access": "Approved organizations only. OpenAI reviews each applicant's use, security and governance first.",
+  "sources": [
+   {"title": "GPT-Rosalind-6 system card addendum (OpenAI)", "url": "https://deploymentsafety.openai.com/gpt-rosalind-6"},
+   {"title": "GPT-Rosalind overview (OpenAI)", "url": "https://openai.com/gpt-rosalind/"}
+  ],
+  "on": "2027-01-02"
+ }
+]

@@ -67,6 +67,18 @@ No list price changes on the models the calculator uses.
 
 No platform added or retired a model the calculator lists.
 
+## Which AI models and capabilities are too specialized for the ROI calculator?
+
+These are worth knowing about, but they are **not in the [AI Agent ROI Calculator](/)**. Joel Hill, who runs this site, decided they are too specialized for a tool meant for most companies. If you'd like one added, [contact Joel](/contact.html).
+
+### GPT-6 Rosalind (OpenAI, life sciences research)
+
+- **What it is:** A reasoning model for biology, drug discovery and translational medicine (turning lab findings into treatments). OpenAI says it uses the same underlying model as GPT-6 Astra, but it refuses fewer legitimate biology questions. Released October 30, 2026.
+- **How it can be used:** Synthesizing evidence from papers and biology data, analyzing DNA sequencing data, choosing drug targets, comparing candidate molecules, and planning lab experiments.
+- **Who can use it:** Approved organizations only. OpenAI reviews each applicant's use, security and governance first.
+- **In the ROI calculator?** No, Joel considers it too specialized.
+- **Sources:** [GPT-Rosalind-6 system card addendum (OpenAI)](https://deploymentsafety.openai.com/gpt-rosalind-6), [GPT-Rosalind overview (OpenAI)](https://openai.com/gpt-rosalind/)
+
 ## How is this update put together?
 
 Every Monday, the site's automated checks read each vendor's public pricing page, a second, open-source price list ([LiteLLM's model price list](https://github.com/BerriAI/litellm/blob/main/model_prices_and_context_window.json)) and two public benchmarks: the [Epoch AI Capabilities Index](https://epoch.ai/benchmarks/eci) and [LMArena](https://huggingface.co/datasets/lmarena-ai/leaderboard-dataset). The second price list catches new models and platform changes that a vendor page doesn't show in a form a script can read. A model is added to a platform in the [AI Agent ROI Calculator](/) only when that platform's list price matches; anything else goes to a person. Claude then searches the web for independent reviews of each new model, and a person reads the draft before it is published. The same checks keep the calculator's prices current, as described in [Building a website with Claude](/insights/building-a-website-with-claude/).
@@ -257,7 +269,7 @@ Microsoft Copilot Studio, GitHub Copilot, Microsoft Foundry, AWS Bedrock, Google
 
 ### Why isn't every new model added to the calculator?
 
-Some models are previews, niche variants or not yet priced on the platforms the calculator covers. New models are listed here first. Each week a person gets a list of every model still missing from the calculator and decides which ones to add.
+Some models are previews, have no independent benchmark score yet, or aren't priced on the platforms the calculator covers. Others are too specialized for most companies; those are listed above with what they do and where to read more. If you'd like one added, [contact Joel](/contact.html).
 
 ### Where do the capability scores come from?
 
