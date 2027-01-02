@@ -13,6 +13,6 @@
     "test-insights-review": "node test/insights-review-check.test.mjs"
   },
   "dependencies": {
-    "@anthropic-ai/sdk": "^1.17.0"
+    "@anthropic-ai/sdk": "^1.25.0"
   }
 }
