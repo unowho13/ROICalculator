@@ -77,19 +77,25 @@ jobs:
         run: node scripts/whats-new.mjs && python3 build.py
         env:
           ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
-      # Every model on a tracked platform that the calculator lacks and nobody has decided on yet, with a suggested
-      # pick. One open issue, rewritten each week, so a model stays listed until a person decides (Joel, 2026-12-23).
-      - name: List models waiting for an add or skip decision
+      # Weekly model rule (Joel, 2027-01-02): add scored models and newsworthy new releases automatically, hold older
+      # unscored ones. One open issue, rewritten each week, shows what was added and what is held (no answer needed).
+      - name: Add new models by the weekly rule and list the rest
         if: github.event_name != 'pull_request'
         env:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
         run: |
-          node scripts/model-candidates.mjs --out "$RUNNER_TEMP/candidates.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          node scripts/model-candidates.mjs --auto --out "$RUNNER_TEMP/candidates.md" | tee -a "$GITHUB_STEP_SUMMARY"
+          if ! git diff --quiet -- site/pricing.json; then
+            # Models were added: refresh the Insight's "In the calculator?" column, the page and the Excel workbook.
+            pip install --quiet openpyxl
+            node scripts/whats-new.mjs --compose-only && python3 build.py
+            python3 scripts/build-roi-workbook.py . site/ai-roi-calculator.xlsx
+          fi
           n=$(gh api -X GET "repos/$REPO/issues" -f state=open -f labels=new-models --jq '[.[] | select(.pull_request == null)][0].number // empty')
           if [ -s "$RUNNER_TEMP/candidates.md" ]; then
             if [ -n "$n" ]; then gh api -X PATCH "repos/$REPO/issues/$n" -F body=@"$RUNNER_TEMP/candidates.md" --silent
-            else gh api "repos/$REPO/issues" -f title="New models: add to the calculator or skip?" -f "labels[]=new-models" -F body=@"$RUNNER_TEMP/candidates.md" --silent; fi
+            else gh api "repos/$REPO/issues" -f title="New models: added and held this week" -f "labels[]=new-models" -F body=@"$RUNNER_TEMP/candidates.md" --silent; fi
           elif [ -n "$n" ]; then gh api -X PATCH "repos/$REPO/issues/$n" -f state=closed --silent; fi
       - name: Preview or publish?
         id: mode

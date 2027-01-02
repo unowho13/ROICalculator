@@ -376,6 +376,26 @@
       "method": "second-source"
     },
     {
+      "id": "gemini-3-8-flash",
+      "name": "Gemini 3.8 Flash",
+      "vendor": "Google",
+      "tier": "Balanced",
+      "platforms": [
+        "google"
+      ],
+      "prices": {
+        "pin": 1.5,
+        "pout": 7.5
+      },
+      "cacheFactor": 0.1,
+      "conf": "Medium",
+      "verifiedOn": "2027-01-02",
+      "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
+      "note": "",
+      "altKey": "gemini/gemini-3.8-flash",
+      "method": "second-source"
+    },
+    {
       "id": "gflash35",
       "name": "Gemini 3.5 Flash",
       "vendor": "Google",
@@ -592,6 +612,49 @@
       "method": "ai-extracted"
     },
     {
+      "id": "gpt-5-4-nano",
+      "name": "GPT-5.4 Nano",
+      "vendor": "OpenAI",
+      "tier": "Fast",
+      "platforms": [
+        "foundry",
+        "github",
+        "openai"
+      ],
+      "prices": {
+        "pin": 0.2,
+        "pout": 1.25
+      },
+      "cacheFactor": 0.1,
+      "conf": "Medium",
+      "verifiedOn": "2027-01-02",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "",
+      "altKey": "gpt-5.4-nano",
+      "method": "second-source"
+    },
+    {
+      "id": "gpt-5-5-pro",
+      "name": "GPT-5.5 Pro",
+      "vendor": "OpenAI",
+      "tier": "Balanced",
+      "platforms": [
+        "foundry",
+        "openai"
+      ],
+      "prices": {
+        "pin": 30,
+        "pout": 180
+      },
+      "cacheFactor": 1,
+      "conf": "Medium",
+      "verifiedOn": "2027-01-02",
+      "sourceUrl": "https://developers.openai.com/api/docs/pricing",
+      "note": "",
+      "altKey": "gpt-5.5-pro",
+      "method": "second-source"
+    },
+    {
       "id": "nova2lite",
       "name": "Amazon Nova 2 Lite",
       "vendor": "Amazon",
@@ -700,6 +763,46 @@
       "checkWhy": "AWS loads this price with JavaScript, so the weekly check can't read it.",
       "altKey": "meta.llama4-maverick-17b-instruct-v1:0",
       "method": "second-source"
+    },
+    {
+      "id": "muse-ember-1-1",
+      "name": "Muse Ember 1.1",
+      "vendor": "Meta",
+      "tier": "Balanced",
+      "platforms": [
+        "google"
+      ],
+      "prices": {
+        "pin": 0.07,
+        "pout": 0.35
+      },
+      "cacheFactor": 0.029,
+      "conf": "Medium",
+      "verifiedOn": "2027-01-02",
+      "sourceUrl": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+      "note": "",
+      "altKey": "meta/muse-ember-1.1",
+      "method": "second-source"
+    },
+    {
+      "id": "muse-spark-1-3",
+      "name": "Muse Spark 1.3",
+      "vendor": "Meta",
+      "tier": "Balanced",
+      "platforms": [
+        "google"
+      ],
+      "prices": {
+        "pin": 1.25,
+        "pout": 4.25
+      },
+      "cacheFactor": 0.12,
+      "conf": "Medium",
+      "verifiedOn": "2027-01-02",
+      "sourceUrl": "https://cloud.google.com/vertex-ai/generative-ai/pricing",
+      "note": "",
+      "altKey": "meta/muse-spark-1.3",
+      "method": "second-source"
     }
   ],
   "imageModels": [
@@ -715,7 +818,7 @@
       "conf": "High",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://ai.google.dev/gemini-api/docs/pricing",
-      "note": "1024×1024. 4K images $0.151.",
+      "note": "1024\u00d71024. 4K images $0.151.",
       "check": "manual",
       "checkWhy": "Google's pages differ by image size and route ($0.067 standard 1024x1024 on the Gemini API page and Vertex; LiteLLM's Gemini API entry shows $0.045). Checked by hand."
     },
@@ -748,7 +851,7 @@
       "conf": "Low",
       "verifiedOn": "2026-12-03",
       "sourceUrl": "https://developers.openai.com/api/docs/pricing",
-      "note": "Billed per image token ($30 per 1M output). Per-image figure is an estimate for a medium-quality 1024×1024 image.",
+      "note": "Billed per image token ($30 per 1M output). Per-image figure is an estimate for a medium-quality 1024\u00d71024 image.",
       "check": "manual",
       "checkWhy": "Per-image figure is converted from image-token prices."
     }

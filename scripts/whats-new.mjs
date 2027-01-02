@@ -317,7 +317,7 @@ export function addStatus(text, pricing, decisions) {
     const base = normBase(name.replace(/ /g, "-")), d = decisions[base];
     if (listed.has(base)) return d?.on ? `Yes, added ${longDate(d.on)}` : "Yes";
     if (d) return `${d.decision === "skip" ? "No" : "Not yet"}${d.why ? `: ${d.why}` : ""}`;
-    return "Not yet: waiting for a person to review it";
+    return "Not yet: held until it has an independent benchmark score";
   };
   let inTable = false;
   return text.split("\n").map(l => {
