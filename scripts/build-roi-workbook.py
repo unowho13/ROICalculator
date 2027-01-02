@@ -817,5 +817,6 @@ ws.add_chart(ab, "I82")
 
 ws.freeze_panes = "A5"
 ws.sheet_properties.pageSetUpPr = None
+wb.calculation.fullCalcOnLoad = True  # Excel recalculates on open, so a CI rebuild without LibreOffice still shows values
 wb.save(OUT)
 print("saved", OUT, "names", len(wb.defined_names))

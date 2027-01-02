@@ -40,6 +40,19 @@ const shown = addStatus(["| Model | Vendor | Price per 1M tokens (in / out) | Wh
 assert.equal(shown[1], "|---|---|---|---|---|");
 assert.match(shown[2], /\| Yes \|$/);
 assert.match(shown[3], /\| No: retired \|$/);
-assert.match(shown[4], /\| Not yet: waiting for a person to review it \|$/);
+assert.match(shown[4], /\| Not yet: held until it has an independent benchmark score \|$/);
 assert.equal(shown[6], row("other table"), "other tables are left alone");
+// Weekly rule (Joel, 2027-01-02): a new, unscored release that follows a listed model is added; older unscored ones are held.
+const lite2 = { ...lite, "claude-opus-5-7": e(4, 20), "claude-mythos-5-2": e(8, 40) };
+const old = "2026-01-01";
+const r = candidates({ pricing, lite: lite2, scores, today, firstSeen: { "claude-mythos-5-2": old } });
+const b2 = Object.fromEntries(r.map(c => [c.base, c]));
+assert.equal(b2["claude-opus-5-6"].pick, "Skip", "5.6 superseded by the new 5.7");
+assert.equal(b2["claude-opus-5-7"].pick, "Add", "new release following a listed model is added before it has a score");
+assert.match(b2["claude-opus-5-7"].why, /follows Claude Opus 5.5/);
+assert.equal(b2["claude-mythos-5-2"].pick, "Hold", "older model with no score is held");
+assert.equal(candidates({ pricing, lite: lite2, scores, today, firstSeen: { "claude-opus-5-7": old } }).find(c => c.base === "claude-opus-5-7").pick, "Hold", "no longer new: held until scored");
+assert.equal(candidates({ pricing, lite: lite2, scores: null, today }).find(c => c.base === "claude-opus-5-7").pick, "Hold", "nothing added when scores can't be read");
+assert.match(candidates({ pricing, lite: lite2, scores, today }).find(c => c.base === "claude-mythos-5-2").why, /new model line/, "a new line with no listed predecessor waits for a score");
+assert.match(toMarkdown([], [b2["claude-opus-5-7"]]), /Added automatically this week/);
 console.log("model-candidates: all tests passed");
