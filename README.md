@@ -88,7 +88,7 @@ Every Monday, after What's New runs, `node scripts/model-candidates.mjs --auto` 
 - **Held automatically:** older models with no independent score, and new model lines with no score yet. They're added once a score appears.
 - **Skipped:** superseded versions and models retiring within 90 days everywhere they're offered.
 - **Specialty text models** (cybersecurity, healthcare, legal, finance, safety classification): the newest of each line is added automatically at the second source's list price, marked with `"specialty"` in `site/pricing.json`. The page labels them and **never recommends them** (`recommend()` and the tier bands ignore them); test T27 in `npm run test-calc` checks this. Access may need the vendor's approval, which the entry's note says.
-- **Too specialized** (life sciences research): never added (`TOO_NARROW` in `scripts/whats-new.mjs`; Joel, 2027-01-02). What's New still reports them and says why.
+- **Too specialized** (life sciences research): never added (`TOO_NARROW` in `scripts/whats-new.mjs`; Joel, 2027-01-02). What's New covers each one in a standing section (`data/specialized.json`, `scripts/specialized.mjs`) with what it is, how it can be used and sources, and invites readers to contact Joel to have it added. The Monday job writes up new ones, including capabilities Joel rejects; an entry with no source page is dropped.
 - **Capability models** (voice and audio, text to speech, transcription, image, video, computer use, robotics) are **pointed out, not added**: the calculator prices that work through its own actions. They're listed in the issue and in What's New.
 - Nothing is added on a week when benchmark scores can't be read.
 

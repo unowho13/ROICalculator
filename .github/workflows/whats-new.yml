@@ -20,6 +20,9 @@ on:
       - test/model-candidates.test.mjs
       - scripts/capabilities.mjs
       - test/capabilities.test.mjs
+      - scripts/specialized.mjs
+      - test/specialized.test.mjs
+      - data/specialized.json
       - data/capabilities.json
       - data/whats-new/**
       - .github/workflows/whats-new.yml
@@ -74,6 +77,8 @@ jobs:
           node scripts/model-candidates.mjs
           node test/capabilities.test.mjs
           node scripts/capabilities.mjs
+          node test/specialized.test.mjs
+          node scripts/specialized.mjs
           python3 build_insights.py
       - run: npm install --no-audit --no-fund
         if: github.event_name != 'pull_request'
@@ -123,6 +128,13 @@ jobs:
               if [ -n "$fresh" ]; then gh api "repos/$REPO/issues/$n/comments" -f body="New this week, waiting for approval:"$'\n\n'"$(sed 's/^### /- /' <<<"$fresh")" --silent; fi
             else gh api "repos/$REPO/issues" -f title="New calculator capabilities: waiting for approval" -f "labels[]=new-capabilities" -f "assignees[]=${{ github.repository_owner }}" -F body=@"$RUNNER_TEMP/capabilities.md" --silent; fi
           elif [ -n "$n" ]; then gh api -X PATCH "repos/$REPO/issues/$n" -f state=closed --silent; fi
+      # Too specialized for the calculator (Joel, 2027-01-02): written up on the page with sources. Never blocks the edition.
+      - name: Write up too-specialized models
+        if: github.event_name != 'pull_request'
+        continue-on-error: true
+        env:
+          ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+        run: node scripts/specialized.mjs --update && node scripts/whats-new.mjs --compose-only && python3 build.py
       - name: Preview or publish?
         id: mode
         if: github.event_name != 'pull_request'

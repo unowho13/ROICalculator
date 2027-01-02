@@ -10,6 +10,7 @@
     "test-calc": "node test/calc-check.mjs",
     "test-model-candidates": "node test/model-candidates.test.mjs",
     "test-capabilities": "node test/capabilities.test.mjs",
+    "test-specialized": "node test/specialized.test.mjs",
     "test-insights-review": "node test/insights-review-check.test.mjs"
   },
   "dependencies": {
