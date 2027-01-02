@@ -24,21 +24,22 @@ ACTIONS = [
   dict(id="agent", name="Multi-step task with tools", on=True, vol=1500, saved=12, calls=6, tin=8000, tout=500, toolActions=3),
   dict(id="doc", name="Generate a file", on=False, vol=300, saved=45, calls=2, tin=8000, tout=4000),
   dict(id="extract", name="Read and extract from documents", on=False, vol=2000, saved=6, pages=5, tinPage=2500, toutPage=300),
+  dict(id="vision", name="Analyze an image", on=False, vol=1000, saved=5, calls=1, tin=2000, tout=300),
   dict(id="image", name="Generate an image", on=False, vol=200, saved=20, images=1, calls=1, tin=600, tout=200),
   dict(id="voice", name="Real-time voice conversation", on=False, vol=1000, saved=6, minutes=5),
   dict(id="code", name="Coding agent task", on=False, vol=400, saved=60, calls=25, tin=40000, tout=1500),
 ]
 SUPPORT = {
-  "foundry": ["qa","rag","agent","doc","extract","image","voice","code"],
-  "copilotstudio": ["qa","rag","agent","doc","extract","voice"],
+  "foundry": ["qa","rag","agent","doc","extract","vision","image","voice","code"],
+  "copilotstudio": ["qa","rag","agent","doc","extract","vision","voice"],
   "github": ["qa","agent","doc","code"],
-  "anthropic": ["qa","rag","agent","doc","extract","code"],
-  "google": ["qa","rag","agent","doc","extract","image","voice","code"],
-  "bedrock": ["qa","rag","agent","doc","extract","code"],
-  "openai": ["qa","rag","agent","doc","extract","image","voice","code"],
+  "anthropic": ["qa","rag","agent","doc","extract","vision","code"],
+  "google": ["qa","rag","agent","doc","extract","vision","image","voice","code"],
+  "bedrock": ["qa","rag","agent","doc","extract","vision","code"],
+  "openai": ["qa","rag","agent","doc","extract","vision","image","voice","code"],
 }
 NA_WHY = {"image":"No image model", "voice":"No real-time voice", "code":"Not a coding tool"}
-CS_WAIVE = {"qa","rag","agent","doc"}
+CS_WAIVE = {"qa","rag","agent","doc","vision"}
 TEMPLATES = [
   ("support", "Customer support agent", dict(dur=4, rate=45, build=40000, outcome=("support ticket", 10000, 8, 45, 1.5),
     actions={"qa":dict(on=True, vol=6000, saved=4), "rag":dict(on=True, vol=4000, saved=8), "agent":dict(on=True, vol=1500, saved=12)})),
@@ -165,7 +166,7 @@ for a in ACTIONS:
     put(f"{cc(0)}{crow}", a["id"], border=box)
     for j, pid in enumerate(PIDS): put(f"{cc(j+1)}{crow}", 1 if a["id"] in SUPPORT[pid] else 0, border=box)
     crow += 1
-SU_RNG = f"${cc(1)}${SU0}:${cc(len(PIDS))}${SU0+7}"
+SU_RNG = f"${cc(1)}${SU0}:${cc(len(PIDS))}${SU0+len(ACTIONS)-1}"
 crow += 1
 
 # --- Copilot credits
@@ -269,7 +270,7 @@ NORM_ROW = crow
 
 # ================= LEFT: INPUTS (steps 1 to 7) =================
 put("B1", "AI Agent ROI Calculator: verification workbook", f_title)
-put("B2", f"Mirrors applied-ai-center.com (page version 1.8). Prices: pricing.json snapshot, last updated {P['lastUpdated']}. One sheet: inputs on the left, results and charts on the right, calculations from column Q.", f_note)
+put("B2", f"Mirrors applied-ai-center.com (page version 1.11). Prices: pricing.json snapshot, last updated {P['lastUpdated']}. One sheet: inputs on the left, results and charts on the right, calculations from column Q.", f_note)
 put("B3", "Yellow cells with blue text are inputs. Some start as formulas that fill in the template or platform default, as the page does; type over them to set your own (changing the template no longer resets a cell you typed over).", f_note)
 ws["B3"].alignment = Alignment(wrap_text=False)
 
@@ -488,6 +489,7 @@ for i, a in enumerate(ACTIONS):
     tok = {"image": f"={q(8)}*p_imprice+{text}", "voice": f"={q(8)}*(0.5*p_vmin+0.5*p_vmout)"}.get(aid, "=" + text)
     put(q(10), tok)
     cr = {"qa": "cs_gen", "rag": "cs_gen", "agent": f"cs_gen+cs_action*{q(8)}", "doc": f"cs_gen+cs_aitool*{q(5)}*({q(6)}+{q(7)})/1000",
+          "vision": f"cs_gen+cs_aitool*{q(5)}*({q(6)}+{q(7)})/1000",
           "extract": f"cs_page*{q(5)}", "voice": f"cs_voice*{q(8)}"}.get(aid, "0")
     put(q(11), f"=IF(p_m365*{1 if aid in CS_WAIVE else 0}=1,0,{cr})*p_credit")
     put(q(12), f'=IF({q(9)}=1,IF(p_billing="credits",{q(11)},{q(10)})*(1+p_overhead)*(1-p_discount),0)', fmt=USD4)
@@ -547,7 +549,7 @@ for k, a in enumerate(ACTIONS):
     for j in range(3):
         rr = ACR[a["id"]]
         put(f"{cc(6+j)}{SR['kVol']+k}", f"={cc(13)}{rr}*{S('kVol',j)}*(p_succ*{cc(4)}{rr}*{S('kVal',j)}-p_succ*p_review-(1-p_succ)*p_remediate)", fmt=NUM0)
-NETM = [f"${cc(6+j)}${SR['kVol']}:${cc(6+j)}${SR['kVol']+7}" for j in range(3)]
+NETM = [f"${cc(6+j)}${SR['kVol']}:${cc(6+j)}${SR['kVol']+len(ACTIONS)-1}" for j in range(3)]
 srow("posHrs", "Hours on actions that save time", lambda j: f'=SUMIF({NETM[j]},">0")/60', NUM1)
 srow("negHrs", "Hours on actions that add work", lambda j: f'=SUMIF({NETM[j]},"<0")/60', NUM1)
 srow("capHrs", "Hours captured", lambda j: f"={S('posHrs',j)}*p_capture+{S('negHrs',j)}", NUM1)
@@ -668,15 +670,15 @@ hdr(r, [cc(i) for i in range(4)], ["Sort key", "Rank", "Action", "Monthly AI"]);
 SA0 = r
 for i, a in enumerate(ACTIONS):
     rr = ACR[a["id"]]
-    put(f"{cc(0)}{r}", f"={cc(16)}{rr}+{8-i}*1E-9")
+    put(f"{cc(0)}{r}", f"={cc(16)}{rr}+{len(ACTIONS)-i}*1E-9")
     r += 1
-SKR = f"${cc(0)}${SA0}:${cc(0)}${SA0+7}"
-for i in range(8):
+SKR = f"${cc(0)}${SA0}:${cc(0)}${SA0+len(ACTIONS)-1}"
+for i in range(len(ACTIONS)):
     rr = SA0 + i
     put(f"{cc(1)}{rr}", f"=MATCH(LARGE({SKR},{i+1}),{SKR},0)")
     put(f"{cc(2)}{rr}", f'=IF(INDEX({acol(16)},{cc(1)}{rr})>0,INDEX({acol(0)},{cc(1)}{rr}),"")')
     put(f"{cc(3)}{rr}", f'=IF(INDEX({acol(16)},{cc(1)}{rr})>0,INDEX({acol(16)},{cc(1)}{rr}),NA())', fmt=USD2)
-r += 9
+r += 1
 put(f"{cc(0)}{r}", "Cost vs value chart source", f_hdr); r += 1
 CV0 = r
 hdr(r, [cc(i) for i in range(6)], ["", "=IF(p_billing=\"tokens+seat\",\"AI (seats + usage)\",\"AI usage\")", "Hosting", "Maintenance and operations", "Licenses, tools, phone, re-testing", "=IF(" + B("value") + "<0,\"Value (loss)\",\"Value\")"])
@@ -806,8 +808,8 @@ bc.title.overlay = False; bc.roundedCorners = False; bc.legend.overlay = False; 
 ws.add_chart(bc, "I64")
 
 ab = BarChart(); ab.title = "AI cost by action (full volume)"; ab.type = "bar"; ab.height = 7.5; ab.width = 24; ab.legend = None
-ab.add_data(Reference(ws, min_col=ord(CX) - 64 + 3, min_row=SA0, max_row=SA0 + 7), titles_from_data=False)
-ab.set_categories(Reference(ws, min_col=ord(CX) - 64 + 2, min_row=SA0, max_row=SA0 + 7))
+ab.add_data(Reference(ws, min_col=ord(CX) - 64 + 3, min_row=SA0, max_row=SA0 + len(ACTIONS) - 1), titles_from_data=False)
+ab.set_categories(Reference(ws, min_col=ord(CX) - 64 + 2, min_row=SA0, max_row=SA0 + len(ACTIONS) - 1))
 ab.series[0].graphicalProperties.solidFill = "257DE0"; ab.series[0].graphicalProperties.line.noFill = True
 from openpyxl.chart.label import DataLabelList
 ab.dataLabels = DataLabelList(); ab.dataLabels.showVal = True; ab.dataLabels.showSerName = False; ab.dataLabels.showCatName = False; ab.dataLabels.showLegendKey = False; ab.dataLabels.showPercent = False; ab.dataLabels.numFmt = '$#,##0.00'

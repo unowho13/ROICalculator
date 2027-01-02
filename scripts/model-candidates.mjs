@@ -74,7 +74,7 @@ export function candidates({ pricing, lite, decisions = {}, scores = null, first
     else { pick = "Add"; why = `newest of its line, with an independent score (${tier} tier)`; }
     const e = lite[c.key];
     const cacheFactor = typeof e.cache_read_input_token_cost === "number" ? +(e.cache_read_input_token_cost / e.input_cost_per_token).toFixed(3) : 1;
-    out.push({ base: c.base, key: c.key, name: c.name, vendor: c.vendor, pin: c.pin, pout: c.pout, cacheFactor, platforms, otherPrice, score, tier: tier || c.followTier || null, pick, why, kind: c.kind || "general", area: c.area || null });
+    out.push({ base: c.base, key: c.key, name: c.name, vendor: c.vendor, pin: c.pin, pout: c.pout, cacheFactor, platforms, otherPrice, score, tier: tier || c.followTier || null, pick, why, kind: c.kind || "general", area: c.area || null, textOnly: !e.supports_vision });
   }
   const rank = { Add: 0, Hold: 1, Note: 2, Skip: 3 };
   return out.sort((a, b) => rank[a.pick] - rank[b.pick] || a.vendor.localeCompare(b.vendor) || a.name.localeCompare(b.name));
@@ -101,6 +101,7 @@ export function toMarkdown(list, added = []) {
 export function addModel(pricing, c, today) {
   const entry = { id: c.base, name: c.name, vendor: c.vendor, tier: c.tier || "Balanced", platforms: c.platforms, prices: { pin: c.pin, pout: c.pout },
     cacheFactor: c.cacheFactor, conf: "Medium", verifiedOn: today, sourceUrl: SOURCE_URL[c.vendor], note: "", altKey: c.key, method: "second-source" };
+  if (c.textOnly) entry.textOnly = true; // not recommended when Analyze an image is on
   if (c.kind === "specialty") {
     entry.specialty = c.area;
     entry.note = `Specialty model (${c.area}): listed as an option, never the recommended model. Access may need the vendor's approval.`;
