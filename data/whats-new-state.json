@@ -1,5 +1,5 @@
 {
- "asOf": "2026-12-23",
+ "asOf": "2026-12-28",
  "models": {
   "fable52": {
    "name": "Claude Fable 5.2",
@@ -15,11 +15,39 @@
     "google"
    ]
   },
+  "claude-opus-5-6": {
+   "name": "Claude Opus 5.6",
+   "prices": {
+    "pin": 4,
+    "pout": 20
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "anthropic",
+    "bedrock",
+    "google"
+   ]
+  },
   "opus55": {
    "name": "Claude Opus 5.5",
    "prices": {
     "pin": 4,
     "pout": 20
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "anthropic",
+    "bedrock",
+    "google"
+   ]
+  },
+  "claude-sonnet-5-6": {
+   "name": "Claude Sonnet 5.6",
+   "prices": {
+    "pin": 2,
+    "pout": 10
    },
    "platforms": [
     "foundry",
@@ -55,6 +83,19 @@
     "anthropic",
     "bedrock",
     "google"
+   ]
+  },
+  "gpt-6-3-astra": {
+   "name": "GPT-6.3 Astra",
+   "prices": {
+    "pin": 8,
+    "pout": 40
+   },
+   "platforms": [
+    "foundry",
+    "github",
+    "bedrock",
+    "openai"
    ]
   },
   "gpt6-astra": {
@@ -161,6 +202,17 @@
    "prices": {
     "pin": 4,
     "pout": 20
+   },
+   "platforms": [
+    "github",
+    "google"
+   ]
+  },
+  "gemini-helium": {
+   "name": "Gemini Helium",
+   "prices": {
+    "pin": 1.5,
+    "pout": 7.5
    },
    "platforms": [
     "github",
@@ -335,6 +387,7 @@
   "opus55": 168.29,
   "sonnet55": 165.92,
   "haiku55": 160.05,
+  "gpt-6-3-astra": 174.75,
   "gpt6-astra": 169.43,
   "gpt-56-sol": 162.89,
   "gpt-56-terra": 160.52,
