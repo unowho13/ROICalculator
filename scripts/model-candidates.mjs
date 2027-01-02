@@ -34,7 +34,7 @@ export function family(base) {
   const parts = base.split("-"), isNum = p => /^\d+o?$/.test(p);
   return { family: parts.filter(p => !isNum(p)).join("-"), version: parts.filter(isNum).map(p => parseInt(p, 10)) };
 }
-const newer = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); return false; };
+export const newer = (a, b) => { for (let i = 0; i < Math.max(a.length, b.length); i++) if ((a[i] || 0) !== (b[i] || 0)) return (a[i] || 0) > (b[i] || 0); return false; };
 const near = (a, b) => a != null && b != null && Math.abs(a - b) <= Math.max(1e-6, b * 0.01);
 const soon = (d, today) => d && (new Date(d) - new Date(today)) / 864e5 < RETIRING_DAYS;
 
